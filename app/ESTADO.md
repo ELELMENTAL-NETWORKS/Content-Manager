@@ -21,7 +21,37 @@
 5. ✅ URL Configuration (Site URL + 2 Redirect URLs). **Login con contraseña funcionando** (2026-12-08). El enlace por correo existe pero el SMTP integrado de Supabase limita a ~2 correos/hora → pendiente opcional: SMTP propio (Resend).
 6. ✅ (2026-12-08) Worker con `.env` y en línea; prueba de punta a punta OK: GUION_OK + gancho C desde la app → worker → content-manager actualizó ficha/guion/TABLERO → pieza en POR_GRABAR. Antes: `worker/.env` (APP_ORIGINS con el dominio de Vercel) y `npm start`. Probar de punta a punta con la pieza `2026-12-08_equipo-agentes-ia`.
 7. ✅ (2026-12-09) GitHub privado `xtension354/Content-Manager`: solo la carpeta `content-manager/` (rama local `cm-github` = `git subtree split --prefix=content-manager`; remoto `github`, rama `main`). Vercel conectado al repo con Root Directory `app` y rama de producción `main`. Para publicar: `git subtree push --prefix=content-manager github main` → despliegue automático. Sin secretos en el repo (solo `.env.example`).
-8. ManyChat: Eric aún no tiene cuenta; el módulo Automatizaciones ya lo contempla.
+   Despliegue automático por push **probado OK** el 2026-12-09 (commit 8db8492 → Ready en 22 s).
+8. ManyChat: Eric aún no tiene cuenta; el módulo Automatizaciones ya lo contempla. **Se deja para después.**
+
+## Checklist de infraestructura pendiente (2026-12-09)
+
+**A. Cierre rápido**
+- [ ] A1. Eric: en `/conexiones` marcar GitHub y Vercel como «Conectada» (el worker se marca solo mientras corre).
+- [x] A2. Pasos de Vercel en `/conexiones` corregidos (Root Directory `app`, no `content-manager/app`).
+
+**B. Worker (hoy todo depende de que la PC esté prendida y con `npm start`)**
+- [ ] B1. Arranque automático del worker al iniciar Windows (tarea programada o pm2) y reinicio si se cae.
+- [ ] B2. Subir videos y ver renders desde el celular / fuera de la PC: hoy la app llama a `http://localhost:8787`, así que solo funciona en la PC del worker. Opciones: (a) túnel (Cloudflare Tunnel) con URL fija, (b) subir a Supabase Storage y que el worker descargue. Decidir.
+- [ ] B3. Aviso si el worker lleva X min sin latido (hoy solo se ve en la app).
+
+**C. Datos y respaldo**
+- [ ] C1. Respaldo de medios: brutos/renders no van a git → copia a Drive u otro almacenamiento.
+- [ ] C2. Respaldo de la base Supabase (export periódico; el plan gratuito no da respaldos restaurables) y vigilar que el proyecto no se pause por inactividad (el latido del worker cuenta como actividad solo mientras corre).
+
+**D. Correo y acceso**
+- [ ] D1. (Opcional) SMTP propio con Resend para el enlace mágico (hoy ~2 correos/h). Con contraseña ya se entra.
+- [ ] D2. (Opcional) Dominio propio para la app (ej. subdominio de Capital Morgan) → actualizar Supabase URL Configuration y `APP_ORIGINS`.
+
+**E. Publicación y métricas automáticas** (decidir primero: conexión directa por red **o** Metricool/Buffer)
+- [ ] E0. Decisión de Eric: directo vs Metricool/Buffer.
+- [ ] E1. Instagram: cuenta profesional + app de Meta con permisos de publicación/insights (requiere revisión de Meta).
+- [ ] E2. YouTube: proyecto Google Cloud, YouTube Data API v3 + Analytics, OAuth de escritorio para el worker.
+- [ ] E3. TikTok: app con Content Posting API (auditoría); mientras, publicación manual con el paquete del publicador.
+- [ ] E4. Métricas a 48 h / 7 días entrando solas a `/metricas` (depende de E1–E3).
+
+**F. Después**
+- [ ] F1. ManyChat (cuenta + flujos desde Automatizaciones + API key para métricas).
 
 ## Dudas abiertas
 - ✅ Frase 6 del reel de agentes corregida (opción B, 2026-12-08).
