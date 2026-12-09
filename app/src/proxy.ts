@@ -19,8 +19,15 @@ export async function proxy(request: NextRequest) {
       },
     },
   );
-  const { data } = await sb.auth.getUser();
   const ruta = request.nextUrl.pathname;
+  // Si Supabase manda el enlace a la raíz (Site URL) en vez de /auth/callback, reenvíalo ahí.
+  const q = request.nextUrl.searchParams;
+  if (!ruta.startsWith("/auth") && (q.has("code") || q.has("token_hash") || q.has("error_description"))) {
+    const url = request.nextUrl.clone();
+    url.pathname = "/auth/callback";
+    return NextResponse.redirect(url);
+  }
+  const { data } = await sb.auth.getUser();
   const publica = ruta.startsWith("/login") || ruta.startsWith("/auth");
   if (!data.user && !publica) {
     const url = request.nextUrl.clone();

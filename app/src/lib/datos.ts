@@ -26,12 +26,29 @@ export function useConsulta<T>(
   useEffect(() => {
     recargar();
     const sb = supabase();
-    const canal = sb.channel(`c-${clave}-${Math.random().toString(36).slice(2)}`);
-    tablas.forEach((t) =>
-      canal.on("postgres_changes", { event: "*", schema: "public", table: t }, () => { recargar(); }),
-    );
-    canal.subscribe();
-    return () => { sb.removeChannel(canal); };
+    let canal: ReturnType<typeof sb.channel> | null = null;
+    let vivo = true;
+    (async () => {
+      // Tiempo real con la sesión del usuario: sin esto RLS (is_admin) filtra los eventos.
+      const { data } = await sb.auth.getSession();
+      if (data.session) await sb.realtime.setAuth(data.session.access_token);
+      if (!vivo) return;
+      canal = sb.channel(`c-${clave}-${Math.random().toString(36).slice(2)}`);
+      tablas.forEach((t) =>
+        canal!.on("postgres_changes", { event: "*", schema: "public", table: t }, () => { recargar(); }),
+      );
+      canal.subscribe();
+    })();
+    // Respaldo por si el tiempo real se cae: relee cada 30 s y al volver a la pestaña.
+    const respaldo = setInterval(() => { if (document.visibilityState === "visible") recargar(); }, 30000);
+    const alVolver = () => { if (document.visibilityState === "visible") recargar(); };
+    document.addEventListener("visibilitychange", alVolver);
+    return () => {
+      vivo = false;
+      clearInterval(respaldo);
+      document.removeEventListener("visibilitychange", alVolver);
+      if (canal) sb.removeChannel(canal);
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [clave, recargar]);
 
@@ -42,12 +59,16 @@ export type EstadoWorker = { enLinea: boolean; url: string; token: string | null
 
 /** El worker de la PC late cada 20 s en worker_estado. En línea = latido de hace menos de 60 s. */
 export function useWorker(): EstadoWorker {
-  const { datos } = useConsulta<{ visto_at: string; url_local: string; token: string | null }[]>(
+  const { datos, recargar } = useConsulta<{ visto_at: string; url_local: string; token: string | null }[]>(
     "worker", ["worker_estado"],
     () => supabase().from("worker_estado").select("visto_at,url_local,token").limit(1),
   );
   const [ahora, setAhora] = useState(() => Date.now());
-  useEffect(() => { const t = setInterval(() => setAhora(Date.now()), 15000); return () => clearInterval(t); }, []);
+  // El latido se relee cada 20 s aunque el tiempo real falle: el indicador nunca se congela.
+  useEffect(() => {
+    const t = setInterval(() => { setAhora(Date.now()); if (document.visibilityState === "visible") recargar(); }, 20000);
+    return () => clearInterval(t);
+  }, [recargar]);
   const w = datos?.[0];
   const enLinea = !!w && ahora - new Date(w.visto_at).getTime() < 60000;
   return { enLinea, url: w?.url_local ?? "http://localhost:8787", token: w?.token ?? null, visto: w?.visto_at ?? null };
