@@ -20,7 +20,7 @@
 4. ✅ Claude: `vercel link`, variables y deploy a producción (`content-manager-opal.vercel.app`).
 5. ✅ URL Configuration (Site URL + 2 Redirect URLs). **Login con contraseña funcionando** (2026-12-08). El enlace por correo existe pero el SMTP integrado de Supabase limita a ~2 correos/hora → pendiente opcional: SMTP propio (Resend).
 6. ✅ (2026-12-08) Worker con `.env` y en línea; prueba de punta a punta OK: GUION_OK + gancho C desde la app → worker → content-manager actualizó ficha/guion/TABLERO → pieza en POR_GRABAR. Antes: `worker/.env` (APP_ORIGINS con el dominio de Vercel) y `npm start`. Probar de punta a punta con la pieza `2026-12-08_equipo-agentes-ia`.
-7. GitHub privado (opcional para Vercel CLI; necesario para despliegue automático por push). Eric no ha dicho si sube todo el repo o solo Content Manager + manual.
+7. ✅ (2026-12-09) GitHub privado `xtension354/Content-Manager`: solo la carpeta `content-manager/` (rama local `cm-github` = `git subtree split --prefix=content-manager`; remoto `github`, rama `main`). Vercel conectado al repo con Root Directory `app` y rama de producción `main`. Para publicar: `git subtree push --prefix=content-manager github main` → despliegue automático. Sin secretos en el repo (solo `.env.example`).
 8. ManyChat: Eric aún no tiene cuenta; el módulo Automatizaciones ya lo contempla.
 
 ## Dudas abiertas
