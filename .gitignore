@@ -1,0 +1,24 @@
+# Medios pesados: viven en disco (o Drive), no en git. Se conservan las carpetas (.gitkeep) y los .md/.json.
+*.mp4
+*.mov
+*.m4v
+*.mkv
+*.webm
+*.wav
+*.mp3
+*.m4a
+*.aac
+*.jpg
+*.jpeg
+*.png
+*.heic
+*.psd
+!**/.gitkeep
+.whisper/
+motion/node_modules/
+motion/out/
+motion/public/proyectos/
+**/_tmp_*
+*.ttf
+*.otf
+*.cube

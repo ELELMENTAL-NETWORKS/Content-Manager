@@ -1,0 +1,26 @@
+{
+  "name": "capital-morgan-motion",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Motion graphics de la marca personal (Capital Morgan) con Remotion",
+  "scripts": {
+    "studio": "remotion studio",
+    "render": "remotion render",
+    "still": "remotion still",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@remotion/captions": "4.0.549",
+    "@remotion/cli": "4.0.549",
+    "@remotion/google-fonts": "4.0.549",
+    "@remotion/install-whisper-cpp": "4.0.549",
+    "@remotion/media-utils": "4.0.549",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0",
+    "remotion": "4.0.549"
+  },
+  "devDependencies": {
+    "@types/react": "^19.3.3",
+    "typescript": "^5.9.3"
+  }
+}

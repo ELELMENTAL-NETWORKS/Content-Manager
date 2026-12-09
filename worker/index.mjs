@@ -1,0 +1,438 @@
+// Worker local del Content Manager · Capital Morgan
+// Corre en la PC de Eric. Hace tres cosas:
+//  1. Toma los trabajos que la app deja en Supabase (chat, decisiones, propuestas) y los ejecuta con
+//     Claude Code (`claude -p`) usando los mismos agentes y skills del repo. Manda cada paso a «En vivo».
+//  2. Sirve en http://localhost:8787 la subida de videos a brutos/ y la vista previa de renders.
+//  3. Sincroniza proyectos/<id>/ficha.md, guion.md, copy.md y renders → tabla piezas.
+// Arranque: `npm start` (lee .env). Detener: Ctrl+C.
+
+import { createClient } from "@supabase/supabase-js";
+import { spawn } from "node:child_process";
+import { randomBytes } from "node:crypto";
+import fs from "node:fs";
+import fsp from "node:fs/promises";
+import http from "node:http";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+const AQUI = path.dirname(fileURLToPath(import.meta.url));
+const CM = path.resolve(AQUI, "..");            // content-manager/
+const REPO = path.resolve(CM, "..");            // raíz del repo (donde vive .claude/)
+const VERSION = "0.1.0";
+
+const ENV = {
+  url: process.env.SUPABASE_URL,
+  llave: process.env.SUPABASE_SERVICE_ROLE_KEY,
+  puerto: Number(process.env.PORT || 8787),
+  origenes: (process.env.APP_ORIGINS || "http://localhost:3000").split(",").map((s) => s.trim()).filter(Boolean),
+  herramientas: process.env.CLAUDE_ALLOWED_TOOLS ||
+    "Read Glob Grep Write Edit WebSearch WebFetch Agent Task Skill TodoWrite " +
+    "Bash(ffmpeg:*) Bash(ffprobe:*) Bash(node:*) Bash(npx remotion:*) Bash(npm run:*) Bash(python:*) Bash(py:*) Bash(ls:*) Bash(mkdir:*)",
+  modelo: process.env.CLAUDE_MODEL || "",
+};
+if (!ENV.url || !ENV.llave) {
+  console.error("Faltan SUPABASE_URL y SUPABASE_SERVICE_ROLE_KEY en worker/.env (ver .env.example).");
+  process.exit(1);
+}
+const db = createClient(ENV.url, ENV.llave, { auth: { persistSession: false } });
+const TOKEN = randomBytes(24).toString("hex");
+const log = (...a) => console.log(new Date().toLocaleTimeString("es-MX"), ...a);
+
+// ─── Latido ────────────────────────────────────────────────────────────────
+async function latir() {
+  await db.from("conexiones").update({ estado: "conectada", actualizada_at: new Date().toISOString() }).eq("id", "worker");
+  const { error } = await db.from("worker_estado").upsert({
+    id: "pc-eric", visto_at: new Date().toISOString(), url_local: `http://localhost:${ENV.puerto}`, token: TOKEN, version: VERSION,
+  });
+  if (error) log("latido falló:", error.message);
+}
+
+// ─── Eventos para «En vivo» ────────────────────────────────────────────────
+async function evento(e) {
+  const fila = { agente: "content-manager", tipo: "texto", ...e, mensaje: String(e.mensaje ?? "").slice(0, 600) };
+  const { error } = await db.from("eventos").insert(fila);
+  if (error) log("evento falló:", error.message);
+}
+
+// ─── Utilidades de archivos ────────────────────────────────────────────────
+const ORDEN = ["IDEA", "IDEA_OK", "GUION", "GUION_OK", "POR_GRABAR", "CRUDO", "PLAN", "PLAN_OK", "EN_EDICION", "REVISION", "CORTE_OK", "COPY_OK", "PROGRAMADO", "PUBLICADO", "MEDIDO"];
+const leer = async (p) => { try { return await fsp.readFile(p, "utf8"); } catch { return null; } };
+
+/** Ruta dentro de content-manager/ o null si intenta salirse. */
+function dentroDeCM(rel) {
+  const abs = path.resolve(CM, rel);
+  return abs === CM || abs.startsWith(CM + path.sep) ? abs : null;
+}
+
+function slug(t) {
+  return t.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "").split("-").slice(0, 5).join("-") || "pieza";
+}
+const hoyMX = () => new Date().toLocaleDateString("en-CA", { timeZone: "America/Mexico_City" });
+
+function campo(md, nombre) {
+  const m = md.match(new RegExp(`^- ${nombre}:\\s*(.+)$`, "mi"));
+  return m ? m[1].trim() : null;
+}
+
+function ganchosDe(guion) {
+  if (!guion) return [];
+  const out = [];
+  for (const l of guion.split(/\r?\n/)) {
+    const m = l.match(/^- \*\*([A-Z])( \(recomendado\))?:\*\*\s*"?(.+?)"?\s*(\(texto[^)]*\).*)?$/i);
+    if (m) out.push({ id: m[1].toUpperCase(), texto: m[3].replace(/^"|"$/g, "").trim(), recomendado: !!m[2] });
+  }
+  return out;
+}
+
+async function renderMasNuevo(dir) {
+  const candidatos = [];
+  for (const sub of ["entrega", "trabajo"]) {
+    const d = path.join(dir, sub);
+    let lista = [];
+    try { lista = await fsp.readdir(d); } catch { continue; }
+    for (const f of lista) if (/\.(mp4|mov)$/i.test(f)) {
+      const st = await fsp.stat(path.join(d, f));
+      candidatos.push({ rel: path.relative(CM, path.join(d, f)).split(path.sep).join("/"), t: st.mtimeMs, entrega: sub === "entrega" });
+    }
+  }
+  candidatos.sort((a, b) => (b.entrega - a.entrega) || (b.t - a.t));
+  return candidatos[0]?.rel ?? null;
+}
+
+// ─── Sincronización archivos → base ────────────────────────────────────────
+async function sincronizar() {
+  const base = path.join(CM, "proyectos");
+  let ids = [];
+  try { ids = (await fsp.readdir(base, { withFileTypes: true })).filter((d) => d.isDirectory()).map((d) => d.name); } catch { return; }
+  const { data: actuales } = await db.from("piezas").select("id,estado");
+  const enDb = new Map((actuales ?? []).map((p) => [p.id, p.estado]));
+  for (const id of ids) {
+    const dir = path.join(base, id);
+    const ficha = await leer(path.join(dir, "ficha.md"));
+    if (!ficha) continue;
+    const guion = await leer(path.join(dir, "guion.md"));
+    const estadoArchivo = (campo(ficha, "Estado") || "IDEA").split(/[\s(]/)[0].toUpperCase();
+    const previo = enDb.get(id);
+    // Nunca retroceder un estado que Eric ya movió en la app (la ficha se actualiza después).
+    let estado = estadoArchivo;
+    if (previo && ORDEN.indexOf(previo) > ORDEN.indexOf(estadoArchivo)) estado = previo;
+    if (previo === "DESCARTADA") estado = previo;
+    if (!ORDEN.includes(estado) && estado !== "DESCARTADA") estado = previo || "IDEA";
+    const consciencia = Number(campo(ficha, "Consciencia")) || null;
+    const etapa = (campo(ficha, "Etapa") || "").toUpperCase();
+    const salida = campo(ficha, "Salida");
+    const fila = {
+      id,
+      titulo: campo(ficha, "Título") || campo(ficha, "Titulo") || id.replace(/^\d{4}-\d{2}-\d{2}_/, "").replace(/-/g, " "),
+      estado,
+      ruta: (campo(ficha, "Ruta") || "").match(/^[AB]/)?.[0] ?? null,
+      formato: campo(ficha, "Formato")?.split(/\s/)[0] ?? null,
+      pilar: campo(ficha, "Pilar"),
+      segmento: campo(ficha, "Segmento"),
+      etapa: ["TOFU", "MOFU", "BOFU"].includes(etapa) ? etapa : null,
+      consciencia: consciencia && consciencia >= 1 && consciencia <= 5 ? consciencia : null,
+      tipo: campo(ficha, "Tipo"),
+      redes: (campo(ficha, "Redes") || "").split(",").map((s) => s.trim()).filter(Boolean),
+      siguiente_paso: campo(ficha, "Siguiente"),
+      guion_md: guion,
+      ganchos: ganchosDe(guion),
+      plan_md: await leer(path.join(dir, "PLAN.md")),
+      copy_md: await leer(path.join(dir, "copy.md")),
+      render_path: await renderMasNuevo(dir),
+    };
+    if (salida && !Number.isNaN(Date.parse(salida))) fila.salida_at = new Date(salida).toISOString();
+    if (estado === "IDEA" || estado === "GUION") fila.espera_a = "Eric";
+    const { error } = await db.from("piezas").upsert(fila);
+    if (error) log(`sync ${id}:`, error.message);
+  }
+}
+
+// ─── Claude Code en modo no interactivo ────────────────────────────────────
+const CONTEXTO = `Eres el Content Manager de la marca personal de Eric Cuevas (Capital Morgan) y te habla desde su app.
+Sigue .claude/skills/content-manager/SKILL.md, content-manager/WORKFLOW.md, content-manager/perfil-creador.md y content-manager/ESTRATEGIA_ORGANICA.md.
+Reglas: español, de tú, breve y claro. Registra todo en los archivos de la pieza (ficha.md con Título, Estado, Etapa, Consciencia, Tipo; guion.md; TABLERO.md).
+Nunca publiques en redes, nunca gastes dinero, nunca inventes cifras ni testimonios. Las puertas IDEA_OK y GUION_OK solo las da Eric; en piezas de Capital con criterio también CORTE_OK.`;
+
+const BLOQUE = /```cm-acciones\s*([\s\S]*?)```/g;
+
+/** Ejecuta claude -p, manda cada paso a «eventos» y devuelve el texto final. */
+function claude(prompt, { trabajoId, piezaId }) {
+  return new Promise((resolve) => {
+    const args = ["-p", "--output-format", "stream-json", "--verbose", "--permission-mode", "acceptEdits", "--allowedTools", `"${ENV.herramientas}"`];
+    if (ENV.modelo) args.push("--model", ENV.modelo);
+    const hijo = spawn("claude", args, { cwd: REPO, shell: true, env: process.env });
+    hijo.stdin.end(`${CONTEXTO}\n\n${prompt}`);
+    const agentes = new Map(); // tool_use_id del Agent → nombre del subagente
+    let resto = "", final = "", ultimoTexto = "";
+    const base = { trabajo_id: trabajoId, pieza_id: piezaId ?? null };
+
+    const manejar = (m) => {
+      const agente = (m.parent_tool_use_id && agentes.get(m.parent_tool_use_id)) || "content-manager";
+      if (m.type === "assistant") {
+        for (const c of m.message?.content ?? []) {
+          if (c.type === "text" && c.text.trim()) {
+            ultimoTexto = c.text;
+            evento({ ...base, agente, tipo: "texto", mensaje: c.text.replace(BLOQUE, "").trim().slice(0, 300) });
+          } else if (c.type === "tool_use") {
+            const i = c.input ?? {};
+            if ((c.name === "Agent" || c.name === "Task") && i.subagent_type) {
+              agentes.set(c.id, i.subagent_type);
+              evento({ ...base, agente: i.subagent_type, tipo: "inicio", mensaje: i.description || "Empieza a trabajar" });
+              continue;
+            }
+            const que = i.description || i.file_path || i.command || i.pattern || i.query || i.url || i.skill || "";
+            evento({ ...base, agente, tipo: "herramienta", mensaje: String(que).slice(0, 240), datos: { herramienta: c.name } });
+            const f = i.file_path || i.path;
+            if ((c.name === "Write" || c.name === "Edit") && f && /\.(png|jpe?g|webp|mp4|mov)$/i.test(f)) {
+              evento({ ...base, agente, tipo: "archivo", mensaje: `Generó ${path.basename(f)}`, datos: { ruta: path.relative(CM, path.resolve(REPO, f)).split(path.sep).join("/") } });
+            }
+          }
+        }
+      } else if (m.type === "user") {
+        for (const c of m.message?.content ?? []) {
+          if (c.type === "tool_result" && agentes.has(c.tool_use_id)) {
+            evento({ ...base, agente: agentes.get(c.tool_use_id), tipo: "fin", mensaje: "Terminó su parte" });
+          }
+        }
+      } else if (m.type === "result") {
+        final = m.result || ultimoTexto;
+      }
+    };
+
+    hijo.stdout.on("data", (d) => {
+      resto += d.toString();
+      const lineas = resto.split(/\r?\n/); resto = lineas.pop();
+      for (const l of lineas) { if (!l.trim()) continue; try { manejar(JSON.parse(l)); } catch { /* línea no JSON */ } }
+    });
+    let err = "";
+    hijo.stderr.on("data", (d) => { err += d.toString(); });
+    hijo.on("close", (codigo) => resolve({ ok: codigo === 0, texto: final || ultimoTexto, error: err.slice(-2000) }));
+  });
+}
+
+/** Ideas del bloque ```cm-acciones {"ideas":[…]}``` → tabla ideas. */
+async function aplicarAcciones(texto, origen) {
+  for (const m of texto.matchAll(BLOQUE)) {
+    try {
+      const j = JSON.parse(m[1]);
+      for (const idea of j.ideas ?? []) {
+        if (!idea?.titulo) continue;
+        await db.from("ideas").insert({
+          titulo: idea.titulo, porque: idea.porque ?? null, fuente_url: idea.fuente_url ?? null, pilar: idea.pilar ?? null,
+          formato: idea.formato ?? null, etapa: ["TOFU", "MOFU", "BOFU"].includes(idea.etapa) ? idea.etapa : null,
+          consciencia: Number(idea.consciencia) || null, tipo: idea.tipo ?? null, origen, reporte: idea.reporte ?? null,
+        });
+      }
+    } catch (e) { log("cm-acciones inválido:", e.message); }
+  }
+  return texto.replace(BLOQUE, "").trim();
+}
+
+const FORMATO_IDEAS = `Si propones ideas de video, agrégalas AL FINAL en un bloque así (JSON válido, sin comentarios):
+\`\`\`cm-acciones
+{"ideas":[{"titulo":"…","porque":"evidencia con fuente","fuente_url":"https://…","pilar":"IA aplicada|Negocios por dentro|Capital con criterio","formato":"reel|tutorial|largo","etapa":"TOFU|MOFU|BOFU","consciencia":1,"tipo":"<tipo de ESTRATEGIA_ORGANICA.md>"}]}
+\`\`\``;
+
+// ─── Trabajos ──────────────────────────────────────────────────────────────
+async function promptDe(t) {
+  if (t.tipo === "chat") {
+    const { data: msjs } = await db.from("mensajes").select("rol,contenido").eq("hilo_id", t.hilo_id).order("creada_at").limit(40);
+    const historia = (msjs ?? []).map((m) => `${m.rol === "eric" ? "ERIC" : "TÚ"}: ${m.contenido}`).join("\n\n");
+    return `Conversación con Eric en el módulo Ideas de la app. Contesta su ÚLTIMO mensaje.
+Puedes: afinar ideas, buscar tendencias con evidencia (delega en trend-scout si hace falta), y si pide un guion final, crea la pieza
+(content-manager/proyectos/<AAAA-MM-DD_slug>/ficha.md en Estado GUION, con Título/Etapa/Consciencia/Tipo) y pide el guion al guionista.
+${t.payload?.etapa ? `Eric quiere contenido de etapa ${t.payload.etapa}.` : "Elige la etapa según la mezcla 60/30/10."}
+${FORMATO_IDEAS}
+
+${historia}`;
+  }
+  if (t.tipo === "scout") {
+    return `Eric pidió propuestas nuevas desde la app${t.payload?.etapa ? ` (prioriza etapa ${t.payload.etapa})` : ""}.
+Delega en el subagente trend-scout, que deje su reporte en content-manager/tendencias/. Luego resume en 3 líneas.
+${FORMATO_IDEAS}`;
+  }
+  if (t.tipo === "avanzar") {
+    const { data: p } = await db.from("piezas").select("id,titulo,estado,etapa,consciencia,tipo,pilar,formato,gancho_elegido,bruto_path,vetada").eq("id", t.pieza_id).maybeSingle();
+    const { data: camp } = await db.from("campanas_dm").select("palabra,red,recurso_nombre,estado").eq("pieza_id", t.pieza_id).in("estado", ["lista", "activa"]);
+    return `Eric hizo algo en la app sobre la pieza ${t.pieza_id}.
+Datos actuales en la app: ${JSON.stringify(p)}
+${camp?.length ? `Campaña de DM ligada (el CTA del guion y del copy debe pedir comentar esta palabra): ${JSON.stringify(camp)}` : ""}
+Lo que hizo: ${JSON.stringify(t.payload)}
+1. Si la carpeta content-manager/proyectos/${t.pieza_id}/ no existe, créala con la plantilla de la skill.
+2. Registra la decisión en ficha.md (Aprobaciones con fecha e Historial), actualiza Estado, Título, Etapa, Consciencia, Tipo y TABLERO.md.
+3. Continúa el flujo delegando en el subagente que toque (ej. IDEA_OK → guionista; GUION_OK → Estado POR_GRABAR; bruto nuevo → editor-video;
+   veto o nota de tramo → editor-video con las palabras literales de Eric).
+4. Las puertas PLAN_OK, CORTE_OK, COPY_OK y PROGRAMADO son automáticas con revisión de marca (SKILL.md), EXCEPTO CORTE_OK en Capital con criterio: ahí deja la pieza en REVISION con el render y espera a Eric. Detente en la siguiente puerta de Eric.
+Termina con un resumen de 2 líneas de qué hiciste y qué sigue.`;
+  }
+  return null;
+}
+
+async function ejecutar(t) {
+  const { data: tomado } = await db.from("trabajos").update({ estado: "en_curso", iniciada_at: new Date().toISOString() })
+    .eq("id", t.id).eq("estado", "pendiente").select().maybeSingle();
+  if (!tomado) return; // otro proceso lo tomó
+  log(`▶ ${t.tipo} ${t.pieza_id ?? t.hilo_id ?? ""}`);
+  try {
+    if (t.tipo === "sync") { await sincronizar(); }
+    else {
+      const prompt = await promptDe(t);
+      if (!prompt) throw new Error(`Tipo de trabajo desconocido: ${t.tipo}`);
+      await evento({ trabajo_id: t.id, pieza_id: t.pieza_id, tipo: "inicio", mensaje: `Trabajo «${t.tipo}» iniciado` });
+      const r = await claude(prompt, { trabajoId: t.id, piezaId: t.pieza_id });
+      const limpio = await aplicarAcciones(r.texto || "", t.tipo === "chat" ? "chat" : "trend-scout");
+      if (t.tipo === "chat" && t.hilo_id) {
+        await db.from("mensajes").insert({ hilo_id: t.hilo_id, rol: r.ok ? "asistente" : "sistema", contenido: limpio || (r.ok ? "(sin respuesta)" : `No pude terminar: ${r.error.slice(-400)}`) });
+      }
+      await sincronizar();
+      if (!r.ok) throw new Error(r.error || "claude terminó con error");
+      await evento({ trabajo_id: t.id, pieza_id: t.pieza_id, tipo: "fin", mensaje: limpio.split("\n").slice(-2).join(" ").slice(0, 300) || "Listo" });
+    }
+    await db.from("trabajos").update({ estado: "hecho", terminada_at: new Date().toISOString() }).eq("id", t.id);
+    log(`✔ ${t.tipo}`);
+  } catch (e) {
+    log(`✖ ${t.tipo}:`, e.message);
+    await evento({ trabajo_id: t.id, pieza_id: t.pieza_id, tipo: "error", mensaje: e.message });
+    await db.from("trabajos").update({ estado: "error", terminada_at: new Date().toISOString(), resultado: { error: e.message.slice(0, 2000) } }).eq("id", t.id);
+  }
+}
+
+// Dos carriles: la conversación no espera a que termine una edición larga.
+const CARRILES = { rapido: ["chat", "scout", "sync"], produccion: ["avanzar"] };
+const ocupado = { rapido: false, produccion: false };
+async function revisarCola() {
+  for (const [carril, tipos] of Object.entries(CARRILES)) {
+    if (ocupado[carril]) continue;
+    const { data } = await db.from("trabajos").select("*").eq("estado", "pendiente").in("tipo", tipos).order("creada_at").limit(1);
+    const t = data?.[0];
+    if (!t) continue;
+    ocupado[carril] = true;
+    ejecutar(t).finally(() => { ocupado[carril] = false; revisarCola(); });
+  }
+}
+
+// ─── Servidor local: subir videos y ver renders ────────────────────────────
+const TIPOS = { ".mp4": "video/mp4", ".mov": "video/quicktime", ".webm": "video/webm", ".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".webp": "image/webp", ".wav": "audio/wav", ".mp3": "audio/mpeg" };
+
+function cors(req, res) {
+  const origen = req.headers.origin;
+  if (origen && ENV.origenes.includes(origen)) {
+    res.setHeader("Access-Control-Allow-Origin", origen);
+    res.setHeader("Vary", "Origin");
+    res.setHeader("Access-Control-Allow-Headers", "x-cm-token, content-type, range");
+    res.setHeader("Access-Control-Allow-Methods", "GET, POST, OPTIONS");
+    res.setHeader("Access-Control-Allow-Private-Network", "true");
+  }
+}
+
+const json = (res, codigo, cuerpo) => { res.writeHead(codigo, { "content-type": "application/json" }); res.end(JSON.stringify(cuerpo)); };
+
+async function subir(req, res, q) {
+  const nombre = path.basename(q.get("nombre") || "video.mp4").replace(/[^\w.\-]+/g, "_").slice(0, 120);
+  if (!/\.(mp4|mov|m4v|webm|png|jpe?g|webp|wav|mp3|m4a)$/i.test(nombre)) return json(res, 400, { error: "Tipo de archivo no permitido" });
+  let piezaId = q.get("pieza");
+  const titulo = q.get("titulo");
+  if (!piezaId && !titulo) return json(res, 400, { error: "Falta la pieza o el título" });
+  if (!piezaId) piezaId = `${hoyMX()}_${slug(titulo)}`;
+  else {
+    const { data } = await db.from("piezas").select("id").eq("id", piezaId).maybeSingle();
+    if (!data) return json(res, 404, { error: "La pieza no existe" });
+  }
+  const brutos = path.join(CM, "brutos");
+  await fsp.mkdir(brutos, { recursive: true });
+  let destino = path.join(brutos, `${piezaId}_${nombre}`);
+  for (let i = 2; fs.existsSync(destino); i++) destino = path.join(brutos, `${piezaId}_${i}_${nombre}`);
+  const temporal = destino + ".subiendo";
+  await new Promise((ok, mal) => { const w = fs.createWriteStream(temporal); req.pipe(w); w.on("finish", ok); w.on("error", mal); req.on("error", mal); });
+  await fsp.rename(temporal, destino);
+  const rel = path.relative(CM, destino).split(path.sep).join("/");
+
+  if (titulo && !q.get("pieza")) {
+    // Pieza nueva de Ruta B (varias tomas del mismo video llegan con el mismo id).
+    const { data: existe } = await db.from("piezas").select("id").eq("id", piezaId).maybeSingle();
+    if (!existe) {
+      await db.from("piezas").insert({
+        id: piezaId, titulo, estado: "CRUDO", ruta: "B", etapa: q.get("etapa") || null, pilar: q.get("pilar") || null,
+        tipo: q.get("tipo") || null, consciencia: { TOFU: 1, MOFU: 2, BOFU: 4 }[q.get("etapa")] ?? null,
+        bruto_path: rel, siguiente_paso: "El editor transcribe y arma el plan", espera_a: "editor-video",
+      });
+    }
+  } else {
+    await db.from("piezas").update({ estado: "CRUDO", bruto_path: rel, siguiente_paso: "El editor transcribe y arma el plan", espera_a: "editor-video" })
+      .eq("id", piezaId).in("estado", ["GUION_OK", "POR_GRABAR", "CRUDO"]);
+  }
+  await evento({ pieza_id: piezaId, tipo: "archivo", mensaje: `Llegó ${path.basename(destino)} a brutos/` });
+  // Un solo trabajo de edición por pieza aunque suban varias tomas seguidas.
+  const { data: yaHay } = await db.from("trabajos").select("id").eq("pieza_id", piezaId).eq("tipo", "avanzar").eq("estado", "pendiente").limit(1);
+  if (!yaHay?.length) await db.from("trabajos").insert({ tipo: "avanzar", pieza_id: piezaId, payload: { bruto: rel } });
+  else await db.from("trabajos").update({ payload: { bruto: rel, varias_tomas: true } }).eq("id", yaHay[0].id);
+  json(res, 200, { ruta: rel, pieza: piezaId });
+}
+
+async function media(req, res, q) {
+  const abs = dentroDeCM(q.get("ruta") || "");
+  if (!abs) return json(res, 400, { error: "Ruta no válida" });
+  let st; try { st = await fsp.stat(abs); } catch { return json(res, 404, { error: "No existe" }); }
+  if (!st.isFile()) return json(res, 404, { error: "No existe" });
+  const tipo = TIPOS[path.extname(abs).toLowerCase()] || "application/octet-stream";
+  const rango = req.headers.range?.match(/bytes=(\d*)-(\d*)/);
+  if (rango) {
+    const ini = rango[1] ? Number(rango[1]) : 0;
+    const fin = rango[2] ? Math.min(Number(rango[2]), st.size - 1) : st.size - 1;
+    res.writeHead(206, { "content-type": tipo, "content-range": `bytes ${ini}-${fin}/${st.size}`, "accept-ranges": "bytes", "content-length": fin - ini + 1 });
+    fs.createReadStream(abs, { start: ini, end: fin }).pipe(res);
+  } else {
+    res.writeHead(200, { "content-type": tipo, "content-length": st.size, "accept-ranges": "bytes" });
+    fs.createReadStream(abs).pipe(res);
+  }
+}
+
+async function listarBrutos(res) {
+  const dir = path.join(CM, "brutos");
+  let lista = [];
+  try { lista = await fsp.readdir(dir); } catch { /* vacío */ }
+  const { data: piezas } = await db.from("piezas").select("id");
+  const ids = (piezas ?? []).map((p) => p.id);
+  const out = [];
+  for (const f of lista) {
+    if (f.startsWith(".") || f.endsWith(".subiendo")) continue;
+    const st = await fsp.stat(path.join(dir, f));
+    out.push({ nombre: f, mb: Math.round(st.size / 1048576), modificado: st.mtime.toISOString(), pieza: ids.find((id) => f.startsWith(id)) ?? null });
+  }
+  out.sort((a, b) => b.modificado.localeCompare(a.modificado));
+  json(res, 200, out);
+}
+
+const servidor = http.createServer(async (req, res) => {
+  cors(req, res);
+  if (req.method === "OPTIONS") { res.writeHead(204); return res.end(); }
+  const u = new URL(req.url, "http://localhost");
+  if (u.pathname === "/salud") return json(res, 200, { ok: true, version: VERSION });
+  const token = req.headers["x-cm-token"] || u.searchParams.get("t");
+  if (token !== TOKEN) return json(res, 401, { error: "Token inválido" });
+  try {
+    if (req.method === "POST" && u.pathname === "/subir") return await subir(req, res, u.searchParams);
+    if (req.method === "GET" && u.pathname === "/media") return await media(req, res, u.searchParams);
+    if (req.method === "GET" && u.pathname === "/brutos") return await listarBrutos(res);
+    json(res, 404, { error: "No encontrado" });
+  } catch (e) {
+    log("http:", e.message);
+    if (!res.headersSent) json(res, 500, { error: e.message });
+  }
+});
+
+// ─── Arranque ──────────────────────────────────────────────────────────────
+servidor.listen(ENV.puerto, "127.0.0.1", async () => {
+  log(`Worker en http://localhost:${ENV.puerto} · app permitida: ${ENV.origenes.join(", ")}`);
+  // Trabajos que quedaron «en curso» si la PC se apagó a medias vuelven a la cola.
+  await db.from("trabajos").update({ estado: "pendiente" }).eq("estado", "en_curso");
+  await latir();
+  await sincronizar();
+  log("Sincronizado con proyectos/");
+  setInterval(latir, 20000);
+  setInterval(revisarCola, 15000);
+  setInterval(sincronizar, 5 * 60000);
+  db.channel("cola").on("postgres_changes", { event: "INSERT", schema: "public", table: "trabajos" }, () => revisarCola()).subscribe();
+  revisarCola();
+});
