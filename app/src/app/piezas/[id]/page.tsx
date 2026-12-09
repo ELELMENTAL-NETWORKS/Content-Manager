@@ -5,7 +5,7 @@ import { useState } from "react";
 import { DecisionCorte, DecisionGuion, DecisionIdeaPieza } from "@/components/Decisiones";
 import { EtiquetaEtapa } from "@/components/Etiquetas";
 import { reanudar, notaTramo, vetar } from "@/lib/acciones";
-import { fecha, urlMedia, useConsulta, useWorker } from "@/lib/datos";
+import { fecha, urlRender, useConsulta, useWorker } from "@/lib/datos";
 import { ETAPAS, CONSCIENCIA, PILARES, type Etapa } from "@/lib/estrategia";
 import { supabase } from "@/lib/supabase/client";
 import { esperaCorteDeEric, PILAR_CORTE_MANUAL, type Aprobacion, type Estado, type Evento, type Pieza } from "@/lib/tipos";
@@ -75,7 +75,7 @@ export default function FichaPieza() {
   if (!p) return <main className="marco"><p className="vacio">No encontré la pieza «{piezaId}». <Link href="/piezas">Volver a Piezas</Link></p></main>;
 
   const idx = PASOS.findIndex((s) => s.hasta.includes(p.estado));
-  const src = urlMedia(w, p.render_path);
+  const src = urlRender(w, p);
   const vetable = ["REVISION", "CORTE_OK", "COPY_OK", "PROGRAMADO"].includes(p.estado) || p.vetada;
 
   return (

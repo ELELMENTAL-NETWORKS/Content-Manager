@@ -11,7 +11,7 @@ export type Pieza = {
   pilar: string | null; segmento: string | null; etapa: Etapa | null; consciencia: number | null;
   tipo: string | null; redes: string[]; siguiente_paso: string | null; espera_a: string | null;
   guion_md: string | null; ganchos: Gancho[]; gancho_elegido: string | null; plan_md: string | null;
-  copy_md: string | null; bruto_path: string | null; render_path: string | null; salida_at: string | null;
+  copy_md: string | null; bruto_path: string | null; render_path: string | null; render_nube: string | null; salida_at: string | null;
   vetada: boolean; creada_at: string; actualizada_at: string;
 };
 
@@ -83,4 +83,10 @@ export type CampanaDM = {
 export type Conexion = {
   id: string; nombre: string; estado: "pendiente" | "en_proceso" | "conectada" | "error" | "no_aplica";
   para_que: string | null; notas: string | null; actualizada_at: string;
+};
+
+export type SubidaNube = {
+  id: string; clave: string; nombre: string; bytes: number | null; pieza_id: string; nueva: boolean;
+  titulo: string | null; estado: "subiendo" | "en_nube" | "bajando" | "en_pc" | "error"; error: string | null;
+  ruta_local: string | null; creada_at: string; bajada_at: string | null;
 };

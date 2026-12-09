@@ -74,6 +74,25 @@ export function useWorker(): EstadoWorker {
   return { enLinea, url: w?.url_local ?? "http://localhost:8787", token: w?.token ?? null, visto: w?.visto_at ?? null };
 }
 
+/** Video de una pieza: la copia en R2 (se ve desde cualquier lugar) o, si no hay, la del worker local. */
+export function urlRender(w: EstadoWorker, p: { render_path: string | null; render_nube?: string | null }) {
+  if (p.render_nube) return `/api/media?clave=${encodeURIComponent(p.render_nube)}`;
+  return urlMedia(w, p.render_path);
+}
+
+/** ¿Esta pestaña alcanza al worker local? Solo en la misma PC (en el celular, no). null = revisando. */
+export function useWorkerLocal(w: EstadoWorker) {
+  const [local, setLocal] = useState<boolean | null>(null);
+  useEffect(() => {
+    if (!w.enLinea) { setLocal(false); return; }
+    const c = new AbortController();
+    const t = setTimeout(() => c.abort(), 1500);
+    fetch(`${w.url}/salud`, { signal: c.signal }).then((r) => setLocal(r.ok)).catch(() => setLocal(false)).finally(() => clearTimeout(t));
+    return () => { c.abort(); clearTimeout(t); };
+  }, [w.enLinea, w.url]);
+  return local;
+}
+
 /** URL para ver un archivo de content-manager/ servido por el worker local (solo funciona en la PC). */
 export function urlMedia(w: EstadoWorker, ruta: string | null) {
   if (!ruta || !w.token) return null;

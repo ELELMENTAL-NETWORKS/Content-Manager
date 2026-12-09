@@ -7,6 +7,7 @@
     "start": "node --env-file=.env index.mjs"
   },
   "dependencies": {
-    "@supabase/supabase-js": "^2.120.0"
+    "@supabase/supabase-js": "^2.120.0",
+    "aws4fetch": "^1.0.20"
   }
 }

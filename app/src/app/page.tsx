@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { DecisionCorte, DecisionGuion, DecisionIdeaPieza, FilaIdea } from "@/components/Decisiones";
 import { Mezcla } from "@/components/Mezcla";
-import { fecha, urlMedia, useConsulta, useWorker } from "@/lib/datos";
+import { fecha, urlRender, useConsulta, useWorker } from "@/lib/datos";
 import type { Etapa } from "@/lib/estrategia";
 import { supabase } from "@/lib/supabase/client";
 import { esperaCorteDeEric, type Aprobacion, type Idea, type Pieza } from "@/lib/tipos";
@@ -67,7 +67,7 @@ export default function Hoy() {
           {!cargando && decisiones === 0 && (
             <p className="vacio" style={{ margin: 0 }}>Nada pendiente. Pide propuestas en <Link href="/ideas">Ideas</Link> o cuéntale una idea al Content Manager.</p>
           )}
-          {cortes.map((p) => <DecisionCorte key={p.id} pieza={p} src={urlMedia(w, p.render_path)} />)}
+          {cortes.map((p) => <DecisionCorte key={p.id} pieza={p} src={urlRender(w, p)} />)}
           {guiones.map((p) => <DecisionGuion key={p.id} pieza={p} />)}
           {ideasPieza.map((p) => <DecisionIdeaPieza key={p.id} pieza={p} />)}
           {propuestas.length > 0 && (

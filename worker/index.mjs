@@ -4,15 +4,19 @@
 //     Claude Code (`claude -p`) usando los mismos agentes y skills del repo. Manda cada paso a «En vivo».
 //  2. Sirve en http://localhost:8787 la subida de videos a brutos/ y la vista previa de renders.
 //  3. Sincroniza proyectos/<id>/ficha.md, guion.md, copy.md y renders → tabla piezas.
+//  4. Con R2 configurado: baja a brutos/ lo que se subió desde fuera de la PC y sube cada render nuevo a R2.
 // Arranque: `npm start` (lee .env). Detener: Ctrl+C.
 
 import { createClient } from "@supabase/supabase-js";
+import { AwsClient } from "aws4fetch";
 import { spawn } from "node:child_process";
 import { randomBytes } from "node:crypto";
 import fs from "node:fs";
 import fsp from "node:fs/promises";
 import http from "node:http";
 import path from "node:path";
+import { Readable } from "node:stream";
+import { pipeline } from "node:stream/promises";
 import { fileURLToPath } from "node:url";
 
 const AQUI = path.dirname(fileURLToPath(import.meta.url));
@@ -35,6 +39,14 @@ if (!ENV.url || !ENV.llave) {
   process.exit(1);
 }
 const db = createClient(ENV.url, ENV.llave, { auth: { persistSession: false } });
+
+// ─── Cloudflare R2 (opcional): subidas desde fuera de la PC y renders visibles en el celular ──
+const R2 = process.env.R2_ACCOUNT_ID && process.env.R2_ACCESS_KEY_ID && process.env.R2_SECRET_ACCESS_KEY && process.env.R2_BUCKET
+  ? { aws: new AwsClient({ accessKeyId: process.env.R2_ACCESS_KEY_ID, secretAccessKey: process.env.R2_SECRET_ACCESS_KEY, service: "s3", region: "auto" }),
+      base: `https://${process.env.R2_ACCOUNT_ID}.r2.cloudflarestorage.com/${process.env.R2_BUCKET}` }
+  : null;
+const urlR2 = (clave) => `${R2.base}/${clave.split("/").map(encodeURIComponent).join("/")}`;
+const MAX_RENDER_NUBE = 1024 ** 3; // los renders de más de 1 GB se quedan solo en la PC
 const TOKEN = randomBytes(24).toString("hex");
 const log = (...a) => console.log(new Date().toLocaleTimeString("es-MX"), ...a);
 
@@ -101,12 +113,37 @@ async function renderMasNuevo(dir) {
 }
 
 // ─── Sincronización archivos → base ────────────────────────────────────────
+/** Sube el render a R2 si cambió; devuelve la clave vigente (o la anterior si no se pudo). */
+async function renderANube(id, rel, previa) {
+  if (!R2 || !rel) return previa ?? null;
+  const abs = path.join(CM, rel);
+  let st; try { st = await fsp.stat(abs); } catch { return previa ?? null; }
+  const clave = `renders/${id}/${Math.round(st.mtimeMs)}_${path.basename(abs).replace(/[^\w.\-]+/g, "_")}`;
+  if (clave === previa) return previa;
+  if (st.size > MAX_RENDER_NUBE) { log(`render ${id}: pasa de 1 GB, se queda solo en la PC`); return previa ?? null; }
+  try {
+    const r = await R2.aws.fetch(urlR2(clave), { method: "PUT", body: await fsp.readFile(abs), headers: { "content-type": TIPOS[path.extname(abs).toLowerCase()] || "video/mp4" } });
+    if (!r.ok) throw new Error(`R2 ${r.status}`);
+    if (previa) await R2.aws.fetch(urlR2(previa), { method: "DELETE" }).catch(() => {});
+    log(`render ${id} → nube`);
+    return clave;
+  } catch (e) { log(`render ${id} a la nube falló:`, e.message); return previa ?? null; }
+}
+
+let sincronizando = false;
 async function sincronizar() {
+  if (sincronizando) return;
+  sincronizando = true;
+  try { await sincronizarArchivos(); } finally { sincronizando = false; }
+}
+
+async function sincronizarArchivos() {
   const base = path.join(CM, "proyectos");
   let ids = [];
   try { ids = (await fsp.readdir(base, { withFileTypes: true })).filter((d) => d.isDirectory()).map((d) => d.name); } catch { return; }
-  const { data: actuales } = await db.from("piezas").select("id,estado");
+  const { data: actuales } = await db.from("piezas").select("id,estado,render_nube");
   const enDb = new Map((actuales ?? []).map((p) => [p.id, p.estado]));
+  const nubeDe = new Map((actuales ?? []).map((p) => [p.id, p.render_nube]));
   for (const id of ids) {
     const dir = path.join(base, id);
     const ficha = await leer(path.join(dir, "ficha.md"));
@@ -141,6 +178,7 @@ async function sincronizar() {
       copy_md: await leer(path.join(dir, "copy.md")),
       render_path: await renderMasNuevo(dir),
     };
+    if (R2) fila.render_nube = await renderANube(id, fila.render_path, nubeDe.get(id));
     if (salida && !Number.isNaN(Date.parse(salida))) fila.salida_at = new Date(salida).toISOString();
     if (estado === "IDEA" || estado === "GUION") fila.espera_a = "Eric";
     const { error } = await db.from("piezas").upsert(fila);
@@ -339,22 +377,35 @@ async function subir(req, res, q) {
     const { data } = await db.from("piezas").select("id").eq("id", piezaId).maybeSingle();
     if (!data) return json(res, 404, { error: "La pieza no existe" });
   }
-  const brutos = path.join(CM, "brutos");
-  await fsp.mkdir(brutos, { recursive: true });
-  let destino = path.join(brutos, `${piezaId}_${nombre}`);
-  for (let i = 2; fs.existsSync(destino); i++) destino = path.join(brutos, `${piezaId}_${i}_${nombre}`);
+  const destino = destinoBruto(piezaId, nombre);
   const temporal = destino + ".subiendo";
   await new Promise((ok, mal) => { const w = fs.createWriteStream(temporal); req.pipe(w); w.on("finish", ok); w.on("error", mal); req.on("error", mal); });
   await fsp.rename(temporal, destino);
-  const rel = path.relative(CM, destino).split(path.sep).join("/");
+  const rel = await registrarBruto(destino, {
+    piezaId, nueva: !!titulo && !q.get("pieza"), titulo, etapa: q.get("etapa"), pilar: q.get("pilar"), tipo: q.get("tipo"),
+  });
+  json(res, 200, { ruta: rel, pieza: piezaId });
+}
 
-  if (titulo && !q.get("pieza")) {
+/** Ruta libre en brutos/ para un archivo de la pieza (no pisa tomas anteriores). */
+function destinoBruto(piezaId, nombre) {
+  const brutos = path.join(CM, "brutos");
+  fs.mkdirSync(brutos, { recursive: true });
+  let destino = path.join(brutos, `${piezaId}_${nombre}`);
+  for (let i = 2; fs.existsSync(destino) || fs.existsSync(destino + ".subiendo"); i++) destino = path.join(brutos, `${piezaId}_${i}_${nombre}`);
+  return destino;
+}
+
+/** Un bruto ya está en disco: crea o mueve la pieza a CRUDO y encola al editor. Devuelve la ruta relativa. */
+async function registrarBruto(destino, { piezaId, nueva, titulo, etapa, pilar, tipo }) {
+  const rel = path.relative(CM, destino).split(path.sep).join("/");
+  if (nueva) {
     // Pieza nueva de Ruta B (varias tomas del mismo video llegan con el mismo id).
     const { data: existe } = await db.from("piezas").select("id").eq("id", piezaId).maybeSingle();
     if (!existe) {
       await db.from("piezas").insert({
-        id: piezaId, titulo, estado: "CRUDO", ruta: "B", etapa: q.get("etapa") || null, pilar: q.get("pilar") || null,
-        tipo: q.get("tipo") || null, consciencia: { TOFU: 1, MOFU: 2, BOFU: 4 }[q.get("etapa")] ?? null,
+        id: piezaId, titulo, estado: "CRUDO", ruta: "B", etapa: etapa || null, pilar: pilar || null,
+        tipo: tipo || null, consciencia: { TOFU: 1, MOFU: 2, BOFU: 4 }[etapa] ?? null,
         bruto_path: rel, siguiente_paso: "El editor transcribe y arma el plan", espera_a: "editor-video",
       });
     }
@@ -367,7 +418,43 @@ async function subir(req, res, q) {
   const { data: yaHay } = await db.from("trabajos").select("id").eq("pieza_id", piezaId).eq("tipo", "avanzar").eq("estado", "pendiente").limit(1);
   if (!yaHay?.length) await db.from("trabajos").insert({ tipo: "avanzar", pieza_id: piezaId, payload: { bruto: rel } });
   else await db.from("trabajos").update({ payload: { bruto: rel, varias_tomas: true } }).eq("id", yaHay[0].id);
-  json(res, 200, { ruta: rel, pieza: piezaId });
+  return rel;
+}
+
+// ─── Subidas por la nube: R2 → brutos/ ─────────────────────────────────────
+let bajando = false;
+async function bajarSubidas() {
+  if (!R2 || bajando) return;
+  bajando = true;
+  try {
+    for (;;) {
+      const { data } = await db.from("subidas").select("*").eq("estado", "en_nube").order("creada_at").limit(1);
+      const s = data?.[0];
+      if (!s) break;
+      // Reclamarla (si otra vuelta ya la tomó, la saltamos).
+      const { data: mia } = await db.from("subidas").update({ estado: "bajando", error: null }).eq("id", s.id).eq("estado", "en_nube").select().maybeSingle();
+      if (!mia) continue;
+      const destino = destinoBruto(s.pieza_id, s.nombre);
+      const temporal = destino + ".subiendo";
+      try {
+        log(`bajando ${s.nombre} (${Math.round((s.bytes ?? 0) / 1048576)} MB) de la nube…`);
+        const r = await R2.aws.fetch(urlR2(s.clave));
+        if (!r.ok || !r.body) throw new Error(`R2 respondió ${r.status}`);
+        await pipeline(Readable.fromWeb(r.body), fs.createWriteStream(temporal));
+        await fsp.rename(temporal, destino);
+        const rel = await registrarBruto(destino, { piezaId: s.pieza_id, nueva: s.nueva, titulo: s.titulo, etapa: s.etapa, pilar: s.pilar, tipo: s.tipo });
+        await db.from("subidas").update({ estado: "en_pc", ruta_local: rel, bajada_at: new Date().toISOString() }).eq("id", s.id);
+        // Ya está en la PC: se borra de la nube para no pagar almacenamiento.
+        const borrado = await R2.aws.fetch(urlR2(s.clave), { method: "DELETE" }).catch((e) => ({ ok: false, status: e.message }));
+        if (!borrado.ok) log(`no se pudo borrar ${s.clave} de R2 (${borrado.status}); bórralo a mano`);
+        log(`${s.nombre} → ${rel}`);
+      } catch (e) {
+        await fsp.rm(temporal, { force: true });
+        await db.from("subidas").update({ estado: "error", error: String(e.message).slice(0, 300) }).eq("id", s.id);
+        log(`bajar ${s.nombre} falló:`, e.message);
+      }
+    }
+  } finally { bajando = false; }
 }
 
 async function media(req, res, q) {
@@ -427,6 +514,8 @@ servidor.listen(ENV.puerto, "127.0.0.1", async () => {
   log(`Worker en http://localhost:${ENV.puerto} · app permitida: ${ENV.origenes.join(", ")}`);
   // Trabajos que quedaron «en curso» si la PC se apagó a medias vuelven a la cola.
   await db.from("trabajos").update({ estado: "pendiente" }).eq("estado", "en_curso");
+  if (R2) await db.from("subidas").update({ estado: "en_nube" }).eq("estado", "bajando");
+  log(R2 ? "Nube (R2) activa: bajo subidas y subo renders" : "Nube (R2) sin configurar: solo subidas desde esta PC");
   await latir();
   await sincronizar();
   log("Sincronizado con proyectos/");
@@ -435,4 +524,9 @@ servidor.listen(ENV.puerto, "127.0.0.1", async () => {
   setInterval(sincronizar, 5 * 60000);
   db.channel("cola").on("postgres_changes", { event: "INSERT", schema: "public", table: "trabajos" }, () => revisarCola()).subscribe();
   revisarCola();
+  if (R2) {
+    setInterval(bajarSubidas, 15000);
+    db.channel("subidas").on("postgres_changes", { event: "UPDATE", schema: "public", table: "subidas" }, (p) => p.new?.estado === "en_nube" && bajarSubidas()).subscribe();
+    bajarSubidas();
+  }
 });
