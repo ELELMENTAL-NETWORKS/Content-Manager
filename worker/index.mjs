@@ -8,7 +8,8 @@
 // Arranque: `npm start` (lee .env). Detener: Ctrl+C.
 
 import { createClient } from "@supabase/supabase-js";
-import { AwsClient } from "aws4fetch";
+import { crearArchivo, DIAS } from "./archivo.mjs";
+import { R2, subirArchivo, urlR2 } from "./r2.mjs";
 import { spawn } from "node:child_process";
 import { randomBytes } from "node:crypto";
 import fs from "node:fs";
@@ -40,13 +41,6 @@ if (!ENV.url || !ENV.llave) {
 }
 const db = createClient(ENV.url, ENV.llave, { auth: { persistSession: false } });
 
-// ─── Cloudflare R2 (opcional): subidas desde fuera de la PC y renders visibles en el celular ──
-const R2 = process.env.R2_ACCOUNT_ID && process.env.R2_ACCESS_KEY_ID && process.env.R2_SECRET_ACCESS_KEY && process.env.R2_BUCKET
-  ? { aws: new AwsClient({ accessKeyId: process.env.R2_ACCESS_KEY_ID, secretAccessKey: process.env.R2_SECRET_ACCESS_KEY, service: "s3", region: "auto" }),
-      base: `https://${process.env.R2_ACCOUNT_ID}.r2.cloudflarestorage.com/${process.env.R2_BUCKET}` }
-  : null;
-const urlR2 = (clave) => `${R2.base}/${clave.split("/").map(encodeURIComponent).join("/")}`;
-const MAX_RENDER_NUBE = 1024 ** 3; // los renders de más de 1 GB se quedan solo en la PC
 const TOKEN = randomBytes(24).toString("hex");
 const log = (...a) => console.log(new Date().toLocaleTimeString("es-MX"), ...a);
 
@@ -120,10 +114,8 @@ async function renderANube(id, rel, previa) {
   let st; try { st = await fsp.stat(abs); } catch { return previa ?? null; }
   const clave = `renders/${id}/${Math.round(st.mtimeMs)}_${path.basename(abs).replace(/[^\w.\-]+/g, "_")}`;
   if (clave === previa) return previa;
-  if (st.size > MAX_RENDER_NUBE) { log(`render ${id}: pasa de 1 GB, se queda solo en la PC`); return previa ?? null; }
   try {
-    const r = await R2.aws.fetch(urlR2(clave), { method: "PUT", body: await fsp.readFile(abs), headers: { "content-type": TIPOS[path.extname(abs).toLowerCase()] || "video/mp4" } });
-    if (!r.ok) throw new Error(`R2 ${r.status}`);
+    await subirArchivo(abs, clave, TIPOS[path.extname(abs).toLowerCase()] || "video/mp4");
     if (previa) await R2.aws.fetch(urlR2(previa), { method: "DELETE" }).catch(() => {});
     log(`render ${id} → nube`);
     return clave;
@@ -546,5 +538,14 @@ servidor.listen(ENV.puerto, "127.0.0.1", async () => {
     setInterval(bajarSubidas, 15000);
     db.channel("subidas").on("postgres_changes", { event: "UPDATE", schema: "public", table: "subidas" }, (p) => p.new?.estado === "en_nube" && bajarSubidas()).subscribe();
     bajarSubidas();
+  }
+  if (R2) {
+    // Respaldo de videos en R2 (archivo/) y limpieza de piezas publicadas hace más de DIAS días.
+    const archivo = crearArchivo({ db, CM, log, evento });
+    log(`Respaldo activo: cada 30 min a R2 archivo/; limpieza local a los ${DIAS} días de publicada`);
+    setTimeout(archivo.respaldar, 60000);
+    setInterval(archivo.respaldar, 30 * 60000);
+    setTimeout(archivo.limpiar, 5 * 60000);
+    setInterval(archivo.limpiar, 6 * 3600000);
   }
 });

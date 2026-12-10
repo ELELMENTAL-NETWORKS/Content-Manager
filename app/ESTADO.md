@@ -42,7 +42,7 @@
 - [x] B5. Sin `DeprecationWarning` (2026-12-09): el worker lanza `claude.exe` directo, sin shell (busca `CLAUDE_BIN` → PATH → npm global; si no lo halla, usa el shell como respaldo). El log de arranque muestra la ruta.
 
 **C. Datos y respaldo**
-- [ ] C1. Respaldo de medios: brutos/renders no van a git → copia a Drive u otro almacenamiento.
+- [x] C1. Respaldo de videos (2026-12-09), decisión de Eric: R2 + borrar de la PC a los 30 días de publicada. `worker/archivo.mjs`: cada 30 min sube a R2 `archivo/<ruta>` lo de `brutos/` y `proyectos/*/entrega/` (por partes de 64 MB, sin tope; índice en `worker/logs/archivo.json`). Cada 6 h, `limpiar()` borra de la PC los archivos de piezas PUBLICADO/MEDIDO cuya última publicación tiene >30 días y sin publicaciones programadas, **solo si R2 confirma el mismo tamaño**; deja un evento en «En vivo». `proyectos/*/trabajo/` no se respalda ni se borra. Recuperar: `npm run recuperar -- <pieza>` (sin pieza lista lo respaldado); lo recuperado se respeta 7 días. Subida medida: ~7 Mbps (150 MB ≈ 3 min). Costo: R2 ~$0.015/GB-mes ($0.0185 desde 2027) tras 10 GB gratis. Disco C: tenía 54 GB libres.
 - [ ] C2. Respaldo de la base Supabase (export periódico; el plan gratuito no da respaldos restaurables) y vigilar que el proyecto no se pause por inactividad (el latido del worker cuenta como actividad solo mientras corre).
 
 **D. Correo y acceso**
