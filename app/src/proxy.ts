@@ -28,7 +28,7 @@ export async function proxy(request: NextRequest) {
     return NextResponse.redirect(url);
   }
   const { data } = await sb.auth.getUser();
-  const publica = ruta.startsWith("/login") || ruta.startsWith("/auth");
+  const publica = ruta.startsWith("/login") || ruta.startsWith("/auth") || ruta.startsWith("/privacidad");
   if (!data.user && !publica) {
     const url = request.nextUrl.clone();
     url.pathname = "/login";

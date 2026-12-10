@@ -19,7 +19,7 @@ const SECCIONES = [
 export function Nav() {
   const ruta = usePathname();
   const w = useWorker();
-  if (ruta.startsWith("/login")) return null;
+  if (ruta.startsWith("/login") || ruta.startsWith("/privacidad")) return null;
   return (
     <header style={{ display: "flex", flexWrap: "wrap", gap: 12, alignItems: "center", justifyContent: "space-between", padding: "12px clamp(16px, 3.5vw, 48px)", borderBottom: "1px dashed var(--dash)" }}>
       <Link href="/" style={{ display: "flex", alignItems: "baseline", gap: 12, textDecoration: "none" }}>
