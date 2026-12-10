@@ -52,4 +52,4 @@ servidor.listen(0, "127.0.0.1", () => {
   // No se abre solo: Eric la pega en el navegador donde tiene la sesión de la cuenta del canal.
   console.log("Abre esta dirección en el navegador donde tienes la sesión de tu canal:\n" + url);
 });
-setTimeout(() => { console.log("Se acabó el tiempo (10 min) sin autorizar."); process.exit(1); }, 10 * 60000);
+setTimeout(() => { console.log("Se acabó el tiempo (10 min) sin autorizar."); process.exit(1); }, 10 * 60000).unref();
