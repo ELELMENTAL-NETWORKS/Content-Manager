@@ -17,23 +17,30 @@ export default function Publicaciones() {
   const [error, setError] = useState("");
   const lista = (pubs.datos ?? []).filter((p) => !red || p.red === red);
   const conVideo = (piezas.datos ?? []).filter((p) => p.render_nube && ["CORTE_OK", "COPY_OK", "PROGRAMADO"].includes(p.estado));
-  const [prog, setProg] = useState({ pieza_id: "", cuando: "", texto: "" });
+  const vacio = { pieza_id: "", red: "IG", cuando: "", titulo: "", texto: "" };
+  const [prog, setProg] = useState(vacio);
   const [errorProg, setErrorProg] = useState("");
+  const esYT = prog.red !== "IG";
+  const DESTINO: Record<string, string> = { IG: "Instagram (@capitalmorganen)", "YT Shorts": "YouTube Shorts (CapitalMorgan)", YT: "YouTube (CapitalMorgan)" };
 
-  // Programar = OK de Eric para esa pieza, Instagram y esa fecha. El worker lo publica al llegar la hora.
+  // Programar = OK de Eric para esa pieza, esa red y esa fecha. El worker lo publica al llegar la hora.
   async function programar(e: React.FormEvent) {
     e.preventDefault(); setErrorProg("");
-    if (prog.texto.length > 2200) { setErrorProg("Instagram acepta máximo 2,200 caracteres en el texto."); return; }
-    if ((prog.texto.match(/#/g) ?? []).length > 30) { setErrorProg("Instagram acepta máximo 30 hashtags."); return; }
+    if (!esYT && prog.texto.length > 2200) { setErrorProg("Instagram acepta máximo 2,200 caracteres en el texto."); return; }
+    if (!esYT && (prog.texto.match(/#/g) ?? []).length > 30) { setErrorProg("Instagram acepta máximo 30 hashtags."); return; }
+    if (esYT && !prog.titulo.trim()) { setErrorProg("YouTube necesita un título."); return; }
+    if (esYT && /[<>]/.test(prog.titulo + prog.texto)) { setErrorProg("YouTube no acepta los signos < ni >."); return; }
     const pieza = conVideo.find((p) => p.id === prog.pieza_id);
     const cuando = new Date(prog.cuando);
-    if (!window.confirm(`¿Publicar «${pieza?.titulo}» en Instagram (@capitalmorganen) el ${cuando.toLocaleString("es-MX")}?`)) return;
+    if (!window.confirm(`¿Publicar «${pieza?.titulo}» en ${DESTINO[prog.red]} el ${cuando.toLocaleString("es-MX")}?`)) return;
+    // YouTube: el worker toma la primera línea como título y el resto como descripción.
+    const texto = esYT ? `${prog.titulo.trim().replace(/\r?\n/g, " ")}\n\n${prog.texto}` : prog.texto;
     const r = await supabase().from("publicaciones").insert({
-      pieza_id: prog.pieza_id, red: "IG", estado: "programada", programada_at: cuando.toISOString(), texto: prog.texto,
+      pieza_id: prog.pieza_id, red: prog.red, estado: "programada", programada_at: cuando.toISOString(), texto,
     });
     if (r.error) { setErrorProg(r.error.message); return; }
     await supabase().from("piezas").update({ estado: "PROGRAMADO" }).eq("id", prog.pieza_id).in("estado", ["CORTE_OK", "COPY_OK"]);
-    setProg({ pieza_id: "", cuando: "", texto: "" });
+    setProg({ ...vacio, red: prog.red });
   }
 
   async function cancelar(id: string) {
@@ -85,17 +92,27 @@ export default function Publicaciones() {
         </section>
         <aside className="secundaria">
           <form className="caja" onSubmit={programar}>
-            <div className="caja-cab"><h2 className="rotulo-fuerte">Programar en Instagram</h2></div>
+            <div className="caja-cab"><h2 className="rotulo-fuerte">Programar publicación</h2></div>
             <div className="caja-cuerpo">
-              <p className="suave" style={{ margin: 0, fontSize: 13 }}>Se publica sola en @capitalmorganen a la hora que elijas (tu PC con el worker debe estar encendida). Solo aparecen piezas con el video final en la nube.</p>
+              <p className="suave" style={{ margin: 0, fontSize: 13 }}>Se publica sola a la hora que elijas (tu PC con el worker debe estar encendida). Solo aparecen piezas con el video final en la nube. TikTok, por ahora, a mano.</p>
+              <label className="campo"><span className="rotulo">Red</span>
+                <select value={prog.red} onChange={(e) => setProg({ ...prog, red: e.target.value })}>
+                  <option value="IG">Instagram</option><option value="YT Shorts">YouTube Shorts</option><option value="YT">YouTube (video largo)</option>
+                </select>
+              </label>
               <label className="campo"><span className="rotulo">Pieza</span>
                 <select required value={prog.pieza_id} onChange={(e) => setProg({ ...prog, pieza_id: e.target.value })}>
                   <option value="">{conVideo.length ? "Elige…" : "Ninguna pieza lista todavía"}</option>{conVideo.map((p) => <option key={p.id} value={p.id}>{p.titulo}</option>)}
                 </select>
               </label>
               <label className="campo"><span className="rotulo">Fecha y hora</span><input required type="datetime-local" value={prog.cuando} onChange={(e) => setProg({ ...prog, cuando: e.target.value })} /></label>
-              <label className="campo"><span className="rotulo">Texto ({prog.texto.length}/2200)</span>
-                <textarea rows={6} value={prog.texto} onChange={(e) => setProg({ ...prog, texto: e.target.value })} placeholder="Caption y hashtags, tal cual" />
+              {esYT && (
+                <label className="campo"><span className="rotulo">Título ({prog.titulo.length}/100)</span>
+                  <input required maxLength={100} value={prog.titulo} onChange={(e) => setProg({ ...prog, titulo: e.target.value })} />
+                </label>
+              )}
+              <label className="campo"><span className="rotulo">{esYT ? `Descripción (${prog.texto.length}/4900)` : `Texto (${prog.texto.length}/2200)`}</span>
+                <textarea rows={6} maxLength={esYT ? 4900 : undefined} value={prog.texto} onChange={(e) => setProg({ ...prog, texto: e.target.value })} placeholder={esYT ? "Descripción y hashtags" : "Caption y hashtags, tal cual"} />
               </label>
               {prog.pieza_id && conVideo.find((p) => p.id === prog.pieza_id)?.copy_md && (
                 <button type="button" className="btn btn-chico btn-tenue" onClick={() => setProg({ ...prog, texto: conVideo.find((p) => p.id === prog.pieza_id)?.copy_md ?? "" })}>Traer copy.md para editarlo</button>

@@ -11,6 +11,7 @@ import { createClient } from "@supabase/supabase-js";
 import { crearArchivo, DIAS } from "./archivo.mjs";
 import { crearRespaldoDb } from "./respaldo-db.mjs";
 import { crearInstagram, instagramListo } from "./instagram.mjs";
+import { crearYoutube, youtubeListo } from "./youtube.mjs";
 import { R2, subirArchivo, urlR2 } from "./r2.mjs";
 import { spawn } from "node:child_process";
 import { randomBytes } from "node:crypto";
@@ -549,6 +550,14 @@ servidor.listen(ENV.puerto, "127.0.0.1", async () => {
     setTimeout(ig.medir, 3 * 60000);
     setInterval(ig.medir, 3600000);
   } else log("Instagram sin configurar (META_ACCESS_TOKEN, INSTAGRAM_USER_ID y R2)");
+  // YouTube (E2): igual que Instagram, para 'YT Shorts' y 'YT'.
+  if (youtubeListo()) {
+    const yt = crearYoutube({ db, CM, log, evento });
+    log("YouTube activo: publica lo programado (revisa cada minuto) y mide a 48 h y 7 días");
+    setInterval(yt.publicar, 60000);
+    setTimeout(yt.medir, 4 * 60000);
+    setInterval(yt.medir, 3600000);
+  } else log("YouTube sin configurar (falta google-oauth.json o google-token.json: npm run youtube-autorizar)");
   // Respaldo diario de la base (C2): revisa cada hora; si no hay respaldo de hoy, lo hace (PC + R2).
   const { respaldarDb } = crearRespaldoDb({ db, log, evento });
   log("Respaldo de la base activo: 1 al día (PC: últimos 7, R2: últimos 30)");
