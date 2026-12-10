@@ -42,6 +42,7 @@ export type Trabajo = {
 export type Publicacion = {
   id: string; pieza_id: string; red: string; url: string | null; programada_at: string | null;
   publicada_at: string | null; estado: string; creada_at: string;
+  texto: string | null; externo_id: string | null; error: string | null; intentos: number;
 };
 
 export type Metrica = {

@@ -11,7 +11,8 @@
     "log": "powershell -NoProfile -Command \"Get-Content logs/worker.log -Tail 40 -Wait -Encoding UTF8\"",
     "recuperar": "node --env-file=.env recuperar.mjs",
     "respaldar-db": "node --env-file=.env restaurar-db.mjs ahora",
-    "restaurar-db": "node --env-file=.env restaurar-db.mjs"
+    "restaurar-db": "node --env-file=.env restaurar-db.mjs",
+    "probar-instagram": "node --env-file=.env probar-instagram.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.120.0",

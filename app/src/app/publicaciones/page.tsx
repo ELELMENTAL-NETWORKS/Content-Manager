@@ -16,6 +16,30 @@ export default function Publicaciones() {
   const [form, setForm] = useState({ pieza_id: "", red: "IG", url: "", publicada_at: "" });
   const [error, setError] = useState("");
   const lista = (pubs.datos ?? []).filter((p) => !red || p.red === red);
+  const conVideo = (piezas.datos ?? []).filter((p) => p.render_nube && ["CORTE_OK", "COPY_OK", "PROGRAMADO"].includes(p.estado));
+  const [prog, setProg] = useState({ pieza_id: "", cuando: "", texto: "" });
+  const [errorProg, setErrorProg] = useState("");
+
+  // Programar = OK de Eric para esa pieza, Instagram y esa fecha. El worker lo publica al llegar la hora.
+  async function programar(e: React.FormEvent) {
+    e.preventDefault(); setErrorProg("");
+    if (prog.texto.length > 2200) { setErrorProg("Instagram acepta máximo 2,200 caracteres en el texto."); return; }
+    if ((prog.texto.match(/#/g) ?? []).length > 30) { setErrorProg("Instagram acepta máximo 30 hashtags."); return; }
+    const pieza = conVideo.find((p) => p.id === prog.pieza_id);
+    const cuando = new Date(prog.cuando);
+    if (!window.confirm(`¿Publicar «${pieza?.titulo}» en Instagram (@capitalmorganen) el ${cuando.toLocaleString("es-MX")}?`)) return;
+    const r = await supabase().from("publicaciones").insert({
+      pieza_id: prog.pieza_id, red: "IG", estado: "programada", programada_at: cuando.toISOString(), texto: prog.texto,
+    });
+    if (r.error) { setErrorProg(r.error.message); return; }
+    await supabase().from("piezas").update({ estado: "PROGRAMADO" }).eq("id", prog.pieza_id).in("estado", ["CORTE_OK", "COPY_OK"]);
+    setProg({ pieza_id: "", cuando: "", texto: "" });
+  }
+
+  async function cancelar(id: string) {
+    if (!window.confirm("¿Cancelar esta publicación programada?")) return;
+    await supabase().from("publicaciones").update({ estado: "cancelada" }).eq("id", id).eq("estado", "programada");
+  }
 
   async function registrar(e: React.FormEvent) {
     e.preventDefault(); setError("");
@@ -46,7 +70,11 @@ export default function Publicaciones() {
                     <td><Link href={`/piezas/${encodeURIComponent(p.pieza_id)}`}>{p.piezas?.titulo ?? p.pieza_id}</Link></td>
                     <td>{p.piezas?.etapa ? <span className={`chip chip-${p.piezas.etapa}`}>{p.piezas.etapa}</span> : "—"}</td>
                     <td>{p.red}</td>
-                    <td>{p.estado}</td>
+                    <td>
+                      {p.estado}
+                      {p.estado === "programada" && <> · <button className="btn btn-chico btn-tenue" onClick={() => cancelar(p.id)}>Cancelar</button></>}
+                      {p.error && <div className="suave" style={{ fontSize: 12, color: p.estado === "fallida" ? "var(--accent)" : undefined }}>{p.error}</div>}
+                    </td>
                     <td style={{ whiteSpace: "nowrap" }}>{fecha(p.publicada_at ?? p.programada_at)}</td>
                     <td>{p.url ? <a href={p.url} target="_blank" rel="noreferrer">Abrir ›</a> : "—"}</td>
                   </tr>
@@ -56,10 +84,30 @@ export default function Publicaciones() {
           </div>
         </section>
         <aside className="secundaria">
+          <form className="caja" onSubmit={programar}>
+            <div className="caja-cab"><h2 className="rotulo-fuerte">Programar en Instagram</h2></div>
+            <div className="caja-cuerpo">
+              <p className="suave" style={{ margin: 0, fontSize: 13 }}>Se publica sola en @capitalmorganen a la hora que elijas (tu PC con el worker debe estar encendida). Solo aparecen piezas con el video final en la nube.</p>
+              <label className="campo"><span className="rotulo">Pieza</span>
+                <select required value={prog.pieza_id} onChange={(e) => setProg({ ...prog, pieza_id: e.target.value })}>
+                  <option value="">{conVideo.length ? "Elige…" : "Ninguna pieza lista todavía"}</option>{conVideo.map((p) => <option key={p.id} value={p.id}>{p.titulo}</option>)}
+                </select>
+              </label>
+              <label className="campo"><span className="rotulo">Fecha y hora</span><input required type="datetime-local" value={prog.cuando} onChange={(e) => setProg({ ...prog, cuando: e.target.value })} /></label>
+              <label className="campo"><span className="rotulo">Texto ({prog.texto.length}/2200)</span>
+                <textarea rows={6} value={prog.texto} onChange={(e) => setProg({ ...prog, texto: e.target.value })} placeholder="Caption y hashtags, tal cual" />
+              </label>
+              {prog.pieza_id && conVideo.find((p) => p.id === prog.pieza_id)?.copy_md && (
+                <button type="button" className="btn btn-chico btn-tenue" onClick={() => setProg({ ...prog, texto: conVideo.find((p) => p.id === prog.pieza_id)?.copy_md ?? "" })}>Traer copy.md para editarlo</button>
+              )}
+              <button className="btn btn-primario" disabled={!conVideo.length}>Programar</button>
+              {errorProg && <p role="alert" style={{ margin: 0, color: "var(--accent)" }}>{errorProg}</p>}
+            </div>
+          </form>
           <form className="caja" onSubmit={registrar}>
             <div className="caja-cab"><h2 className="rotulo-fuerte">Registrar publicación</h2></div>
             <div className="caja-cuerpo">
-              <p className="suave" style={{ margin: 0, fontSize: 13 }}>Mientras no haya publicación automática, registra aquí lo que subiste a mano para medirlo.</p>
+              <p className="suave" style={{ margin: 0, fontSize: 13 }}>Para TikTok, YouTube o lo que subas a mano: regístralo aquí para tenerlo en el historial.</p>
               <label className="campo"><span className="rotulo">Pieza</span>
                 <select required value={form.pieza_id} onChange={(e) => setForm({ ...form, pieza_id: e.target.value })}>
                   <option value="">Elige…</option>{(piezas.datos ?? []).map((p) => <option key={p.id} value={p.id}>{p.titulo}</option>)}
