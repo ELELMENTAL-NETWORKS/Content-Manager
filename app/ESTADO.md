@@ -3,11 +3,11 @@
 > Última actualización: 2026-12-09 (3ª sesión). Léelo al retomar.
 
 ## Retomar aquí (2026-12-09)
-- **Siguiente tarea: C2** (respaldo de la base Supabase). Ir en orden, **una por una**, y en pasos cortos cuando Eric tenga que hacer algo en un panel (pidió ir despacio).
+- **Siguiente tarea: D1** (opcional, SMTP con Resend) o saltar a **E0** (decidir publicación directa vs Metricool/Buffer); C2 quedó hecha. Ir en orden, **una por una**, y en pasos cortos cuando Eric tenga que hacer algo en un panel (pidió ir despacio).
 - Publicar cambios: `git subtree push --prefix=content-manager github main` desde la raíz del repo → Vercel despliega solo. Commits con `git -c user.name="Eric Cuevas" -c user.email="k2@korsego.com" commit …` (git no tiene identidad global en esta PC).
 - Worker: corre solo (acceso en la carpeta Inicio de Windows). En `content-manager/worker`: `npm run log`, `npm run detener`; para cargar código nuevo: `npm run detener` y lanzar `Content Manager Worker.vbs` de la carpeta Inicio. **No usar `npm start`** con el automático corriendo.
 - Secretos: nunca en el chat. Para usarlos, scripts con `node --env-file=.env` que no impriman valores. `.env` del worker tiene SUPABASE_*, R2_*, TELEGRAM_BOT_TOKEN.
-- Hecho esta sesión: GitHub↔Vercel con despliegue automático, subida desde el celular por R2 (B2), arranque automático del worker (B1), vigía por Telegram (B3), Descartar/Recuperar pieza (B4), claude.exe sin shell (B5), respaldo de videos + limpieza a 30 días (C1), fix de Conexiones (faltaba await).
+- Hecho esta sesión: respaldo diario de la base (C2), GitHub↔Vercel con despliegue automático, subida desde el celular por R2 (B2), arranque automático del worker (B1), vigía por Telegram (B3), Descartar/Recuperar pieza (B4), claude.exe sin shell (B5), respaldo de videos + limpieza a 30 días (C1), fix de Conexiones (faltaba await).
 - Bash en Windows: anteponer `MSYS_NO_PATHCONV=1` a `vercel api /…`; no hay Python (usar node).
 
 **En línea:** https://content-manager-opal.vercel.app · Vercel `ion-korsego/content-manager` · Supabase `cxskneysjucladnajbgm` (llave publishable `sb_publishable_…` cargada como `NEXT_PUBLIC_SUPABASE_ANON_KEY` en los 3 entornos).
@@ -51,7 +51,7 @@
 
 **C. Datos y respaldo**
 - [x] C1. Respaldo de videos (2026-12-09), decisión de Eric: R2 + borrar de la PC a los 30 días de publicada. `worker/archivo.mjs`: cada 30 min sube a R2 `archivo/<ruta>` lo de `brutos/` y `proyectos/*/entrega/` (por partes de 64 MB, sin tope; índice en `worker/logs/archivo.json`). Cada 6 h, `limpiar()` borra de la PC los archivos de piezas PUBLICADO/MEDIDO cuya última publicación tiene >30 días y sin publicaciones programadas, **solo si R2 confirma el mismo tamaño**; deja un evento en «En vivo». `proyectos/*/trabajo/` no se respalda ni se borra. Recuperar: `npm run recuperar -- <pieza>` (sin pieza lista lo respaldado); lo recuperado se respeta 7 días. Subida medida: ~7 Mbps (150 MB ≈ 3 min). Costo: R2 ~$0.015/GB-mes ($0.0185 desde 2027) tras 10 GB gratis. Disco C: tenía 54 GB libres.
-- [ ] C2. Respaldo de la base Supabase (export periódico; el plan gratuito no da respaldos restaurables) y vigilar que el proyecto no se pause por inactividad (el latido del worker cuenta como actividad solo mientras corre).
+- [x] C2. Respaldo de la base (2026-12-09): `worker/respaldo-db.mjs` exporta las 17 tablas + lista de usuarios a JSON gzip **una vez al día** (revisa cada hora) → `worker/respaldos/AAAA-MM-DD.json.gz` (últimos 7, fuera de git) y R2 `respaldo-db/` (últimos 30). Deja evento en «En vivo» (y evento de error si falla). El esquema vive en `supabase/migrations/`. Comandos en `worker/`: `npm run respaldar-db` (ahora), `npm run restaurar-db` (lista), `npm run restaurar-db -- <fecha>` (compara, no cambia nada), `… --aplicar [--tabla a,b]` (upsert por llave primaria; no borra filas nuevas; `eventos` solo si está vacía). Primer respaldo OK: 45 filas, 5 KB. **Pausa por inactividad:** el vigía de Vercel (B3) consulta la base cada 5 min aunque la PC esté apagada, así que el proyecto no se pausa; si algún día se quita el vigía, hace falta otro latido.
 
 **D. Correo y acceso**
 - [ ] D1. (Opcional) SMTP propio con Resend para el enlace mágico (hoy ~2 correos/h). Con contraseña ya se entra.

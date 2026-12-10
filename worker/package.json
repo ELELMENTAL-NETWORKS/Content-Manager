@@ -9,7 +9,9 @@
     "arranque:quitar": "powershell -NoProfile -ExecutionPolicy Bypass -File instalar-arranque.ps1 -Quitar",
     "detener": "powershell -NoProfile -ExecutionPolicy Bypass -File instalar-arranque.ps1 -Detener",
     "log": "powershell -NoProfile -Command \"Get-Content logs/worker.log -Tail 40 -Wait -Encoding UTF8\"",
-    "recuperar": "node --env-file=.env recuperar.mjs"
+    "recuperar": "node --env-file=.env recuperar.mjs",
+    "respaldar-db": "node --env-file=.env restaurar-db.mjs ahora",
+    "restaurar-db": "node --env-file=.env restaurar-db.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.120.0",

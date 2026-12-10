@@ -9,6 +9,7 @@
 
 import { createClient } from "@supabase/supabase-js";
 import { crearArchivo, DIAS } from "./archivo.mjs";
+import { crearRespaldoDb } from "./respaldo-db.mjs";
 import { R2, subirArchivo, urlR2 } from "./r2.mjs";
 import { spawn } from "node:child_process";
 import { randomBytes } from "node:crypto";
@@ -539,6 +540,11 @@ servidor.listen(ENV.puerto, "127.0.0.1", async () => {
     db.channel("subidas").on("postgres_changes", { event: "UPDATE", schema: "public", table: "subidas" }, (p) => p.new?.estado === "en_nube" && bajarSubidas()).subscribe();
     bajarSubidas();
   }
+  // Respaldo diario de la base (C2): revisa cada hora; si no hay respaldo de hoy, lo hace (PC + R2).
+  const { respaldarDb } = crearRespaldoDb({ db, log, evento });
+  log("Respaldo de la base activo: 1 al día (PC: últimos 7, R2: últimos 30)");
+  setTimeout(respaldarDb, 2 * 60000);
+  setInterval(respaldarDb, 3600000);
   if (R2) {
     // Respaldo de videos en R2 (archivo/) y limpieza de piezas publicadas hace más de DIAS días.
     const archivo = crearArchivo({ db, CM, log, evento });
