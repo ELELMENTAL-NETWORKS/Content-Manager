@@ -28,7 +28,7 @@ export async function proxy(request: NextRequest) {
     return NextResponse.redirect(url);
   }
   const { data } = await sb.auth.getUser();
-  const publica = ruta.startsWith("/login") || ruta.startsWith("/auth") || ruta.startsWith("/privacidad");
+  const publica = ruta.startsWith("/login") || ruta.startsWith("/auth") || ruta.startsWith("/privacidad") || ruta.startsWith("/terminos");
   if (!data.user && !publica) {
     const url = request.nextUrl.clone();
     url.pathname = "/login";
@@ -38,5 +38,5 @@ export async function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/((?!api/vigia|_next/static|_next/image|favicon.svg|.*\\.(?:svg|png|webp|jpg)$).*)"],
+  matcher: ["/((?!api/vigia|_next/static|_next/image|favicon.svg|.*\\.(?:svg|png|webp|jpg|txt)$).*)"],
 };
