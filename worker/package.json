@@ -4,7 +4,11 @@
   "version": "0.1.0",
   "type": "module",
   "scripts": {
-    "start": "node --env-file=.env index.mjs"
+    "start": "node --env-file=.env index.mjs",
+    "arranque:instalar": "powershell -NoProfile -ExecutionPolicy Bypass -File instalar-arranque.ps1",
+    "arranque:quitar": "powershell -NoProfile -ExecutionPolicy Bypass -File instalar-arranque.ps1 -Quitar",
+    "detener": "powershell -NoProfile -ExecutionPolicy Bypass -File instalar-arranque.ps1 -Detener",
+    "log": "powershell -NoProfile -Command \"Get-Content logs/worker.log -Tail 40 -Wait -Encoding UTF8\""
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.120.0",
