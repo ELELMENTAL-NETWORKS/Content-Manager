@@ -20,10 +20,16 @@ const PASOS: Record<string, string[]> = {
 const ORDEN = ["supabase", "github", "vercel", "worker", "manychat", "instagram", "youtube", "tiktok", "metricool"];
 const ETIQUETA: Record<Conexion["estado"], string> = { pendiente: "Pendiente", en_proceso: "En proceso", conectada: "Conectada", error: "Con error", no_aplica: "No aplica" };
 
-function Tarjeta({ c, enLinea }: { c: Conexion; enLinea?: boolean }) {
+function Tarjeta({ c, enLinea, alGuardar }: { c: Conexion; enLinea?: boolean; alGuardar: () => void }) {
   const [notas, setNotas] = useState(c.notas ?? "");
+  const [error, setError] = useState("");
   const estado = c.id === "worker" ? (enLinea ? "conectada" : "pendiente") : c.estado;
-  const guardar = (campos: Partial<Conexion>) => supabase().from("conexiones").update({ ...campos, actualizada_at: new Date().toISOString() }).eq("id", c.id);
+  // Supabase solo envía la consulta cuando se espera (await); sin él, el cambio nunca llegaba a la base.
+  const guardar = async (campos: Partial<Conexion>) => {
+    const r = await supabase().from("conexiones").update({ ...campos, actualizada_at: new Date().toISOString() }).eq("id", c.id);
+    setError(r.error ? `No se guardó: ${r.error.message}` : "");
+    alGuardar();
+  };
   const fuerte = estado === "conectada";
   return (
     <article className={fuerte ? "oscura" : "caja"} style={{ display: "flex", flexDirection: "column" }}>
@@ -48,6 +54,7 @@ function Tarjeta({ c, enLinea }: { c: Conexion; enLinea?: boolean }) {
             </label>
           </div>
         )}
+        {error && <p role="alert" style={{ margin: 0, color: "var(--accent)" }}>{error}</p>}
         <p className="rotulo" style={{ marginTop: 4 }}>Actualizado {fecha(c.actualizada_at, { day: "numeric", month: "short" })}</p>
       </div>
     </article>
@@ -67,7 +74,7 @@ export default function Conexiones() {
       </div>
       {con.error && <p role="alert" className="vacio" style={{ color: "var(--accent)" }}>{con.error}. ¿Ya corriste la migración 0002 en Supabase?</p>}
       <section style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(min(100%, 380px), 1fr))", gap: 16 }}>
-        {lista.map((c) => <Tarjeta key={c.id} c={c} enLinea={c.id === "worker" ? w.enLinea : undefined} />)}
+        {lista.map((c) => <Tarjeta key={c.id} c={c} enLinea={c.id === "worker" ? w.enLinea : undefined} alGuardar={con.recargar} />)}
       </section>
       <p className="suave" style={{ margin: 0, fontSize: 13 }}>Las claves nunca se escriben aquí: van en Vercel (variables de entorno) o en worker/.env de tu PC.</p>
     </main>
