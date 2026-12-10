@@ -32,12 +32,14 @@
 
 **B. Worker (hoy todo depende de que la PC esté prendida y con `npm start`)**
 - [ ] B1. Arranque automático del worker al iniciar Windows (tarea programada o pm2) y reinicio si se cae.
-- [ ] B2. Subir videos y ver renders desde el celular — **código listo (2026-12-09), falta configurar R2.** Decisión de Eric: opción (b) con **Cloudflare R2** (Supabase gratis topa en 50 MB por archivo). Cómo funciona:
+- [x] B2. Subir videos y ver renders desde el celular — **en línea y probado (2026-12-09)**: subida desde el celular → R2 → worker la bajó a `brutos/` y arrancó al editor (pieza de prueba descartada y limpiada). Bucket R2 **`contentmanager`** (sin guion; así va en `R2_BUCKET`), token `content-manager-worker-2` (Object Read & Write, solo ese bucket). Variables en Vercel (Production) y `worker/.env`. Pendiente: borrar en Cloudflare el token viejo `content-manager-worker` (sus llaves no se usan). Decisión de Eric: opción (b) con **Cloudflare R2** (Supabase gratis topa en 50 MB por archivo). Cómo funciona:
   - En la PC del worker, Subir sigue yendo directo a `localhost:8787` (sin límite ni costo). Fuera de la PC: `POST /api/subidas` → URL firmada → el navegador sube directo a R2 (`brutos/…`, máx. 5 GB) → fila en `subidas` (en_nube) → el worker la baja a `brutos/`, encola al editor y **la borra de R2**.
   - El worker sube cada render nuevo a R2 (`renders/<pieza>/…`, máx. 1 GB, borra el anterior) y lo guarda en `piezas.render_nube`; la app lo reproduce vía `/api/media` (sesión + URL firmada de 1 h).
   - Pasos de Eric: ① correr `supabase/migrations/0003_subidas_nube.sql`; ② Cloudflare → R2 → bucket `content-manager` + CORS (PUT/GET/HEAD desde el dominio de Vercel y localhost:3000); ③ API token de R2 con «Object Read & Write» solo para ese bucket; ④ las 4 variables `R2_*` en Vercel (Production) y en `worker/.env` — **las llaves nunca en el chat**; ⑤ redeploy y reiniciar el worker; ⑥ prueba desde el celular.
   - Límite conocido: subida en un solo PUT; si una conexión móvil se corta, se reintenta el archivo completo (multiparte, para después si hace falta).
 - [ ] B3. Aviso si el worker lleva X min sin latido (hoy solo se ve en la app).
+- [ ] B4. Botón «Descartar» en la ficha de la pieza (hoy no hay forma de descartar desde la app).
+- [ ] B5. Quitar el `DeprecationWarning` (DEP0190) del worker: `spawn` de `claude` con `shell: true` y argumentos.
 
 **C. Datos y respaldo**
 - [ ] C1. Respaldo de medios: brutos/renders no van a git → copia a Drive u otro almacenamiento.
