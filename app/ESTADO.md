@@ -1,6 +1,14 @@
 # Estado de la app del Content Manager · traspaso de sesión
 
-> Última actualización: 2026-12-08 (2ª sesión). Léelo al retomar.
+> Última actualización: 2026-12-09 (3ª sesión). Léelo al retomar.
+
+## Retomar aquí (2026-12-09)
+- **Siguiente tarea: C2** (respaldo de la base Supabase). Ir en orden, **una por una**, y en pasos cortos cuando Eric tenga que hacer algo en un panel (pidió ir despacio).
+- Publicar cambios: `git subtree push --prefix=content-manager github main` desde la raíz del repo → Vercel despliega solo. Commits con `git -c user.name="Eric Cuevas" -c user.email="k2@korsego.com" commit …` (git no tiene identidad global en esta PC).
+- Worker: corre solo (acceso en la carpeta Inicio de Windows). En `content-manager/worker`: `npm run log`, `npm run detener`; para cargar código nuevo: `npm run detener` y lanzar `Content Manager Worker.vbs` de la carpeta Inicio. **No usar `npm start`** con el automático corriendo.
+- Secretos: nunca en el chat. Para usarlos, scripts con `node --env-file=.env` que no impriman valores. `.env` del worker tiene SUPABASE_*, R2_*, TELEGRAM_BOT_TOKEN.
+- Hecho esta sesión: GitHub↔Vercel con despliegue automático, subida desde el celular por R2 (B2), arranque automático del worker (B1), vigía por Telegram (B3), Descartar/Recuperar pieza (B4), claude.exe sin shell (B5), respaldo de videos + limpieza a 30 días (C1), fix de Conexiones (faltaba await).
+- Bash en Windows: anteponer `MSYS_NO_PATHCONV=1` a `vercel api /…`; no hay Python (usar node).
 
 **En línea:** https://content-manager-opal.vercel.app · Vercel `ion-korsego/content-manager` · Supabase `cxskneysjucladnajbgm` (llave publishable `sb_publishable_…` cargada como `NEXT_PUBLIC_SUPABASE_ANON_KEY` en los 3 entornos).
 
@@ -27,10 +35,10 @@
 ## Checklist de infraestructura pendiente (2026-12-09)
 
 **A. Cierre rápido**
-- [ ] A1. Eric: en `/conexiones` marcar GitHub y Vercel como «Conectada» (el worker se marca solo mientras corre).
+- [x] A1. GitHub y Vercel marcados «Conectada» en `/conexiones` (2026-12-09, tras arreglar el guardado).
 - [x] A2. Pasos de Vercel en `/conexiones` corregidos (Root Directory `app`, no `content-manager/app`).
 
-**B. Worker (hoy todo depende de que la PC esté prendida y con `npm start`)**
+**B. Worker**
 - [x] B1. Arranque automático (2026-12-09): `worker/arrancar.ps1` (lanzador oculto, reinicia si se cae: 10 s → hasta 60 s; una sola copia) + acceso `Content Manager Worker.vbs` en la carpeta Inicio de Windows (sin admin). Log en `worker/logs/worker.log` (rota a 5 MB). Comandos en `worker/`: `npm run log` (ver en vivo), `npm run detener`, `npm run arranque:instalar` / `arranque:quitar`. **Ya no usar `npm start`** mientras el automático corre (chocan en el puerto 8787). Probado: arranque oculto y reinicio tras matar el proceso. Ojo: si la PC se suspende, el worker se pausa hasta que despierte.
 - [x] B2. Subir videos y ver renders desde el celular — **en línea y probado (2026-12-09)**: subida desde el celular → R2 → worker la bajó a `brutos/` y arrancó al editor (pieza de prueba descartada y limpiada). Bucket R2 **`contentmanager`** (sin guion; así va en `R2_BUCKET`), token `content-manager-worker-2` (Object Read & Write, solo ese bucket). Variables en Vercel (Production) y `worker/.env`. Pendiente: borrar en Cloudflare el token viejo `content-manager-worker` (sus llaves no se usan). Decisión de Eric: opción (b) con **Cloudflare R2** (Supabase gratis topa en 50 MB por archivo). Cómo funciona:
   - En la PC del worker, Subir sigue yendo directo a `localhost:8787` (sin límite ni costo). Fuera de la PC: `POST /api/subidas` → URL firmada → el navegador sube directo a R2 (`brutos/…`, máx. 5 GB) → fila en `subidas` (en_nube) → el worker la baja a `brutos/`, encola al editor y **la borra de R2**.
