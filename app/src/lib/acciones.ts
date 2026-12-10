@@ -94,3 +94,24 @@ export async function pedirCambiosCorte(p: Pieza, comentario: string) {
   await sb().from("piezas").update({ siguiente_paso: "El editor corrige con tus notas", espera_a: "editor-video" }).eq("id", p.id);
   await encolar("avanzar", { pieza_id: p.id, payload: { cambios_corte: comentario } });
 }
+
+/** Descarta la pieza: sale de las listas y se cancelan sus trabajos pendientes.
+ *  El estado previo queda en la decisión ([ESTADO] motivo) para poder recuperarla. */
+export async function descartarPieza(p: Pieza, motivo: string) {
+  const r = await sb().from("piezas").update({ estado: "DESCARTADA", siguiente_paso: `Descartada: ${motivo}`, espera_a: null }).eq("id", p.id);
+  if (r.error) throw new Error(r.error.message);
+  await registrar(p.id, "DESCARTE", "veto", `[${p.estado}] ${motivo}`);
+  await sb().from("trabajos").update({ estado: "error", resultado: { cancelado: "pieza descartada" }, terminada_at: new Date().toISOString() })
+    .eq("pieza_id", p.id).eq("estado", "pendiente");
+}
+
+/** Recupera una pieza descartada al estado que tenía antes. */
+export async function recuperarPieza(p: Pieza) {
+  const { data } = await sb().from("aprobaciones").select("comentario").eq("pieza_id", p.id).eq("puerta", "DESCARTE")
+    .order("creada_at", { ascending: false }).limit(1);
+  const previo = data?.[0]?.comentario?.match(/^\[([A-Z_]+)\]/)?.[1] ?? "IDEA";
+  const r = await sb().from("piezas").update({ estado: previo, siguiente_paso: "Recuperada: revisa el siguiente paso", espera_a: "Eric" }).eq("id", p.id);
+  if (r.error) throw new Error(r.error.message);
+  await registrar(p.id, "RECUPERAR", "reanudar", `Vuelve a ${previo}`);
+  return previo;
+}

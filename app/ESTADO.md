@@ -38,8 +38,8 @@
   - Pasos de Eric: ① correr `supabase/migrations/0003_subidas_nube.sql`; ② Cloudflare → R2 → bucket `content-manager` + CORS (PUT/GET/HEAD desde el dominio de Vercel y localhost:3000); ③ API token de R2 con «Object Read & Write» solo para ese bucket; ④ las 4 variables `R2_*` en Vercel (Production) y en `worker/.env` — **las llaves nunca en el chat**; ⑤ redeploy y reiniciar el worker; ⑥ prueba desde el celular.
   - Límite conocido: subida en un solo PUT; si una conexión móvil se corta, se reintenta el archivo completo (multiparte, para después si hace falta).
 - [ ] B3. Aviso si el worker lleva X min sin latido (hoy solo se ve en la app).
-- [ ] B4. Botón «Descartar» en la ficha de la pieza (hoy no hay forma de descartar desde la app).
-- [ ] B5. Quitar el `DeprecationWarning` (DEP0190) del worker: `spawn` de `claude` con `shell: true` y argumentos.
+- [x] B4. Botón «Descartar» en la ficha de la pieza (2026-12-09): pide motivo, cancela trabajos pendientes y registra `[ESTADO previo] motivo` en aprobaciones (puerta DESCARTE); «Recuperar» la regresa a ese estado (puerta RECUPERAR). No detiene un agente que ya esté trabajando.
+- [x] B5. Sin `DeprecationWarning` (2026-12-09): el worker lanza `claude.exe` directo, sin shell (busca `CLAUDE_BIN` → PATH → npm global; si no lo halla, usa el shell como respaldo). El log de arranque muestra la ruta.
 
 **C. Datos y respaldo**
 - [ ] C1. Respaldo de medios: brutos/renders no van a git → copia a Drive u otro almacenamiento.

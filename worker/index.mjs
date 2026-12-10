@@ -194,12 +194,29 @@ Nunca publiques en redes, nunca gastes dinero, nunca inventes cifras ni testimon
 
 const BLOQUE = /```cm-acciones\s*([\s\S]*?)```/g;
 
+/** Ruta del ejecutable real de Claude Code, para lanzarlo sin shell (en Windows `claude` es un .cmd).
+ *  Orden: CLAUDE_BIN en .env → claude.exe en el PATH → instalación global de npm. null = usar shell como respaldo. */
+function rutaClaude() {
+  if (process.env.CLAUDE_BIN && fs.existsSync(process.env.CLAUDE_BIN)) return process.env.CLAUDE_BIN;
+  if (process.platform !== "win32") return "claude";
+  for (const dir of (process.env.PATH || "").split(path.delimiter)) {
+    const exe = path.join(dir, "claude.exe");
+    if (dir && fs.existsSync(exe)) return exe;
+  }
+  const npmGlobal = path.join(process.env.APPDATA || "", "npm", "node_modules", "@anthropic-ai", "claude-code", "bin", "claude.exe");
+  return fs.existsSync(npmGlobal) ? npmGlobal : null;
+}
+const CLAUDE = rutaClaude();
+
 /** Ejecuta claude -p, manda cada paso a «eventos» y devuelve el texto final. */
 function claude(prompt, { trabajoId, piezaId }) {
   return new Promise((resolve) => {
-    const args = ["-p", "--output-format", "stream-json", "--verbose", "--permission-mode", "acceptEdits", "--allowedTools", `"${ENV.herramientas}"`];
+    const args = ["-p", "--output-format", "stream-json", "--verbose", "--permission-mode", "acceptEdits", "--allowedTools", ENV.herramientas];
     if (ENV.modelo) args.push("--model", ENV.modelo);
-    const hijo = spawn("claude", args, { cwd: REPO, shell: true, env: process.env });
+    // Sin shell: los argumentos viajan tal cual (sin el aviso DEP0190). Respaldo con shell si no se halló el .exe.
+    const hijo = CLAUDE
+      ? spawn(CLAUDE, args, { cwd: REPO, env: process.env, windowsHide: true })
+      : spawn("claude", args.map((a) => (/\s/.test(a) ? `"${a}"` : a)), { cwd: REPO, shell: true, env: process.env, windowsHide: true });
     hijo.stdin.end(`${CONTEXTO}\n\n${prompt}`);
     const agentes = new Map(); // tool_use_id del Agent → nombre del subagente
     let resto = "", final = "", ultimoTexto = "";
@@ -516,6 +533,7 @@ servidor.listen(ENV.puerto, "127.0.0.1", async () => {
   await db.from("trabajos").update({ estado: "pendiente" }).eq("estado", "en_curso");
   if (R2) await db.from("subidas").update({ estado: "en_nube" }).eq("estado", "bajando");
   log(R2 ? "Nube (R2) activa: bajo subidas y subo renders" : "Nube (R2) sin configurar: solo subidas desde esta PC");
+  log(CLAUDE ? `Claude Code: ${CLAUDE}` : "Claude Code: no encontré claude.exe, uso el shell (pon CLAUDE_BIN en .env)");
   await latir();
   await sincronizar();
   log("Sincronizado con proyectos/");

@@ -4,7 +4,7 @@ import { useParams } from "next/navigation";
 import { useState } from "react";
 import { DecisionCorte, DecisionGuion, DecisionIdeaPieza } from "@/components/Decisiones";
 import { EtiquetaEtapa } from "@/components/Etiquetas";
-import { reanudar, notaTramo, vetar } from "@/lib/acciones";
+import { descartarPieza, reanudar, notaTramo, recuperarPieza, vetar } from "@/lib/acciones";
 import { fecha, urlRender, useConsulta, useWorker } from "@/lib/datos";
 import { ETAPAS, CONSCIENCIA, PILARES, type Etapa } from "@/lib/estrategia";
 import { supabase } from "@/lib/supabase/client";
@@ -69,6 +69,9 @@ export default function FichaPieza() {
   const [nota, setNota] = useState("");
   const [motivo, setMotivo] = useState("");
   const [msg, setMsg] = useState("");
+  const [descartando, setDescartando] = useState(false);
+  const [motivoDescarte, setMotivoDescarte] = useState("");
+  const [msgDescarte, setMsgDescarte] = useState("");
 
   const p = r.datos;
   if (r.cargando) return <main className="marco"><p className="suave">Cargando…</p></main>;
@@ -87,10 +90,40 @@ export default function FichaPieza() {
           <div className="fila" style={{ marginTop: 10 }}><EtiquetaEtapa etapa={p.etapa} consciencia={p.consciencia} tipo={p.tipo} /><span className="rotulo">{[p.pilar, p.formato, (p.redes ?? []).join(" · ")].filter(Boolean).join(" · ")}</span></div>
         </div>
         <div className="fila" style={{ gap: 8 }}>
-          <span className="chip" style={{ background: "var(--ink)", color: "var(--paper)" }}>{p.estado}</span>
+          <span className="chip" style={{ background: p.estado === "DESCARTADA" ? "var(--accent)" : "var(--ink)", color: "var(--paper)" }}>{p.estado}</span>
           {p.salida_at && <span className="rotulo">Sale {fecha(p.salida_at)}</span>}
+          {p.estado !== "DESCARTADA" && !descartando && !["PUBLICADO", "MEDIDO"].includes(p.estado) &&
+            <button className="btn btn-chico btn-tenue" onClick={() => { setDescartando(true); setMsgDescarte(""); }}>Descartar</button>}
         </div>
       </div>
+
+      {descartando && (
+        <section className="caja" style={{ borderColor: "var(--accent)" }}>
+          <div className="caja-cuerpo">
+            <p style={{ margin: 0 }}><strong>¿Descartar «{p.titulo}»?</strong> Sale de Hoy y de Piezas, y se cancelan sus trabajos pendientes. Si un agente ya está trabajando en ella, termina lo que está haciendo. Puedes recuperarla después desde esta misma página.</p>
+            <label className="campo"><span className="rotulo">Motivo</span>
+              <input autoFocus value={motivoDescarte} onChange={(e) => setMotivoDescarte(e.target.value)} placeholder="Ej.: era una prueba; ya no aplica; se junta con otra pieza" />
+            </label>
+            <div className="fila" style={{ gap: 8 }}>
+              <button className="btn btn-primario" disabled={!motivoDescarte.trim()} onClick={async () => {
+                try { await descartarPieza(p, motivoDescarte.trim()); setDescartando(false); setMotivoDescarte(""); setMsgDescarte("Pieza descartada."); }
+                catch (e) { setMsgDescarte(`No se pudo descartar: ${(e as Error).message}`); }
+              }}>Sí, descartar</button>
+              <button className="btn btn-tenue" onClick={() => { setDescartando(false); setMotivoDescarte(""); }}>Cancelar</button>
+            </div>
+          </div>
+        </section>
+      )}
+      {p.estado === "DESCARTADA" && (
+        <p className="vacio" style={{ margin: 0, textAlign: "left" }}>
+          <strong>Esta pieza está descartada.</strong> No aparece en Hoy ni en Piezas.{" "}
+          <button className="btn btn-chico" onClick={async () => {
+            try { const e = await recuperarPieza(p); setMsgDescarte(`Recuperada: volvió a ${e}.`); }
+            catch (e) { setMsgDescarte(`No se pudo recuperar: ${(e as Error).message}`); }
+          }}>Recuperar</button>
+        </p>
+      )}
+      {msgDescarte && <p role="status" style={{ margin: 0 }}>{msgDescarte}</p>}
 
       <ol aria-label="Recorrido" style={{ listStyle: "none", margin: 0, padding: 0, display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(130px, 1fr))", border: "1px solid var(--ink)", background: "var(--blanco)" }}>
         {PASOS.map((s, i) => {
