@@ -38,5 +38,5 @@ export async function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/((?!_next/static|_next/image|favicon.svg|.*\\.(?:svg|png|webp|jpg)$).*)"],
+  matcher: ["/((?!api/vigia|_next/static|_next/image|favicon.svg|.*\\.(?:svg|png|webp|jpg)$).*)"],
 };

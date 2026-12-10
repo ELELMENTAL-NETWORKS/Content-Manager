@@ -1,0 +1,14 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "functions": {
+    "src/app/api/vigia/route.ts": {
+      "experimentalTriggers": [{ "type": "schedule/v1beta" }]
+    }
+  },
+  "schedules": {
+    "vigia-worker": {
+      "schedule": "*/5 * * * *",
+      "function": "api/vigia"
+    }
+  }
+}
