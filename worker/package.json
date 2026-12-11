@@ -14,7 +14,8 @@
     "restaurar-db": "node --env-file=.env restaurar-db.mjs",
     "probar-instagram": "node --env-file=.env probar-instagram.mjs",
     "youtube-autorizar": "node youtube-autorizar.mjs",
-    "tiktok-autorizar": "node --env-file=.env tiktok-autorizar.mjs"
+    "tiktok-autorizar": "node --env-file=.env tiktok-autorizar.mjs",
+    "exportar-sql": "node exportar-sql.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.120.0",
