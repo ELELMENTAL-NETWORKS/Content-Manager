@@ -12,6 +12,7 @@ import { crearArchivo, DIAS } from "./archivo.mjs";
 import { crearRespaldoDb } from "./respaldo-db.mjs";
 import { crearInstagram, instagramListo } from "./instagram.mjs";
 import { crearYoutube, youtubeListo } from "./youtube.mjs";
+import { crearTiktok, tiktokListo } from "./tiktok-publicar.mjs";
 import { R2, subirArchivo, urlR2 } from "./r2.mjs";
 import { spawn } from "node:child_process";
 import { randomBytes } from "node:crypto";
@@ -558,6 +559,16 @@ servidor.listen(ENV.puerto, "127.0.0.1", async () => {
     setTimeout(yt.medir, 4 * 60000);
     setInterval(yt.medir, 3600000);
   } else log("YouTube sin configurar (falta google-oauth.json o google-token.json: npm run youtube-autorizar)");
+  // TikTok (E3): igual; además deja los datos de la cuenta en conexiones para el formulario de la app.
+  if (tiktokListo()) {
+    const tt = crearTiktok({ db, CM, log, evento });
+    log("TikTok activo: publica lo programado (revisa cada minuto) y mide a 48 h y 7 días");
+    tt.cuenta();
+    setInterval(tt.cuenta, 30 * 60000);
+    setInterval(tt.publicar, 60000);
+    setTimeout(tt.medir, 5 * 60000);
+    setInterval(tt.medir, 3600000);
+  } else log("TikTok sin configurar (TIKTOK_CLIENT_KEY/SECRET en .env y npm run tiktok-autorizar)");
   // Respaldo diario de la base (C2): revisa cada hora; si no hay respaldo de hoy, lo hace (PC + R2).
   const { respaldarDb } = crearRespaldoDb({ db, log, evento });
   log("Respaldo de la base activo: 1 al día (PC: últimos 7, R2: últimos 30)");

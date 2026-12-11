@@ -22,7 +22,7 @@ const servidor = http.createServer(async (req, res) => {
     fin("Listo: el Content Manager ya está conectado a tu TikTok. Puedes cerrar esta pestaña.");
     console.log("Permiso guardado en tiktok-token.json (fuera de git). Permisos:", t.scope);
     try {
-      const { user } = await tiktok("user/info/?fields=open_id,display_name,username");
+      const { user } = await tiktok("user/info/?fields=open_id,display_name");
       console.log(`Cuenta: ${user?.display_name ?? "?"}${user?.username ? ` (@${user.username})` : ""}`);
     } catch (e) { console.log("Perfil:", e.message); }
     try {
