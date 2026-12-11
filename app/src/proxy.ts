@@ -1,5 +1,6 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
+import { ESQUEMA } from "@/lib/supabase/esquema";
 
 // Solo deja pasar a usuarios con sesión; el resto va a /login.
 // Quién puede VER datos lo decide la base (RLS + tabla admins).
@@ -9,6 +10,7 @@ export async function proxy(request: NextRequest) {
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
     process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
     {
+      db: { schema: ESQUEMA },
       cookies: {
         getAll: () => request.cookies.getAll(),
         setAll: (lista) => {

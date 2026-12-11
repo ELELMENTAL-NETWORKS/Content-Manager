@@ -17,7 +17,7 @@ import { TABLAS, PREFIJO, DIR_LOCAL, listarR2, crearRespaldoDb } from "./respald
 
 const args = process.argv.slice(2);
 if (!process.env.SUPABASE_URL || !process.env.SUPABASE_SERVICE_ROLE_KEY) { console.error("Faltan SUPABASE_URL y SUPABASE_SERVICE_ROLE_KEY en worker/.env"); process.exit(1); }
-const db = createClient(process.env.SUPABASE_URL, process.env.SUPABASE_SERVICE_ROLE_KEY, { auth: { persistSession: false } });
+const db = createClient(process.env.SUPABASE_URL, process.env.SUPABASE_SERVICE_ROLE_KEY, { auth: { persistSession: false }, db: { schema: process.env.SUPABASE_SCHEMA || "public" } });
 
 async function locales() {
   try { return (await fsp.readdir(DIR_LOCAL)).filter((n) => n.endsWith(".json.gz")).map((n) => n.replace(".json.gz", "")).sort(); } catch { return []; }
