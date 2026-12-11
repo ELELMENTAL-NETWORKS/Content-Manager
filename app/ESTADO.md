@@ -1,16 +1,29 @@
 # Estado de la app del Content Manager · traspaso de sesión
 
-> Última actualización: 2026-12-09 (3ª sesión). Léelo al retomar.
+> Última actualización: 2026-12-11 (4ª sesión). Léelo al retomar.
 
-## Retomar aquí (2026-12-09)
-- **Siguiente:** esperar la revisión de TikTok (enviada 2026-12-11). Al aprobar: credenciales de **Producción** en worker/.env + `npm run tiktok-autorizar`. Luego primera publicación real en IG/YT/TikTok con la primera pieza terminada. Pendientes para después: D1+D2 (dominio propio), F1 (ManyChat), app de TikTok Ads (pautas) aparte. E0 decidido 2026-12-10. D1 pospuesta (2026-12-10): Eric tiene dominio propio, se hace junto con D2. Ir en orden, **una por una**, y en pasos cortos cuando Eric tenga que hacer algo en un panel (pidió ir despacio).
+## Retomar aquí (2026-12-11, 4ª sesión)
+- **EN CURSO: mudanza de la base a una cuenta Supabase Pro de Eric** (pidió dejar el proyecto actual `cxskneysjucladnajbgm`, plan gratis). El proyecto viejo **no se borra** hasta confirmar que todo funciona. Pasos:
+  1. ⏳ Eric: proyecto nuevo en la cuenta Pro → SQL Editor → correr `worker/respaldos/exportacion-completa-2026-12-11.sql` (estructura 0001–0006 + 55 filas de datos; fuera de git porque trae correo de admin y token del vigía). Debe terminar con una fila (setval de eventos). **No se ha probado contra Postgres** (no hay Postgres local): si marca error, corregir `worker/exportar-sql.mjs`. Si pasó tiempo, regenerar: `npm run respaldar-db && npm run exportar-sql`.
+  2. Eric: Authentication → Users → Add user (su correo, Auto Confirm, misma contraseña).
+  3. Eric: en el proyecto nuevo, Authentication → URL Configuration: Site URL `https://contentmanager.capitalmorgan.com`; Redirect URLs `https://contentmanager.capitalmorgan.com/auth/callback` y `https://content-manager-opal.vercel.app/auth/callback`.
+  4. Eric: en `worker/.env` cambiar `SUPABASE_URL` y `SUPABASE_SERVICE_ROLE_KEY` (secret key `sb_secret_…`) por los del proyecto nuevo (nunca en el chat). Antes: `npm run detener`.
+  5. Vercel (los 3 entornos): `NEXT_PUBLIC_SUPABASE_URL` y `NEXT_PUBLIC_SUPABASE_ANON_KEY` (publishable `sb_publishable_…`) del proyecto nuevo → redeploy. `VIGIA_TOKEN` no cambia (viaja en la tabla `ajustes`).
+  6. Arrancar el worker (vbs de Inicio), revisar `npm run log`, probar login en contentmanager.capitalmorgan.com, ver piezas/publicaciones y que el vigía (`vercel schedules executions list vigia-worker`) siga OK. Revisar que el respaldo diario corra contra la base nueva.
+  7. Actualizar este archivo (ref nueva del proyecto) y, tras unos días OK, pausar/borrar el proyecto viejo (con OK de Eric).
+- **D2 (dominio) casi lista:** `https://contentmanager.capitalmorgan.com` en línea (CNAME en IONOS → Vercel, HTTPS OK). `APP_ORIGINS` del worker ya lo incluye. Pendiente: URL Configuration (paso 3 de arriba, ya en el proyecto nuevo) y **CORS del bucket R2 `contentmanager`** en Cloudflare: agregar el origen `https://contentmanager.capitalmorgan.com` (PUT/GET/HEAD) para subir desde el celular. La dirección vieja `content-manager-opal.vercel.app` **se queda**: TikTok (callback y dominio verificado) y Google (pantalla de permiso) están registrados con ella.
+- **D1 (correo con dominio, Resend)** después de D2. **F1 ManyChat: enero 2027** (Eric avisa si antes). App de **TikTok Ads** (pautas) aparte, más adelante.
+- **TikTok en revisión** (enviada 2026-12-11). Al aprobar: `TIKTOK_CLIENT_KEY/SECRET` de **Producción** en worker/.env + `npm run tiktok-autorizar`; borrar el video privado de barras y la pieza `2026-12-11_demo-tiktok`. Sin auditoría TikTok solo publica en cuentas privadas. Si rechaza: leer el motivo con Eric.
+- **Primera publicación real** en IG/YT/TikTok con la primera pieza terminada (confirmar también métricas).
+- Hecho en la 4ª sesión (2026-12-09/11): C2 respaldo diario de la base; E0 decisión (directo); E1 Instagram, E2 YouTube y E3 TikTok (publicar + medir, ver checklist E); páginas públicas `/privacidad`, `/terminos`, `/tiktok/callback`; subdominio propio; exportación .sql para mudar la base.
+- Ir **una tarea por vez** y, en paneles, **un paso por mensaje** (Eric pidió ir despacio). Antes de cada commit, revisar que no entre ningún secreto (`.env`, `google-*.json`, `tiktok-token.json`, `respaldos/` están en .gitignore).
 - Publicar cambios: `git subtree push --prefix=content-manager github main` desde la raíz del repo → Vercel despliega solo. Commits con `git -c user.name="Eric Cuevas" -c user.email="k2@korsego.com" commit …` (git no tiene identidad global en esta PC).
 - Worker: corre solo (acceso en la carpeta Inicio de Windows). En `content-manager/worker`: `npm run log`, `npm run detener`; para cargar código nuevo: `npm run detener` y lanzar `Content Manager Worker.vbs` de la carpeta Inicio. **No usar `npm start`** con el automático corriendo.
-- Secretos: nunca en el chat. Para usarlos, scripts con `node --env-file=.env` que no impriman valores. `.env` del worker tiene SUPABASE_*, R2_*, TELEGRAM_BOT_TOKEN.
-- Hecho esta sesión: respaldo diario de la base (C2), GitHub↔Vercel con despliegue automático, subida desde el celular por R2 (B2), arranque automático del worker (B1), vigía por Telegram (B3), Descartar/Recuperar pieza (B4), claude.exe sin shell (B5), respaldo de videos + limpieza a 30 días (C1), fix de Conexiones (faltaba await).
-- Bash en Windows: anteponer `MSYS_NO_PATHCONV=1` a `vercel api /…`; no hay Python (usar node).
+- Secretos: nunca en el chat ni en git ni en Vercel (salvo los que ya están). Para usarlos, scripts con `node --env-file=.env` que no impriman valores. `worker/.env`: SUPABASE_*, R2_*, TELEGRAM_BOT_TOKEN, META_ACCESS_TOKEN (usuario del sistema, también controla anuncios: **solo PC**), INSTAGRAM_USER_ID, TIKTOK_CLIENT_KEY/SECRET (Sandbox). Archivos: `google-oauth.json`, `google-token.json`, `tiktok-token.json`.
+- Comandos útiles (worker): `respaldar-db`, `restaurar-db`, `exportar-sql`, `probar-instagram`, `youtube-autorizar`, `tiktok-autorizar`, `recuperar`.
+- Bash en Windows: anteponer `MSYS_NO_PATHCONV=1` a `vercel api /…`; no hay Python (usar node); ffmpeg sí (sin fuentes para drawtext).
 
-**En línea:** https://content-manager-opal.vercel.app · Vercel `ion-korsego/content-manager` · Supabase `cxskneysjucladnajbgm` (llave publishable `sb_publishable_…` cargada como `NEXT_PUBLIC_SUPABASE_ANON_KEY` en los 3 entornos).
+**En línea:** https://contentmanager.capitalmorgan.com (y https://content-manager-opal.vercel.app) · Vercel `ion-korsego/content-manager` · Supabase `cxskneysjucladnajbgm` (llave publishable `sb_publishable_…` cargada como `NEXT_PUBLIC_SUPABASE_ANON_KEY` en los 3 entornos).
 
 ## Hecho
 - **App** Next.js 16 en `content-manager/app/`: Hoy · Ideas (chat) · Subir · En vivo · Piezas · Calendario · Publicaciones · Métricas · Automatizaciones · Conexiones. Compila (`npx next build`).
@@ -55,7 +68,7 @@
 
 **D. Correo y acceso**
 - [ ] D1. (Pospuesta 2026-12-10: Eric tiene dominio; hacer junto con D2, el remitente usará ese dominio) SMTP propio con Resend para el enlace mágico (hoy ~2 correos/h). Con contraseña ya se entra.
-- [ ] D2. (Opcional) Dominio propio para la app (ej. subdominio de Capital Morgan) → actualizar Supabase URL Configuration y `APP_ORIGINS`.
+- [ ] D2. Dominio propio: **contentmanager.capitalmorgan.com en línea (2026-12-11)** (DNS en IONOS: CNAME `contentmanager` → `f738a787898bf89d.vercel-dns-016.com`; dominio agregado al proyecto con `vercel domains add … content-manager`; la página principal capitalmorgan.com también está en Vercel y no se tocó). `APP_ORIGINS` actualizado. Falta: Supabase URL Configuration (en el proyecto nuevo) y CORS de R2.
 
 **E. Publicación y métricas automáticas** (decidir primero: conexión directa por red **o** Metricool/Buffer)
 - [x] E0. (2026-12-10) Mezcla: Instagram y YouTube **directo** (gratis, cuenta propia, métricas completas); TikTok con paquete manual del publicador mientras se pide la auditoría de Content Posting API; si la auditoría se atora, Buffer solo para TikTok. Meta: Eric ya tiene una app creada que se reutiliza. Metricool descartado por ahora (API solo en plan Advanced, precio sin confirmar).
@@ -67,7 +80,7 @@ descripción»; Shorts agrega #Shorts), mide a 48 h/7 d (Data API + Analytics: r
 - [x] E4. (código, 2026-12-11) Métricas a 48 h / 7 días se guardan solas en `metricas` desde instagram.mjs, youtube.mjs y tiktok-publicar.mjs. Falta verlas con datos reales.
 
 **F. Después**
-- [ ] F1. ManyChat (cuenta + flujos desde Automatizaciones + API key para métricas).
+- [ ] F1. ManyChat (cuenta + flujos desde Automatizaciones + API key para métricas). **Para enero 2027** (o antes si Eric ya tiene la cuenta; él avisa).
 
 ## Dudas abiertas
 - ✅ Frase 6 del reel de agentes corregida (opción B, 2026-12-08).
