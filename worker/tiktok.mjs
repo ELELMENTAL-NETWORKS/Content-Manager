@@ -46,6 +46,6 @@ export async function tiktok(ruta, { method = "GET", body } = {}) {
     body: body ? JSON.stringify(body) : undefined,
   });
   const j = await r.json().catch(() => ({}));
-  if (!r.ok || (j.error?.code && j.error.code !== "ok")) throw new Error(`TikTok: ${j.error?.message || j.error?.code || `HTTP ${r.status}`}`);
+  if (!r.ok || (j.error?.code && j.error.code !== "ok")) throw new Error(`TikTok: ${j.error?.message || `HTTP ${r.status}`}${j.error?.code ? ` [${j.error.code}]` : ""}`);
   return j.data ?? j;
 }
