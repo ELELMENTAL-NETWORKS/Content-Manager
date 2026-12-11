@@ -1,5 +1,6 @@
 import { createClient } from "@supabase/supabase-js";
 import { handleSchedule } from "@vercel/schedules";
+import { ESQUEMA } from "@/lib/supabase/esquema";
 
 // Vigía del worker (B3). Función PRIVADA: solo la ejecuta el programador de Vercel (schedule «vigia-worker»
 // en vercel.json, cada 5 min). Avisa por Telegram si el worker lleva más de 15 min sin latir y hay algo
@@ -21,7 +22,7 @@ async function telegram(texto: string) {
 type Estado = { visto_at: string | null; trabajos: number; subidas: number; ultimo_aviso: string | null };
 
 async function revisarWorker() {
-  const sb = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!, { auth: { persistSession: false } });
+  const sb = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!, { auth: { persistSession: false }, db: { schema: ESQUEMA } });
   const token = process.env.VIGIA_TOKEN;
   if (!token) throw new Error("Falta VIGIA_TOKEN");
   const consultar = async (aviso?: string) => {

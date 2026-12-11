@@ -1,6 +1,7 @@
 "use client";
 import { useCallback, useEffect, useState } from "react";
 import { supabase } from "./supabase/client";
+import { ESQUEMA } from "./supabase/esquema";
 
 /**
  * Lee una consulta y la vuelve a leer cuando cambia cualquiera de las tablas indicadas (Realtime).
@@ -35,7 +36,7 @@ export function useConsulta<T>(
       if (!vivo) return;
       canal = sb.channel(`c-${clave}-${Math.random().toString(36).slice(2)}`);
       tablas.forEach((t) =>
-        canal!.on("postgres_changes", { event: "*", schema: "public", table: t }, () => { recargar(); }),
+        canal!.on("postgres_changes", { event: "*", schema: ESQUEMA, table: t }, () => { recargar(); }),
       );
       canal.subscribe();
     })();

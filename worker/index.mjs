@@ -38,12 +38,14 @@ const ENV = {
     "Read Glob Grep Write Edit WebSearch WebFetch Agent Task Skill TodoWrite " +
     "Bash(ffmpeg:*) Bash(ffprobe:*) Bash(node:*) Bash(npx remotion:*) Bash(npm run:*) Bash(python:*) Bash(py:*) Bash(ls:*) Bash(mkdir:*)",
   modelo: process.env.CLAUDE_MODEL || "",
+  // Esquema de las tablas: "public" en un proyecto propio; "capital_morgan" en el Supabase compartido de Korsego.
+  esquema: process.env.SUPABASE_SCHEMA || "public",
 };
 if (!ENV.url || !ENV.llave) {
   console.error("Faltan SUPABASE_URL y SUPABASE_SERVICE_ROLE_KEY en worker/.env (ver .env.example).");
   process.exit(1);
 }
-const db = createClient(ENV.url, ENV.llave, { auth: { persistSession: false } });
+const db = createClient(ENV.url, ENV.llave, { auth: { persistSession: false }, db: { schema: ENV.esquema } });
 
 const TOKEN = randomBytes(24).toString("hex");
 const log = (...a) => console.log(new Date().toLocaleTimeString("es-MX"), ...a);
@@ -536,11 +538,11 @@ servidor.listen(ENV.puerto, "127.0.0.1", async () => {
   setInterval(latir, 20000);
   setInterval(revisarCola, 15000);
   setInterval(sincronizar, 5 * 60000);
-  db.channel("cola").on("postgres_changes", { event: "INSERT", schema: "public", table: "trabajos" }, () => revisarCola()).subscribe();
+  db.channel("cola").on("postgres_changes", { event: "INSERT", schema: ENV.esquema, table: "trabajos" }, () => revisarCola()).subscribe();
   revisarCola();
   if (R2) {
     setInterval(bajarSubidas, 15000);
-    db.channel("subidas").on("postgres_changes", { event: "UPDATE", schema: "public", table: "subidas" }, (p) => p.new?.estado === "en_nube" && bajarSubidas()).subscribe();
+    db.channel("subidas").on("postgres_changes", { event: "UPDATE", schema: ENV.esquema, table: "subidas" }, (p) => p.new?.estado === "en_nube" && bajarSubidas()).subscribe();
     bajarSubidas();
   }
   // Instagram (E1): publica lo que Eric programó en la app al llegar su hora; mide a 48 h y 7 días.
