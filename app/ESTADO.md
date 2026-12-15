@@ -1,20 +1,20 @@
 # Estado de la app del Content Manager · traspaso de sesión
 
-> Última actualización: 2026-12-11 (4ª sesión). Léelo al retomar.
+> Última actualización: 2026-12-15 (5ª sesión). Léelo al retomar.
 
 ## Retomar aquí (2026-12-11, 4ª sesión)
-- **EN CURSO: mudanza de la base al Supabase Pro "Korsego"** (`huikoyqqjmbkmkngniwq`, compartido con otros proyectos: cada uno en su esquema). Las tablas del Content Manager van en el esquema **`capital_morgan`**, no en `public`. El proyecto viejo `cxskneysjucladnajbgm` **no se borra** hasta confirmar que todo funciona. Pasos:
+- ✅ **(2026-12-15) MUDANZA HECHA. La base vive en el Supabase Pro "Korsego"** (`huikoyqqjmbkmkngniwq`, compartido con otros proyectos: cada uno en su esquema). Las tablas del Content Manager van en el esquema **`capital_morgan`**, no en `public`. El proyecto viejo `cxskneysjucladnajbgm` **no se borra** hasta confirmar que todo funciona. Pasos:
   1. ✅ (2026-12-11) Estructura 0001–0006 + datos de `exportacion-completa-2026-12-11.sql` importados en `capital_morgan` (migración `capital_morgan_content_manager`, conteos y md5 verificados). **No correr la exportación tal cual en Korsego**: sus nombres no llevan esquema y crearía las tablas en `public`. Si la base vieja cambió después de las 22:31 UTC del 2026-12-11, regenerar (`npm run respaldar-db && npm run exportar-sql`) y reimportar en `capital_morgan` vaciando antes sus tablas.
   2. ✅ (2026-12-11) Korsego → Data API: `capital_morgan` en *Exposed schemas* (permisos solo para `authenticated` y `service_role`; `vigia()` también para `anon`).
   3. ✅ Redirect URLs en Korsego: `https://contentmanager.capitalmorgan.com/auth/callback`, `https://content-manager-opal.vercel.app/auth/callback`, `http://localhost:3000/auth/callback`. Falta: Site URL (hoy `http://localhost:3000`) → `https://contentmanager.capitalmorgan.com` al hacer el cambio.
   4. ✅ Código: la app y el worker leen el esquema de `NEXT_PUBLIC_SUPABASE_SCHEMA` (Vercel) y `SUPABASE_SCHEMA` (worker/.env). Sin la variable usan `public`, así que el código ya desplegado sigue contra la base vieja sin cambios.
-  5. Cambio (todo junto, para que app y worker no queden en bases distintas):
+  5. ✅ (2026-12-14/15) Cambio (todo junto, para que app y worker no queden en bases distintas):
      - Eric: `npm run detener`; en `worker/.env` poner `SUPABASE_URL` y `SUPABASE_SERVICE_ROLE_KEY` (secret key `sb_secret_…`) de Korsego y `SUPABASE_SCHEMA=capital_morgan` (nunca en el chat). Traer este código antes (`git subtree pull --prefix=content-manager github main`).
      - Vercel (los 3 entornos): `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY` (publishable de Korsego) y `NEXT_PUBLIC_SUPABASE_SCHEMA=capital_morgan` → redeploy. `VIGIA_TOKEN` no cambia (viaja en la tabla `ajustes`).
      - Korsego → Authentication → Users: crear `k2@korsego.com` (Auto Confirm, misma contraseña). Hoy Korsego no tiene ningún usuario.
-  6. Arrancar el worker (vbs de Inicio), revisar `npm run log`, probar login en contentmanager.capitalmorgan.com, ver piezas/publicaciones y que el vigía (`vercel schedules executions list vigia-worker`) siga OK. Revisar que el respaldo diario corra contra la base nueva.
-  7. Actualizar este archivo (ref nueva del proyecto) y, tras unos días OK, pausar/borrar el proyecto viejo (con OK de Eric).
-- **Repo movido** a `ELELMENTAL-NETWORKS/Content-Manager` (2026-12-11). Actualizar el remoto `github` en la PC: `git remote set-url github https://github.com/ELELMENTAL-NETWORKS/Content-Manager.git`. Ojo: el repo es **público**.
+  6. ✅ (2026-12-15) Worker con llave propia `content-manager-worker` (Korsego → API Keys → Secret keys), datos del respaldo 2026-12-14 aplicados (upsert), Site URL = dominio propio. Probado: login, piezas, publicaciones, chat app→worker→respuesta, latido y vigía OK. Arrancar el worker (vbs de Inicio), revisar `npm run log`, probar login en contentmanager.capitalmorgan.com, ver piezas/publicaciones y que el vigía (`vercel schedules executions list vigia-worker`) siga OK. Revisar que el respaldo diario corra contra la base nueva.
+  7. ⏳ Tras unos días OK (a partir del 2026-12-18), pausar/borrar el proyecto viejo (con OK de Eric).
+- **Repo movido** a `ELELMENTAL-NETWORKS/Content-Manager` (org de la empresa, 2026-12-11); remoto `github` ya actualizado en la PC (2026-12-14). `git subtree pull` falla ("unrelated histories"): traer cambios con `git diff <ultimo> github/main | git apply --directory=content-manager`. **Siguiente gran paso:** sacar el worker de la PC (OpenRouter para los agentes + servidor para video/publicación), por fases; ver la respuesta del 2026-12-15 en la sesión. Ojo: el repo es **público**.
 - **D2 (dominio) casi lista:** `https://contentmanager.capitalmorgan.com` en línea (CNAME en IONOS → Vercel, HTTPS OK). `APP_ORIGINS` del worker ya lo incluye. Pendiente: URL Configuration (paso 3 de arriba, ya en el proyecto nuevo) y **CORS del bucket R2 `contentmanager`** en Cloudflare: agregar el origen `https://contentmanager.capitalmorgan.com` (PUT/GET/HEAD) para subir desde el celular. La dirección vieja `content-manager-opal.vercel.app` **se queda**: TikTok (callback y dominio verificado) y Google (pantalla de permiso) están registrados con ella.
 - **D1 (correo con dominio, Resend)** después de D2. **F1 ManyChat: enero 2027** (Eric avisa si antes). App de **TikTok Ads** (pautas) aparte, más adelante.
 - **TikTok en revisión** (enviada 2026-12-11). Al aprobar: `TIKTOK_CLIENT_KEY/SECRET` de **Producción** en worker/.env + `npm run tiktok-autorizar`; borrar el video privado de barras y la pieza `2026-12-11_demo-tiktok`. Sin auditoría TikTok solo publica en cuentas privadas. Si rechaza: leer el motivo con Eric.
@@ -27,7 +27,7 @@
 - Comandos útiles (worker): `respaldar-db`, `restaurar-db`, `exportar-sql`, `probar-instagram`, `youtube-autorizar`, `tiktok-autorizar`, `recuperar`.
 - Bash en Windows: anteponer `MSYS_NO_PATHCONV=1` a `vercel api /…`; no hay Python (usar node); ffmpeg sí (sin fuentes para drawtext).
 
-**En línea:** https://contentmanager.capitalmorgan.com (y https://content-manager-opal.vercel.app) · Vercel `ion-korsego/content-manager` · Supabase `cxskneysjucladnajbgm` (llave publishable `sb_publishable_…` cargada como `NEXT_PUBLIC_SUPABASE_ANON_KEY` en los 3 entornos).
+**En línea:** https://contentmanager.capitalmorgan.com (y https://content-manager-opal.vercel.app) · Vercel `ion-korsego/content-manager` · Supabase **Korsego** `huikoyqqjmbkmkngniwq`, esquema `capital_morgan` (viejo `cxskneysjucladnajbgm` sin uso, por pausar) (llave publishable `sb_publishable_…` cargada como `NEXT_PUBLIC_SUPABASE_ANON_KEY` en los 3 entornos).
 
 ## Hecho
 - **App** Next.js 16 en `content-manager/app/`: Hoy · Ideas (chat) · Subir · En vivo · Piezas · Calendario · Publicaciones · Métricas · Automatizaciones · Conexiones. Compila (`npx next build`).
