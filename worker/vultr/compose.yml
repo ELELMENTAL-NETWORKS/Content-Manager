@@ -1,0 +1,36 @@
+# Worker del Content Manager (Capital Morgan) en Vultr (ELEmental). Sin puertos publicados: solo habla hacia fuera
+# (Supabase, R2, Claude, redes sociales). Comparte el servidor con la Fábrica de Contenido: límites de CPU y memoria.
+#   docker compose -p content-manager -f compose.yml up -d
+# Rutas en el servidor:
+#   /srv/elemental/data/content-manager/raiz/content-manager   repo + datos (proyectos/, brutos/, recursos/, branding/, .whisper/)
+#   /srv/elemental/data/content-manager/raiz/.claude           skill content-manager y subagentes (vienen de la PC de Eric)
+#   /srv/elemental/secrets/content-manager.env                 el worker/.env (SUPABASE_*, R2_*, META_*, TIKTOK_*, CLAUDE_CODE_OAUTH_TOKEN…)
+services:
+  worker:
+    image: content-manager-worker:${WORKER_TAG:-latest}
+    restart: unless-stopped
+    # uid node (1000) con el grupo deploy (1002): los despliegues (usuario deploy) pueden actualizar el código.
+    user: "1000:1002"
+    env_file: /srv/elemental/secrets/content-manager.env
+    environment:
+      TZ: America/Mexico_City
+      # Claude Code: más tiempo por comando para renders largos (lo repite el worker al lanzar claude -p).
+      BASH_DEFAULT_TIMEOUT_MS: "1800000"
+      BASH_MAX_TIMEOUT_MS: "3600000"
+    volumes:
+      - /srv/elemental/data/content-manager/raiz:/cm
+      - claude_home:/home/node/.claude
+    shm_size: 1gb
+    deploy:
+      resources:
+        limits:
+          cpus: "1.5"
+          memory: 3500m
+    logging:
+      driver: json-file
+      options:
+        max-size: "20m"
+        max-file: "5"
+
+volumes:
+  claude_home:

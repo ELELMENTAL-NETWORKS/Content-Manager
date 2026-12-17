@@ -37,7 +37,7 @@ const ENV = {
   origenes: (process.env.APP_ORIGINS || "http://localhost:3000").split(",").map((s) => s.trim()).filter(Boolean),
   herramientas: process.env.CLAUDE_ALLOWED_TOOLS ||
     "Read Glob Grep Write Edit WebSearch WebFetch Agent Task Skill TodoWrite " +
-    ["ffmpeg", "ffprobe", "node", "npx remotion", "npm run", "python", "py", "ls", "mkdir"]
+    ["ffmpeg", "ffprobe", "node", "npx remotion", "npm run", "python", "python3", "py", "ls", "mkdir"]
       // Mismas reglas para Bash y PowerShell: en modo -p en Windows, Claude Code solo ofrece PowerShell (comprobado 2026-12-15).
       .flatMap((c) => [`Bash(${c}:*)`, `PowerShell(${c}:*)`]).join(" "),
   modelo: process.env.CLAUDE_MODEL || "",
@@ -194,7 +194,7 @@ Reglas: español, de tú, breve y claro. Registra todo en los archivos de la pie
 Nunca publiques en redes, nunca gastes dinero, nunca inventes cifras ni testimonios. Las puertas IDEA_OK y GUION_OK solo las da Eric; en piezas de Capital con criterio también CORTE_OK.
 IMPORTANTE: corres en modo no interactivo (claude -p). Cuando terminas tu respuesta el proceso se cierra y mata todo lo que siga corriendo.
 Por eso: delega a los subagentes SIEMPRE en primer plano (nunca run_in_background) y espera su resultado; los comandos largos (ffmpeg, render de Remotion) también en primer plano.
-Comandos: usa la herramienta de terminal que tengas (en esta PC, en modo -p, es PowerShell). Un comando por llamada, que EMPIECE por el programa, con rutas completas entre comillas y sin "cd ... &&", ";" ni tuberías: los permisos solo cubren ffmpeg, ffprobe, node, npx remotion, npm run, python, py, ls y mkdir; cualquier otro comando se bloquea. Para scripts largos de ffmpeg usa -filter_complex_script con un archivo escrito con Write. Para reemplazar un archivo dañado, sobrescríbelo con ffmpeg -y.
+Comandos: usa la herramienta de terminal que tengas (${process.platform === "win32" ? "en esta PC, en modo -p, es PowerShell" : "en el servidor Linux es Bash"}). Un comando por llamada, que EMPIECE por el programa, con rutas completas entre comillas y sin "cd ... &&", ";" ni tuberías: los permisos solo cubren ffmpeg, ffprobe, node, npx remotion, npm run, python, python3, py, ls y mkdir; cualquier otro comando se bloquea. Para scripts largos de ffmpeg usa -filter_complex_script con un archivo escrito con Write. Para reemplazar un archivo dañado, sobrescríbelo con ffmpeg -y.
 Límite de tiempo: si una sola corrección no se resuelve en ~10 minutos (ej. no encuentras un tramo en el audio), NO sigas buscando: aplica las demás, renderiza y deja esa como pregunta concreta para Eric en ficha.md. Whisper omite repeticiones y titubeos: si Eric dice que repitió algo y la transcripción no lo muestra, pídele el segundo exacto en vez de buscarlo.
 No termines diciendo "te aviso cuando acabe": termina solo cuando el trabajo esté hecho o bloqueado, y verifica que los archivos de salida existan y se reproduzcan (ffprobe).`;
 
