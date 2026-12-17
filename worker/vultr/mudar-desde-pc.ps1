@@ -7,7 +7,7 @@
 # Antes detiene el worker de la PC y quita su arranque automático, para que no queden dos workers.
 #
 # Uso (PowerShell, desde content-manager\worker):
-#   powershell -ExecutionPolicy Bypass -File vultr\mudar-desde-pc.ps1 -Servidor deploy@100.97.136.15 -Llave C:\ruta\a\llave
+#   powershell -ExecutionPolicy Bypass -File vultr\mudar-desde-pc.ps1 -Servidor usuario@servidor -Llave C:\ruta\a\llave
 param(
   [string]$Servidor = "elemental-deploy",
   [string]$Llave = ""
