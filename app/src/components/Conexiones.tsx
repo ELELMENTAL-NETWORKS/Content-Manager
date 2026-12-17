@@ -10,10 +10,10 @@ const PASOS: Record<string, string[]> = {
   supabase: ["Si estás viendo esta página, ya está conectado.", "Corre también supabase/migrations/0002_conexiones_y_dm.sql en el SQL Editor si no lo has hecho."],
   github: ["El repositorio vinculado es ELELMENTAL-NETWORKS/Content-Manager.", "Comprueba el despliegue después de publicar cambios.", "No subir credenciales, videos privados ni respaldos."],
   vercel: ["vercel.com → Add New → Project → importa el repo de GitHub.", "Root Directory: app (el repo solo contiene la carpeta content-manager).", "Variables: NEXT_PUBLIC_SUPABASE_URL y NEXT_PUBLIC_SUPABASE_ANON_KEY.", "Pon el dominio en Supabase → Authentication → URL Configuration y en worker/.env (APP_ORIGINS)."],
-  worker: ["El procesamiento arranca automáticamente en la PC configurada.", "Si no hay contacto, un administrador debe revisar el arranque y el registro del worker. No abrir una segunda instancia."],
+  worker: ["El procesamiento corre en el servidor (Vultr), encendido 24/7.", "Si no hay contacto, un administrador debe revisar el arranque y el registro del worker. No abrir una segunda instancia."],
   manychat: ["Crea la cuenta en manychat.com y conecta tu Instagram profesional (vinculado a una página de Facebook).", "Revisa qué plan necesitas para automatizar comentarios en Instagram con tu volumen.", "Arma cada flujo con «Copiar para ManyChat» desde Automatizaciones (trigger: comentario con palabra clave).", "Para que las métricas lleguen solas: genera la API key de ManyChat y pásasela a Claude para conectar el webhook."],
   instagram: ["Cuenta profesional (creador o empresa) vinculada a una página de Facebook.", "App en developers.facebook.com con permisos instagram_basic, instagram_content_publish, instagram_manage_insights e instagram_manage_comments (requiere revisión de Meta).", "Con eso el publicador sube Reels y lee métricas sin capturarlas a mano."],
-  youtube: ["Proyecto en Google Cloud con YouTube Data API v3 activa.", "Credencial OAuth de tipo escritorio para el worker (sube Shorts y videos largos desde tu PC).", "YouTube Analytics API para las métricas."],
+  youtube: ["Proyecto en Google Cloud con YouTube Data API v3 activa.", "Credencial OAuth de tipo escritorio para el worker (sube Shorts y videos largos desde el servidor).", "YouTube Analytics API para las métricas."],
   tiktok: ["Cuenta en TikTok for Developers y app con Content Posting API (pasa por auditoría de TikTok).", "Mientras no esté aprobada, se publica a mano con el paquete del publicador."],
   metricool: ["Alternativa a conectar cada red: una cuenta de Metricool o Buffer programa en IG, TikTok y YouTube y da métricas por API.", "Si la eliges, cámbiala a «pendiente» y se deja de lado la conexión directa de cada red."],
 };
@@ -78,7 +78,7 @@ export default function Conexiones() {
       <section style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(min(100%, 380px), 1fr))", gap: 16 }}>
         {lista.map((c) => <Tarjeta key={c.id} c={c} enLinea={c.id === "worker" ? w.enLinea : undefined} alGuardar={con.recargar} />)}
       </section>
-      <p className="suave" style={{ margin: 0, fontSize: 13 }}>Las claves nunca se escriben aquí: van en Vercel (variables de entorno) o en worker/.env de tu PC.</p>
+      <p className="suave" style={{ margin: 0, fontSize: 13 }}>Las claves nunca se escriben aquí: van en Vercel (variables de entorno) o en worker/.env del servidor.</p>
     </section>
   );
 }

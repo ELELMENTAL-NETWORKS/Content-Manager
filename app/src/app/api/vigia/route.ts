@@ -39,14 +39,14 @@ async function revisarWorker() {
   if (caido && esperando > 0 && e.ultimo_aviso !== "caido") {
     const partes = [e.subidas ? `${e.subidas} video(s) en la nube` : "", e.trabajos ? `${e.trabajos} trabajo(s) en cola` : ""].filter(Boolean).join(" y ");
     await telegram(
-      `⚠️ Content Manager: tu PC lleva ${Number.isFinite(minutos) ? `${minutos} min` : "rato"} sin señal y hay ${partes} esperando.\n\n` +
-      `Revisa que la PC esté encendida, sin suspender y con tu sesión iniciada (el worker arranca solo al iniciar sesión).`,
+      `⚠️ Content Manager: el servidor lleva ${Number.isFinite(minutos) ? `${minutos} min` : "rato"} sin señal y hay ${partes} esperando.\n\n` +
+      `Revisa en Vultr que el servidor esté encendido y que el worker esté corriendo.`,
     );
     await consultar("caido");
     return { aviso: "caido", minutos, esperando };
   }
   if (!caido && e.ultimo_aviso === "caido") {
-    await telegram(`✅ Content Manager: tu PC volvió a dar señal. ${esperando ? `Ya está trabajando lo pendiente (${esperando}).` : "No quedó nada pendiente."}`);
+    await telegram(`✅ Content Manager: el servidor volvió a dar señal. ${esperando ? `Ya está trabajando lo pendiente (${esperando}).` : "No quedó nada pendiente."}`);
     await consultar("ok");
     return { aviso: "volvio", minutos, esperando };
   }

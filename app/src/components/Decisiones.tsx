@@ -143,7 +143,7 @@ export function DecisionCorte({ pieza, src }: { pieza: Pieza; src: string | null
         <div className="lado" style={{ gap: 20 }}>
           <div style={{ flex: "0 1 240px", aspectRatio: "9 / 16", background: "var(--ink)", display: "grid", placeItems: "center" }}>
             {src ? <video src={src} controls style={{ width: "100%", height: "100%", objectFit: "contain" }} />
-              : <span className="rotulo" style={{ color: "#CFC6B8", padding: 12, textAlign: "center" }}>{pieza.render_path ? "Enciende la PC para ver el corte" : "El editor aún no deja el render"}</span>}
+              : <span className="rotulo" style={{ color: "#CFC6B8", padding: 12, textAlign: "center" }}>{pieza.render_path ? "El corte aparece cuando el servidor lo suba a la nube" : "El editor aún no deja el render"}</span>}
           </div>
           <div style={{ flex: "1 1 260px", display: "flex", flexDirection: "column", gap: 10 }}>
             <p style={{ margin: 0 }}>Revisa antes de aprobar:</p>

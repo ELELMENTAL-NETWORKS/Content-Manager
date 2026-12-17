@@ -101,7 +101,7 @@ export default function Publicaciones() {
           <form className="caja" onSubmit={programar}>
             <div className="caja-cab"><h2 className="rotulo-fuerte">Programar publicación</h2></div>
             <div className="caja-cuerpo">
-              <p className="suave" style={{ margin: 0, fontSize: 13 }}>Se publica sola a la hora que elijas (tu PC con el worker debe estar encendida). Solo aparecen piezas con el video final en la nube. En TikTok, mientras la app no pase la revisión, los videos quedan privados.</p>
+              <p className="suave" style={{ margin: 0, fontSize: 13 }}>Se publica sola a la hora que elijas (lo hace el servidor). Solo aparecen piezas con el video final en la nube. En TikTok, mientras la app no pase la revisión, los videos quedan privados.</p>
               <label className="campo"><span className="rotulo">Red</span>
                 <select value={prog.red} onChange={(e) => setProg({ ...prog, red: e.target.value })}>
                   <option value="IG">Instagram</option><option value="YT Shorts">YouTube Shorts</option><option value="YT">YouTube (video largo)</option><option value="TikTok">TikTok</option>

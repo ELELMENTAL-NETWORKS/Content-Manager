@@ -9,12 +9,12 @@ type Subida = { id: string; nombre: string; progreso: number; estado: "subiendo"
 type Bruto = { nombre: string; mb: number; modificado: string; pieza: string | null };
 
 const ESTADO_NUBE: Record<SubidaNube["estado"], string> = {
-  subiendo: "subiendo…", en_nube: "en la nube · espera a tu PC", bajando: "bajando a tu PC", en_pc: "en brutos/ ✓", error: "con error",
+  subiendo: "subiendo…", en_nube: "en la nube · espera al servidor", bajando: "bajando al servidor", en_pc: "en brutos/ ✓", error: "con error",
 };
 
 export default function Subir() {
   const w = useWorker();
-  // En la PC del worker se sube directo (sin límite ni costo); fuera de ella, por la nube (R2).
+  // En la máquina del worker se sube directo (sin límite ni costo); fuera de ella, por la nube (R2).
   const local = useWorkerLocal(w);
   const porNube = local === false;
   const esperando = useConsulta<Pieza[]>("subir-piezas", ["piezas"], () =>
@@ -71,7 +71,7 @@ export default function Subir() {
         leerBrutos();
       } else actualizar({ estado: "error", detalle: xhr.responseText || `Error ${xhr.status}` });
     };
-    xhr.onerror = () => actualizar({ estado: "error", detalle: "No hubo conexión con el worker de tu PC." });
+    xhr.onerror = () => actualizar({ estado: "error", detalle: "No hubo conexión con el worker." });
     xhr.send(f);
   }
 
@@ -86,7 +86,7 @@ export default function Subir() {
     xhr.onload = async () => {
       if (xhr.status >= 200 && xhr.status < 300) {
         await marcar("en_nube");
-        actualizar({ estado: "listo", progreso: 100, detalle: `En la nube · pieza ${j.pieza}. Tu PC lo baja a brutos/ en cuanto el worker esté encendido y el editor arranca solo.` });
+        actualizar({ estado: "listo", progreso: 100, detalle: `En la nube · pieza ${j.pieza}. El servidor lo baja a brutos/ y el editor arranca solo.` });
       } else {
         await marcar("error", `R2 respondió ${xhr.status}`);
         actualizar({ estado: "error", detalle: `La nube rechazó el archivo (${xhr.status}).` });
@@ -100,7 +100,7 @@ export default function Subir() {
     <main className="marco">
       <div>
         <p className="rotulo">
-          {local === null ? "Revisando conexión…" : local ? "Estás en tu PC: los videos van directo a content-manager/brutos/" : "Fuera de tu PC: los videos van a la nube y tu PC los baja sola"}
+          {local === null ? "Revisando conexión…" : local ? "Estás en la máquina del worker: los videos van directo a content-manager/brutos/" : "Los videos van a la nube y el servidor los baja solo"}
         </p>
         <h1 className="titulo">Subir video</h1>
       </div>
@@ -179,11 +179,11 @@ export default function Subir() {
               </div>
             ))}
           </div>
-          {!w.enLinea && <p className="suave" style={{ margin: 0, fontSize: 13 }}>Tu PC está apagada o sin worker: lo que subas espera en la nube y se baja solo al encenderlo.</p>}
+          {!w.enLinea && <p className="suave" style={{ margin: 0, fontSize: 13 }}>El servidor no está dando señal: lo que subas espera en la nube y se baja solo cuando vuelva.</p>}
 
           <h2 className="rotulo-fuerte">En brutos/</h2>
           <div className="caja">
-            {!local && <p className="suave" style={{ margin: 0, padding: 18 }}>Se ve desde tu PC con el worker encendido.</p>}
+            {!local && <p className="suave" style={{ margin: 0, padding: 18 }}>Esta lista solo se ve desde la máquina del worker.</p>}
             {local && brutos && brutos.length === 0 && <p className="suave" style={{ margin: 0, padding: 18 }}>La carpeta está vacía.</p>}
             {(brutos ?? []).map((b) => (
               <div key={b.nombre} style={{ padding: "10px 18px", borderBottom: "1px dashed var(--line)" }}>

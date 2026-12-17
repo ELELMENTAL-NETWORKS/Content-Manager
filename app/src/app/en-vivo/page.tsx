@@ -92,7 +92,7 @@ export default function EnVivo() {
           <div className="oscura" style={{ aspectRatio: "9 / 16", maxWidth: 380, width: "100%", display: "grid", placeItems: "center", overflow: "hidden" }}>
             {src && ES_VIDEO.test(rutaMedio!) && <video src={src} controls style={{ width: "100%", height: "100%", objectFit: "contain" }} />}
             {src && ES_IMAGEN.test(rutaMedio!) && <img src={src} alt={`Vista previa: ${rutaMedio}`} style={{ width: "100%", height: "100%", objectFit: "contain" }} />}
-            {!src && <span className="rotulo" style={{ padding: 20, textAlign: "center" }}>{rutaMedio ? "Enciende la PC para ver la vista previa" : "Aquí aparece la hoja de contactos o el render en cuanto el editor los genere"}</span>}
+            {!src && <span className="rotulo" style={{ padding: 20, textAlign: "center" }}>{rutaMedio ? "La vista previa aparece cuando el servidor suba este archivo a la nube" : "Aquí aparece la hoja de contactos o el render en cuanto el editor los genere"}</span>}
           </div>
           {rutaMedio && <p className="rotulo" style={{ wordBreak: "break-all" }}>{rutaMedio}</p>}
           <h2 className="rotulo-fuerte">Cola</h2>
