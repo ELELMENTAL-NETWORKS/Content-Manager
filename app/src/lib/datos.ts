@@ -64,7 +64,7 @@ export function useConsulta<T>(
 
 export type EstadoWorker = { enLinea: boolean; url: string; token: string | null; visto: string | null; cargando?: boolean };
 
-/** El worker de la PC late cada 20 s en worker_estado. En línea = latido de hace menos de 60 s. */
+/** El worker (servidor Vultr desde 2026-12-17) late cada 20 s en worker_estado. En línea = latido de hace menos de 60 s. */
 export function useWorker(): EstadoWorker {
   const { datos, recargar, cargando } = useConsulta<{ visto_at: string; url_local: string; token: string | null }[]>(
     "worker", ["worker_estado"],
@@ -115,7 +115,7 @@ export function fecha(iso: string | null, opciones: Intl.DateTimeFormatOptions =
   return new Intl.DateTimeFormat("es-MX", opciones).format(new Date(iso));
 }
 
-/** Encola un trabajo para el worker de la PC. */
+/** Encola un trabajo para el worker. */
 export async function encolar(tipo: string, campos: { pieza_id?: string; hilo_id?: string; payload?: Record<string, unknown> } = {}) {
   const r = await supabase().rpc("encolar_trabajo", { p_tipo: tipo, p_pieza: campos.pieza_id ?? null, p_hilo: campos.hilo_id ?? null, p_payload: campos.payload ?? {} });
   if (r.error) throw new Error(["PGRST202", "42883"].includes(r.error.code) ? "La actualización de permisos del equipo está pendiente de activar. Contacta al administrador." : r.error.message);

@@ -64,7 +64,7 @@ function Chat() {
       <div style={{ flex: 1, overflowY: "auto", padding: 20, display: "flex", flexDirection: "column", gap: 12, maxHeight: 560 }}>
         <EstadoConsulta consulta={mensajes} />
         {!mensajes.cargando && !mensajes.error && (hiloId === "" || !(mensajes.datos ?? []).length) && (
-          <p className="suave" style={{ margin: 0 }}>Cuéntale una idea, pide tendencias o pide un guion final. Responde tu Content Manager desde la PC con los mismos agentes y reglas de marca; lo que proponga aparece como idea o como pieza nueva.</p>
+          <p className="suave" style={{ margin: 0 }}>Cuéntale una idea, pide tendencias o pide un guion final. Responde tu Content Manager desde el servidor con los mismos agentes y reglas de marca; lo que proponga aparece como idea o como pieza nueva.</p>
         )}
         {hiloId !== "" && (mensajes.datos ?? []).map((m) => (
           <div key={m.id} style={{ alignSelf: m.rol === "eric" ? "flex-end" : "flex-start", maxWidth: "86%", padding: "10px 14px", whiteSpace: "pre-wrap",

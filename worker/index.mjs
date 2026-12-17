@@ -374,7 +374,7 @@ async function prepararBruto(t) {
     const t0 = Date.now();
     const r = await correrNode(["scripts/transcribir.mjs", path.join(motion, "public", meta.proxy), captions], motion);
     if (!r.ok) throw new Error(`No se pudo transcribir: ${r.err}`);
-    await evento({ trabajo_id: t.id, pieza_id: t.pieza_id, tipo: "paso", agente: "worker", mensaje: `Transcripción lista en ${Math.round((Date.now() - t0) / 60000)} min` });
+    await evento({ trabajo_id: t.id, pieza_id: t.pieza_id, tipo: "paso", agente: "worker", mensaje: `Transcripción lista en ${((s) => s < 120 ? `${s} s` : `${Math.round(s / 60)} min`)(Math.round((Date.now() - t0) / 1000))}` });
   }
 }
 
