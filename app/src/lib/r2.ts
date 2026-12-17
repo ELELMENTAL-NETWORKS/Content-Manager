@@ -1,5 +1,6 @@
 import { AwsClient } from "aws4fetch";
-import { supabaseServidor } from "@/lib/supabase/server";
+import { exigirAcceso } from "@/lib/acceso-servidor";
+import type { Capacidad } from "@/lib/permisos";
 
 // Cloudflare R2 (API compatible con S3). Las llaves viven solo en Vercel (variables de servidor, sin NEXT_PUBLIC).
 let cliente: AwsClient | null = null;
@@ -32,10 +33,7 @@ export async function urlFirmada(clave: string, metodo: "PUT" | "GET", segundos 
 }
 
 /** Sesión válida y correo en la tabla admins; si no, null. */
-export async function adminActual() {
-  const sb = await supabaseServidor();
-  const { data } = await sb.auth.getUser();
-  if (!data.user) return null;
-  const { data: esAdmin } = await sb.rpc("is_admin");
-  return esAdmin ? sb : null;
+export async function adminActual(capacidad: Capacidad = "leer") {
+  const actual = await exigirAcceso(capacidad);
+  return actual?.sb ?? null;
 }

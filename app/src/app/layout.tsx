@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
-import { Inter, Space_Grotesk } from "next/font/google";
-import { Nav } from "@/components/Nav";
+import localFont from "next/font/local";
+import { AppShell } from "@/components/AppShell";
+import { Preferencias } from "@/components/Preferencias";
 import "./globals.css";
 
-const display = Space_Grotesk({ subsets: ["latin"], weight: ["500", "600", "700"], variable: "--font-display" });
-const body = Inter({ subsets: ["latin"], weight: ["400", "500", "600", "700"], variable: "--font-body" });
+const display = localFont({ src: "../assets/SpaceGrotesk-Variable.ttf", variable: "--font-display", display: "swap" });
+const body = localFont({ src: "../assets/Inter-Variable.ttf", variable: "--font-body", display: "swap" });
 
 export const metadata: Metadata = {
   title: "Content Manager · Capital Morgan",
@@ -16,8 +17,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="es" className={`${display.variable} ${body.variable}`}>
       <body>
-        <Nav />
-        {children}
+        <Preferencias><AppShell>{children}</AppShell></Preferencias>
       </body>
     </html>
   );

@@ -78,7 +78,7 @@ export default function Publicaciones() {
             <table>
               <thead><tr><th>Pieza</th><th>Etapa</th><th>Red</th><th>Estado</th><th>Fecha</th><th>Enlace</th></tr></thead>
               <tbody>
-                {lista.length === 0 && <tr><td colSpan={6} className="suave">Aún no hay publicaciones registradas.</td></tr>}
+                {!pubs.cargando && !pubs.error && lista.length === 0 && <tr><td colSpan={6} className="suave">Aún no hay publicaciones registradas.</td></tr>}
                 {lista.map((p) => (
                   <tr key={p.id}>
                     <td><Link href={`/piezas/${encodeURIComponent(p.pieza_id)}`}>{p.piezas?.titulo ?? p.pieza_id}</Link></td>

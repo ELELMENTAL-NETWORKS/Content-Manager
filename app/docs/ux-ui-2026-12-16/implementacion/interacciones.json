@@ -1,0 +1,14 @@
+{
+  "checks": [
+    "Invitación mediante endpoint autenticado (servicio de correo ficticio)",
+    "Menú móvil, Escape y aria-expanded",
+    "Pestañas de ficha con flechas",
+    "Búsqueda, lista y restablecimiento de filtros",
+    "Recuperación con respuesta neutral y backend ficticio",
+    "M original y pausa manual",
+    "Movimiento reducido no monta WebGL",
+    "Controles de aprobación y publicación ocultos para consulta",
+    "Controles de aprobación y publicación ocultos para editor"
+  ],
+  "errors": []
+}

@@ -1,6 +1,25 @@
 # Estado de la app del Content Manager · traspaso de sesión
 
-> Última actualización: 2026-12-15 (5ª sesión). Léelo al retomar.
+> Última actualización: 2026-12-17 (corrección de regresión del despliegue y sincronización del UX/UI con GitHub). Léelo al retomar.
+
+## Regresión de publicación corregida (2026-12-17)
+
+- El despliegue automático `dpl_GqaKCUPnZdUqbjgsPpaDMugHL3qM`, originado por el commit GitHub `e024873df51871a446e71e0df6534599b0537985`, publicó el login antiguo. El commit incluía las mejoras recientes de edición de video, pero el UX/UI de ayer seguía sin versionar en la carpeta local.
+- Se restauró inmediatamente el despliegue probado `dpl_3Cd7BQdwZvLAddvLh3ZS5eAUwzNu`. La solución permanente es integrar todos los archivos de la app aprobada en GitHub y publicar desde esa rama, conservando el trabajo reciente de edición.
+- Se corrigió `.gitignore` de la app para incluir las dos tipografías usadas por `next/font/local`, que estaban excluidas por `content-manager/.gitignore`. `supabase/.temp/` queda excluido.
+- Publicación completa: comprobar build y pruebas, versionar los archivos necesarios de la app, hacer push del subtree `content-manager` sin forzar y verificar que Vercel publica ese mismo commit. La subida de una carpeta temporal por CLI sirve para recuperar el servicio; no sustituye sincronizar el código fuente.
+
+## UX/UI publicado (2026-12-16)
+
+- Eric pidió revisar toda la app, aplicar el manual Retícula y el movimiento de `capitalmorgan.com`, reorganizar los módulos en una barra izquierda y proponer Ajustes con equipo y recuperación de contraseña. **Pidió aprobar el plan antes de ejecutarlo.**
+- Plan y matriz de roles: [`docs/ux-ui-2026-12-16/PLAN.md`](docs/ux-ui-2026-12-16/PLAN.md). Maqueta navegable: [`propuesta.html`](docs/ux-ui-2026-12-16/propuesta.html). Cómo abrirla y fuentes: [`FUENTES.md`](docs/ux-ui-2026-12-16/FUENTES.md).
+- Sitio y login inspeccionados en navegador sin sesión. Interior revisado por código y captura de Eric. Maqueta verificada en seis anchos, con M original, pestañas, menú móvil y formularios simulados: [`VERIFICACION.md`](docs/ux-ui-2026-12-16/VERIFICACION.md).
+- Eric aprobó el plan y posteriormente autorizó montar los cambios. Publicado por Vercel CLI en ambos dominios existentes. Última versión: `dpl_3Cd7BQdwZvLAddvLh3ZS5eAUwzNu` / `content-manager-789lrxzd4-ion-korsego.vercel.app`, que restaura la M original de partículas del sitio web por petición de Eric.
+- Barra lateral adaptable; Ajustes con Equipo/Cuenta/Preferencias/Conexiones; recuperación de contraseña y roles en servidor/base. Migración `0007_equipo_y_permisos.sql` aplicada explícitamente en **Korsego / capital_morgan** tras respaldo privado. No volver a ejecutarla. `cm-equipo` activa con **verify_jwt=true**, validación Auth.getUser y membresía activa.
+- Login: **M original de partículas del sitio web**, con `escena.html`, `particulas.js` y `hero-m-points.bin`. Pausa manual, suspensión al ocultarse y respaldo estático para movimiento reducido. El GLB descargado y `MarcaModelo.tsx` quedan conservados como alternativa sin usar; Three.js no se carga en el login.
+- Worker reiniciado una vez mediante su lanzador automático (sin trabajos en curso); revalida autor/membresía y restringe las conversaciones del equipo a herramientas web. Las notas del equipo requieren revisión de Eric antes de enviar al editor.
+- Build, 13 pruebas y verificaciones de producción correctos. Respaldo previo en `worker/respaldos/pre-ux-ui-0007-2026-12-17T05-27-38.743Z.json.gz` (privado, ignorado por git). Detalle y límites: [`IMPLEMENTACION.md`](docs/ux-ui-2026-12-16/IMPLEMENTACION.md). No se enviaron invitaciones ni correos de recuperación; falta probar entrega con un destinatario real.
+- La publicación inicial se hizo desde un paquete de la app sin secretos y dejó pendiente GitHub. Esa omisión causó la regresión del 2026-12-17 descrita arriba; se está cerrando con la integración de los archivos aprobados de la app y su despliegue automático.
 
 ## Retomar aquí (2026-12-11, 4ª sesión)
 - ✅ **(2026-12-15) MUDANZA HECHA. La base vive en el Supabase Pro "Korsego"** (`huikoyqqjmbkmkngniwq`, compartido con otros proyectos: cada uno en su esquema). Las tablas del Content Manager van en el esquema **`capital_morgan`**, no en `public`. El proyecto viejo `cxskneysjucladnajbgm` **no se borra** hasta confirmar que todo funciona. Pasos:

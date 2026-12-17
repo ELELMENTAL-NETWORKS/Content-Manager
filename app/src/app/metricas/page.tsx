@@ -81,7 +81,7 @@ export default function Metricas() {
             <table>
               <thead><tr><th>Pieza</th><th>Red</th><th>Etapa</th><th className="num">Vistas</th><th className="num">Seguidores</th><th className="num">Guardados</th><th className="num">Coment.</th><th className="num">Mensajes</th><th className="num">Registros</th><th className="num">Ret. %</th></tr></thead>
               <tbody>
-                {filas.length === 0 && <tr><td colSpan={10} className="suave">Sin métricas a {ventana}. El publicador las registra a 48 h y 7 días, o captúralas aquí.</td></tr>}
+                {!datos.cargando && !datos.error && filas.length === 0 && <tr><td colSpan={10} className="suave">Sin métricas a {ventana}. El publicador las registra a 48 h y 7 días, o captúralas aquí.</td></tr>}
                 {filas.map((f) => (
                   <tr key={f.id}>
                     <td>{f.publicaciones?.url ? <a href={f.publicaciones.url} target="_blank" rel="noreferrer">{f.publicaciones?.piezas?.titulo}</a> : f.publicaciones?.piezas?.titulo}<br /><span className="rotulo">{fecha(f.publicaciones?.publicada_at ?? null, { day: "numeric", month: "short" })}</span></td>

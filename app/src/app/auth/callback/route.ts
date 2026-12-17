@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import type { EmailOtpType } from "@supabase/supabase-js";
 import { supabaseServidor } from "@/lib/supabase/server";
+import { destinoAuth } from "@/lib/permisos";
 
 // Recibe el enlace del correo. Acepta las dos formas en que Supabase lo manda:
 //  · ?code=…              (PKCE: requiere abrirlo en el MISMO navegador donde se pidió)
@@ -36,8 +37,13 @@ export async function GET(request: NextRequest) {
       );
     }
   } else {
-    return aLogin("El enlace llegó sin código de acceso. Pide uno nuevo.");
+    // Los enlaces Auth con fragmento llegan sin token al servidor. El navegador
+    // conserva el fragmento al redirigir y la página de retorno lo consume una vez.
+    const retorno = new URL("/auth/retorno", request.url);
+    retorno.searchParams.set("next", destinoAuth(p.get("next")));
+    return NextResponse.redirect(retorno);
   }
 
-  return NextResponse.redirect(new URL("/", request.url));
+  const destino = tipo === "recovery" ? "/auth/clave" : tipo === "invite" ? "/auth/invitacion" : destinoAuth(p.get("next"));
+  return NextResponse.redirect(new URL(destino, request.url));
 }

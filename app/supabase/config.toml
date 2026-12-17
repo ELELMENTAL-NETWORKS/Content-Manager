@@ -1,0 +1,5 @@
+project_id = "capital-morgan-content-manager"
+
+[functions.cm-equipo]
+# La puerta de Supabase y la función validan el JWT; además se comprueba la membresía activa.
+verify_jwt = true

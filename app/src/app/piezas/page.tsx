@@ -2,69 +2,20 @@
 import Link from "next/link";
 import { useState } from "react";
 import { EtiquetaEtapa } from "@/components/Etiquetas";
+import { EstadoConsulta } from "@/components/EstadoConsulta";
 import { useConsulta } from "@/lib/datos";
 import { PILARES, type Etapa } from "@/lib/estrategia";
 import { supabase } from "@/lib/supabase/client";
 import { COLUMNAS, esperaAEric, type Pieza } from "@/lib/tipos";
-
 export default function Tablero() {
-  const piezas = useConsulta<Pieza[]>("tablero", ["piezas"], () =>
-    supabase().from("piezas").select("*").neq("estado", "DESCARTADA").order("actualizada_at", { ascending: false }));
-  const [etapa, setEtapa] = useState<Etapa | "">("");
-  const [pilar, setPilar] = useState<string>("");
-  const lista = (piezas.datos ?? []).filter((p) => (!etapa || p.etapa === etapa) && (!pilar || p.pilar === pilar));
-
-  return (
-    <main className="marco" style={{ maxWidth: "none" }}>
-      <div className="fila" style={{ justifyContent: "space-between", alignItems: "flex-end" }}>
-        <div><p className="rotulo">En qué paso va cada pieza</p><h1 className="titulo">Piezas</h1></div>
-        <div className="fila" style={{ gap: 8 }}>
-          <label className="campo"><span className="rotulo">Etapa</span>
-            <select value={etapa} onChange={(e) => setEtapa(e.target.value as Etapa | "")}><option value="">Todas</option><option>TOFU</option><option>MOFU</option><option>BOFU</option></select>
-          </label>
-          <label className="campo"><span className="rotulo">Pilar</span>
-            <select value={pilar} onChange={(e) => setPilar(e.target.value)}><option value="">Todos</option>{PILARES.map((p) => <option key={p}>{p}</option>)}</select>
-          </label>
-        </div>
-      </div>
-      {piezas.error && <p role="alert" className="vacio" style={{ color: "var(--accent)" }}>{piezas.error}</p>}
-      <div className="tabla-caja caja">
-        <div style={{ display: "grid", gridTemplateColumns: `repeat(${COLUMNAS.length}, minmax(220px, 1fr))`, minWidth: COLUMNAS.length * 220 }}>
-          {COLUMNAS.map((c, i) => {
-            const de = lista.filter((p) => c.estados.includes(p.estado));
-            return (
-              <section key={c.nombre} style={{ borderRight: i < COLUMNAS.length - 1 ? "1px dashed var(--dash)" : undefined, background: i % 2 ? "var(--blanco)" : "#FFFCF7", display: "flex", flexDirection: "column" }}>
-                <div style={{ padding: "12px 14px", borderBottom: "1px dashed var(--dash)", display: "flex", justifyContent: "space-between" }}>
-                  <h2 className="rotulo-fuerte">{c.nombre}</h2><span className="rotulo">{de.length}</span>
-                </div>
-                <p className="rotulo" style={{ padding: "6px 14px", borderBottom: "1px dashed var(--line)", fontSize: 10 }}>{c.estados.join(" · ")}</p>
-                <div style={{ padding: 10, display: "flex", flexDirection: "column", gap: 10, minHeight: 420 }}>
-                  {de.length === 0 && <p className="suave" style={{ fontSize: 13, margin: 4 }}>—</p>}
-                  {de.map((p) => {
-                    const tu = esperaAEric(p);
-                    const agente = !tu && p.espera_a && p.espera_a !== "Eric";
-                    return (
-                      <Link key={p.id} href={`/piezas/${encodeURIComponent(p.id)}`}
-                        style={{ display: "flex", flexDirection: "column", gap: 6, padding: 12, textDecoration: "none",
-                          background: agente ? "var(--ink)" : "var(--blanco)", color: agente ? "var(--paper)" : "var(--ink)",
-                          border: tu ? "2px solid var(--accent)" : agente ? "1px solid var(--ink)" : "1px solid var(--dash)" }}>
-                        <span className="fila" style={{ justifyContent: "space-between", gap: 6 }}>
-                          <span style={{ fontFamily: "var(--mono)", fontSize: 10, fontWeight: 700, letterSpacing: ".1em", color: tu ? "var(--accent)" : agente ? "var(--accent-light)" : undefined }}>{p.estado}{p.vetada ? " · VETADA" : ""}</span>
-                          <span style={{ fontFamily: "var(--mono)", fontSize: 10 }}>{p.formato}</span>
-                        </span>
-                        <span className="h3" style={{ fontSize: 16 }}>{p.titulo}</span>
-                        <EtiquetaEtapa etapa={p.etapa} />
-                        {p.siguiente_paso && <span style={{ fontSize: 12, paddingTop: 6, borderTop: "1px dashed var(--line)" }}>{p.siguiente_paso}</span>}
-                      </Link>
-                    );
-                  })}
-                </div>
-              </section>
-            );
-          })}
-        </div>
-      </div>
-      <p className="suave" style={{ margin: 0, fontSize: 13 }}>Borde escarlata = espera tu decisión. Fondo oscuro = un agente trabaja en ella. Cada tarjeta abre su propia ficha.</p>
-    </main>
-  );
+  const piezas = useConsulta<Pieza[]>("tablero", ["piezas"], () => supabase().from("piezas").select("*").neq("estado", "DESCARTADA").order("actualizada_at", { ascending: false }));
+  const [etapa, setEtapa] = useState<Etapa | "">(""), [pilar, setPilar] = useState(""), [buscar, setBuscar] = useState(""), [estado, setEstado] = useState("");
+  const [vista, setVista] = useState<"tablero" | "lista">("tablero");
+  const lista = (piezas.datos ?? []).filter(p => (!etapa || p.etapa === etapa) && (!pilar || p.pilar === pilar) && (!estado || p.estado === estado) && p.titulo.toLocaleLowerCase().includes(buscar.toLocaleLowerCase().trim()));
+  return <main className="marco"><div className="acciones-cabecera"><div><p className="rotulo">Contenido / Producción</p><h1 className="titulo" style={{ marginTop: 12 }}>Piezas</h1><p className="suave">El estado, la siguiente acción y quién tiene que actuar.</p></div><div className="fila" role="group" aria-label="Vista de piezas">{(["tablero", "lista"] as const).map(v => <button className={`btn btn-chico ${vista === v ? "" : "btn-tenue"}`} key={v} aria-pressed={vista === v} onClick={() => setVista(v)}>{v === "tablero" ? "Tablero" : "Lista"}</button>)}</div></div>
+    <div className="fila" style={{ alignItems: "flex-end" }}><label className="campo" style={{ flex: "2 1 200px" }}><span>Buscar</span><input type="search" placeholder="Título de la pieza…" value={buscar} onChange={e => setBuscar(e.target.value)} /></label><label className="campo" style={{ flex: "1 1 120px" }}><span>Etapa</span><select value={etapa} onChange={e => setEtapa(e.target.value as Etapa | "")}><option value="">Todas</option><option>TOFU</option><option>MOFU</option><option>BOFU</option></select></label><label className="campo" style={{ flex: "1 1 180px" }}><span>Pilar</span><select value={pilar} onChange={e => setPilar(e.target.value)}><option value="">Todos</option>{PILARES.map(p => <option key={p}>{p}</option>)}</select></label><label className="campo" style={{ flex: "1 1 160px" }}><span>Estado</span><select value={estado} onChange={e => setEstado(e.target.value)}><option value="">Todos</option>{COLUMNAS.flatMap(c => c.estados).map(e => <option key={e}>{e}</option>)}</select></label>{(buscar || etapa || pilar || estado) && <button className="btn btn-tenue" onClick={() => { setBuscar(""); setEtapa(""); setPilar(""); setEstado(""); }}>Limpiar filtros</button>}</div>
+    <EstadoConsulta consulta={piezas} vacio={!lista.length && "No hay piezas que coincidan. Prueba otros filtros o crea una idea nueva."}>
+      {vista === "lista" ? <div className="caja tabla-caja piezas-lista" tabIndex={0} aria-label="Lista de piezas"><table><thead><tr><th>Pieza</th><th>Estado</th><th>Etapa</th><th>Siguiente paso</th><th>Responsable</th></tr></thead><tbody>{lista.map(p => <tr key={p.id}><td><Link href={`/piezas/${encodeURIComponent(p.id)}`}>{p.titulo}</Link></td><td>{p.estado}{p.vetada ? " · VETADA" : ""}</td><td><EtiquetaEtapa etapa={p.etapa} /></td><td>{p.siguiente_paso || "Por definir"}</td><td>{esperaAEric(p) ? "Eric" : p.espera_a || "—"}</td></tr>)}</tbody></table></div> : <div className="tabla-caja caja" tabIndex={0} aria-label="Tablero de piezas, desplazable horizontalmente"><div className="tablero-piezas">{COLUMNAS.map(c => <section key={c.nombre} className="columna-piezas"><div className="caja-cab"><h2 className="rotulo-fuerte">{c.nombre}</h2><span className="rotulo">{lista.filter(p => c.estados.includes(p.estado)).length}</span></div><div className="tarjetas-piezas">{lista.filter(p => c.estados.includes(p.estado)).map(p => { const tu = esperaAEric(p); return <Link href={`/piezas/${encodeURIComponent(p.id)}`} className={`tarjeta-pieza ${tu ? "requiere-decision" : ""}`} key={p.id}><span className="rotulo">{p.estado}{p.vetada ? " · VETADA" : ""}</span><h3 className="h3" style={{ fontSize: 18 }}>{p.titulo}</h3><EtiquetaEtapa etapa={p.etapa} /><p className="ayuda">{p.siguiente_paso || "Siguiente paso por definir"}</p><span className="rotulo">{tu ? "Espera a Eric" : p.espera_a || "Producción"}</span></Link>; })}</div></section>)}</div></div>}
+    </EstadoConsulta><p className="ayuda">El borde escarlata y la etiqueta «Espera a Eric» señalan una decisión pendiente. En móvil puedes usar la vista Lista.</p>
+  </main>;
 }

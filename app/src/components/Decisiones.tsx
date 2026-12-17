@@ -1,27 +1,34 @@
 "use client";
 import Link from "next/link";
-import { useState } from "react";
+import { useRef, useState, useId } from "react";
+import { Puede, useAcceso } from "./Acceso";
+import { permite } from "@/lib/permisos";
 import { aprobarCorte, aprobarGuion, aprobarIdeaPieza, descartarIdea, elegirIdea, pedirCambios, pedirCambiosCorte } from "@/lib/acciones";
 import type { Idea, Pieza } from "@/lib/tipos";
 import { EtiquetaEtapa } from "./Etiquetas";
 
 function useAccion() {
+  const bloqueo = useRef(false);
   const [ocupado, setOcupado] = useState(false);
   const [error, setError] = useState("");
   async function correr(f: () => Promise<unknown>) {
+    if (bloqueo.current) return;
+    bloqueo.current = true;
     setOcupado(true); setError("");
     try { await f(); } catch (e) { setError(e instanceof Error ? e.message : String(e)); }
     setOcupado(false);
+    bloqueo.current = false;
   }
   return { ocupado, error, correr };
 }
 
 function CajaCambios({ alEnviar, ocupado }: { alEnviar: (t: string) => void; ocupado: boolean }) {
+  const identificador = useId();
   const [texto, setTexto] = useState("");
   return (
     <div className="campo">
-      <label className="rotulo" htmlFor="cambios">Qué cambiarías (va literal al agente)</label>
-      <textarea id="cambios" rows={3} value={texto} onChange={(e) => setTexto(e.target.value)} placeholder="Ej.: el gancho B pero más corto; quita la frase 6" />
+      <label className="rotulo" htmlFor={identificador}>Qué cambiarías (va literal al agente)</label>
+      <textarea id={identificador} rows={3} value={texto} onChange={(e) => setTexto(e.target.value)} placeholder="Ej.: el gancho B pero más corto; quita la frase 6" />
       <div className="fila">
         <button className="btn" disabled={ocupado || !texto.trim()} onClick={() => alEnviar(texto.trim())}>Enviar cambios</button>
       </div>
@@ -31,10 +38,12 @@ function CajaCambios({ alEnviar, ocupado }: { alEnviar: (t: string) => void; ocu
 
 /** GUION: elegir gancho y aprobar, o pedir cambios. */
 export function DecisionGuion({ pieza, compacta = false }: { pieza: Pieza; compacta?: boolean }) {
+  const acceso = useAcceso();
   const ganchos = pieza.ganchos ?? [];
   const [gancho, setGancho] = useState<string | null>(pieza.gancho_elegido ?? ganchos.find((g) => g.recomendado)?.id ?? ganchos[0]?.id ?? null);
   const [cambios, setCambios] = useState(false);
   const { ocupado, error, correr } = useAccion();
+  if (!permite(acceso?.rol ?? null, "aprobar")) return <p className="aviso">El guion espera la aprobación de Eric. <Link href={`/piezas/${encodeURIComponent(pieza.id)}`}>Ver pieza</Link></p>;
   return (
     <article className="caja">
       <div className="caja-cab">
@@ -72,8 +81,10 @@ export function DecisionGuion({ pieza, compacta = false }: { pieza: Pieza; compa
 
 /** Pieza en IDEA: aprobar o pedir cambios. */
 export function DecisionIdeaPieza({ pieza }: { pieza: Pieza }) {
+  const acceso = useAcceso();
   const [cambios, setCambios] = useState(false);
   const { ocupado, error, correr } = useAccion();
+  if (!permite(acceso?.rol ?? null, "aprobar")) return <p className="aviso">La idea espera la aprobación de Eric. <Link href={`/piezas/${encodeURIComponent(pieza.id)}`}>Ver pieza</Link></p>;
   return (
     <article className="caja">
       <div className="caja-cab">
@@ -106,10 +117,10 @@ export function FilaIdea({ idea }: { idea: Idea }) {
         {idea.porque && <span className="suave" style={{ fontSize: 13 }}>{idea.porque}{idea.fuente_url && <> · <a href={idea.fuente_url} target="_blank" rel="noreferrer">fuente</a></>}</span>}
         <span className="rotulo">{[idea.pilar, idea.formato, idea.origen].filter(Boolean).join(" · ")}</span>
       </div>
-      <div className="fila" style={{ gap: 6 }}>
+      <Puede capacidad="aprobar"><div className="fila" style={{ gap: 6 }}>
         <button className="btn btn-primario btn-chico" disabled={ocupado} onClick={() => correr(() => elegirIdea(idea))}>Elegir → guion</button>
         <button className="btn btn-tenue btn-chico" disabled={ocupado} onClick={() => correr(() => descartarIdea(idea))}>Descartar</button>
-      </div>
+      </div></Puede>
       {error && <p role="alert" style={{ margin: 0, width: "100%", color: "var(--accent)" }}>{error}</p>}
     </div>
   );
@@ -117,8 +128,10 @@ export function FilaIdea({ idea }: { idea: Idea }) {
 
 /** CORTE (solo Capital con criterio): ver el render y aprobar o pedir cambios. */
 export function DecisionCorte({ pieza, src }: { pieza: Pieza; src: string | null }) {
+  const acceso = useAcceso();
   const [cambios, setCambios] = useState(false);
   const { ocupado, error, correr } = useAccion();
+  if (!permite(acceso?.rol ?? null, "aprobar")) return <p className="aviso">El corte de Capital con criterio espera la aprobación de Eric.</p>;
   return (
     <article className="caja">
       <div className="caja-cab">

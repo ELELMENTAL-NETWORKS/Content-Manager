@@ -1,5 +1,5 @@
 "use client";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { supabase } from "./supabase/client";
 import { ESQUEMA } from "./supabase/esquema";
 
@@ -16,16 +16,21 @@ export function useConsulta<T>(
   const [error, setError] = useState<string | null>(null);
   const [cargando, setCargando] = useState(true);
 
-  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const consulta = useRef(leer); consulta.current = leer;
+  const peticion = useRef(0);
   const recargar = useCallback(async () => {
-    const r = await leer();
-    if (r.error) setError(r.error.message);
-    else { setError(null); setDatos(r.data); }
-    setCargando(false);
+    const numero = ++peticion.current;
+    try {
+      const r = await consulta.current();
+      if (numero !== peticion.current) return;
+      if (r.error) setError(r.error.message);
+      else { setError(null); setDatos(r.data); }
+    } catch { if (numero === peticion.current) setError("Revisa tu conexión e inténtalo de nuevo."); }
+    finally { if (numero === peticion.current) setCargando(false); }
   }, [clave]);
 
   useEffect(() => {
-    recargar();
+    setDatos(null); setError(null); setCargando(true); recargar();
     const sb = supabase();
     let canal: ReturnType<typeof sb.channel> | null = null;
     let vivo = true;
@@ -45,6 +50,7 @@ export function useConsulta<T>(
     const alVolver = () => { if (document.visibilityState === "visible") recargar(); };
     document.addEventListener("visibilitychange", alVolver);
     return () => {
+      peticion.current++;
       vivo = false;
       clearInterval(respaldo);
       document.removeEventListener("visibilitychange", alVolver);
@@ -56,13 +62,17 @@ export function useConsulta<T>(
   return { datos, error, cargando, recargar };
 }
 
-export type EstadoWorker = { enLinea: boolean; url: string; token: string | null; visto: string | null };
+export type EstadoWorker = { enLinea: boolean; url: string; token: string | null; visto: string | null; cargando?: boolean };
 
 /** El worker de la PC late cada 20 s en worker_estado. En línea = latido de hace menos de 60 s. */
 export function useWorker(): EstadoWorker {
-  const { datos, recargar } = useConsulta<{ visto_at: string; url_local: string; token: string | null }[]>(
+  const { datos, recargar, cargando } = useConsulta<{ visto_at: string; url_local: string; token: string | null }[]>(
     "worker", ["worker_estado"],
-    () => supabase().from("worker_estado").select("visto_at,url_local,token").limit(1),
+    async () => {
+      const r = await supabase().rpc("estado_worker");
+      if (r.error && ["PGRST202", "42883"].includes(r.error.code)) return supabase().from("worker_estado").select("visto_at,url_local,token").limit(1);
+      return r;
+    },
   );
   const [ahora, setAhora] = useState(() => Date.now());
   // El latido se relee cada 20 s aunque el tiempo real falle: el indicador nunca se congela.
@@ -72,7 +82,7 @@ export function useWorker(): EstadoWorker {
   }, [recargar]);
   const w = datos?.[0];
   const enLinea = !!w && ahora - new Date(w.visto_at).getTime() < 60000;
-  return { enLinea, url: w?.url_local ?? "http://localhost:8787", token: w?.token ?? null, visto: w?.visto_at ?? null };
+  return { enLinea, url: w?.url_local ?? "http://localhost:8787", token: w?.token ?? null, visto: w?.visto_at ?? null, cargando };
 }
 
 /** Video de una pieza: la copia en R2 (se ve desde cualquier lugar) o, si no hay, la del worker local. */
@@ -107,5 +117,7 @@ export function fecha(iso: string | null, opciones: Intl.DateTimeFormatOptions =
 
 /** Encola un trabajo para el worker de la PC. */
 export async function encolar(tipo: string, campos: { pieza_id?: string; hilo_id?: string; payload?: Record<string, unknown> } = {}) {
-  return supabase().from("trabajos").insert({ tipo, ...campos, payload: campos.payload ?? {} });
+  const r = await supabase().rpc("encolar_trabajo", { p_tipo: tipo, p_pieza: campos.pieza_id ?? null, p_hilo: campos.hilo_id ?? null, p_payload: campos.payload ?? {} });
+  if (r.error) throw new Error(["PGRST202", "42883"].includes(r.error.code) ? "La actualización de permisos del equipo está pendiente de activar. Contacta al administrador." : r.error.message);
+  return r;
 }

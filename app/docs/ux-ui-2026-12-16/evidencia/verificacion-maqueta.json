@@ -1,0 +1,135 @@
+{
+  "results": [
+    {
+      "width": 320,
+      "view": "hoy",
+      "overflow": false
+    },
+    {
+      "width": 320,
+      "view": "pieza",
+      "overflow": false
+    },
+    {
+      "width": 320,
+      "view": "ajustes",
+      "overflow": false
+    },
+    {
+      "width": 320,
+      "view": "login",
+      "overflow": false
+    },
+    {
+      "width": 390,
+      "view": "hoy",
+      "overflow": false
+    },
+    {
+      "width": 390,
+      "view": "pieza",
+      "overflow": false
+    },
+    {
+      "width": 390,
+      "view": "ajustes",
+      "overflow": false
+    },
+    {
+      "width": 390,
+      "view": "login",
+      "overflow": false
+    },
+    {
+      "width": 768,
+      "view": "hoy",
+      "overflow": false
+    },
+    {
+      "width": 768,
+      "view": "pieza",
+      "overflow": false
+    },
+    {
+      "width": 768,
+      "view": "ajustes",
+      "overflow": false
+    },
+    {
+      "width": 768,
+      "view": "login",
+      "overflow": false
+    },
+    {
+      "width": 1024,
+      "view": "hoy",
+      "overflow": false
+    },
+    {
+      "width": 1024,
+      "view": "pieza",
+      "overflow": false
+    },
+    {
+      "width": 1024,
+      "view": "ajustes",
+      "overflow": false
+    },
+    {
+      "width": 1024,
+      "view": "login",
+      "overflow": false
+    },
+    {
+      "width": 1440,
+      "view": "hoy",
+      "overflow": false
+    },
+    {
+      "width": 1440,
+      "view": "pieza",
+      "overflow": false
+    },
+    {
+      "width": 1440,
+      "view": "ajustes",
+      "overflow": false
+    },
+    {
+      "width": 1440,
+      "view": "login",
+      "overflow": false
+    },
+    {
+      "width": 1920,
+      "view": "hoy",
+      "overflow": false
+    },
+    {
+      "width": 1920,
+      "view": "pieza",
+      "overflow": false
+    },
+    {
+      "width": 1920,
+      "view": "ajustes",
+      "overflow": false
+    },
+    {
+      "width": 1920,
+      "view": "login",
+      "overflow": false
+    }
+  ],
+  "errors": [],
+  "missing": [],
+  "webgl": "hero-3d",
+  "checks": [
+    "invitación simulada",
+    "recuperación simulada",
+    "pausa de movimiento",
+    "menú móvil y Escape",
+    "teclado en pestañas",
+    "movimiento reducido"
+  ]
+}

@@ -8,3 +8,11 @@ next-env.d.ts
 
 .vercel
 .env*
+supabase/.temp/
+
+# Tipografías que usa next/font/local; deben viajar en cada despliegue desde GitHub.
+!src/assets/
+!src/assets/*.ttf
+!public/marca/*.png
+!docs/ux-ui-2026-12-16/evidencia/*.png
+!docs/ux-ui-2026-12-16/implementacion/*.png

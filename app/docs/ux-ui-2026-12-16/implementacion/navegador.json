@@ -1,0 +1,225 @@
+{
+  "errors": [],
+  "checks": [
+    {
+      "width": 390,
+      "ruta": "/",
+      "overflow": false
+    },
+    {
+      "width": 390,
+      "ruta": "/ideas",
+      "overflow": false
+    },
+    {
+      "width": 390,
+      "ruta": "/piezas",
+      "overflow": false
+    },
+    {
+      "width": 390,
+      "ruta": "/piezas/demo-agentes",
+      "overflow": false
+    },
+    {
+      "width": 390,
+      "ruta": "/calendario",
+      "overflow": false
+    },
+    {
+      "width": 390,
+      "ruta": "/publicaciones",
+      "overflow": false
+    },
+    {
+      "width": 390,
+      "ruta": "/metricas",
+      "overflow": false
+    },
+    {
+      "width": 390,
+      "ruta": "/automatizaciones",
+      "overflow": false
+    },
+    {
+      "width": 390,
+      "ruta": "/en-vivo",
+      "overflow": false
+    },
+    {
+      "width": 390,
+      "ruta": "/subir",
+      "overflow": false
+    },
+    {
+      "width": 390,
+      "ruta": "/ajustes",
+      "overflow": false
+    },
+    {
+      "width": 768,
+      "ruta": "/",
+      "overflow": false
+    },
+    {
+      "width": 768,
+      "ruta": "/ideas",
+      "overflow": false
+    },
+    {
+      "width": 768,
+      "ruta": "/piezas",
+      "overflow": false
+    },
+    {
+      "width": 768,
+      "ruta": "/piezas/demo-agentes",
+      "overflow": false
+    },
+    {
+      "width": 768,
+      "ruta": "/calendario",
+      "overflow": false
+    },
+    {
+      "width": 768,
+      "ruta": "/publicaciones",
+      "overflow": false
+    },
+    {
+      "width": 768,
+      "ruta": "/metricas",
+      "overflow": false
+    },
+    {
+      "width": 768,
+      "ruta": "/automatizaciones",
+      "overflow": false
+    },
+    {
+      "width": 768,
+      "ruta": "/en-vivo",
+      "overflow": false
+    },
+    {
+      "width": 768,
+      "ruta": "/subir",
+      "overflow": false
+    },
+    {
+      "width": 768,
+      "ruta": "/ajustes",
+      "overflow": false
+    },
+    {
+      "width": 1024,
+      "ruta": "/",
+      "overflow": false
+    },
+    {
+      "width": 1024,
+      "ruta": "/ideas",
+      "overflow": false
+    },
+    {
+      "width": 1024,
+      "ruta": "/piezas",
+      "overflow": false
+    },
+    {
+      "width": 1024,
+      "ruta": "/piezas/demo-agentes",
+      "overflow": false
+    },
+    {
+      "width": 1024,
+      "ruta": "/calendario",
+      "overflow": false
+    },
+    {
+      "width": 1024,
+      "ruta": "/publicaciones",
+      "overflow": false
+    },
+    {
+      "width": 1024,
+      "ruta": "/metricas",
+      "overflow": false
+    },
+    {
+      "width": 1024,
+      "ruta": "/automatizaciones",
+      "overflow": false
+    },
+    {
+      "width": 1024,
+      "ruta": "/en-vivo",
+      "overflow": false
+    },
+    {
+      "width": 1024,
+      "ruta": "/subir",
+      "overflow": false
+    },
+    {
+      "width": 1024,
+      "ruta": "/ajustes",
+      "overflow": false
+    },
+    {
+      "width": 1440,
+      "ruta": "/",
+      "overflow": false
+    },
+    {
+      "width": 1440,
+      "ruta": "/ideas",
+      "overflow": false
+    },
+    {
+      "width": 1440,
+      "ruta": "/piezas",
+      "overflow": false
+    },
+    {
+      "width": 1440,
+      "ruta": "/piezas/demo-agentes",
+      "overflow": false
+    },
+    {
+      "width": 1440,
+      "ruta": "/calendario",
+      "overflow": false
+    },
+    {
+      "width": 1440,
+      "ruta": "/publicaciones",
+      "overflow": false
+    },
+    {
+      "width": 1440,
+      "ruta": "/metricas",
+      "overflow": false
+    },
+    {
+      "width": 1440,
+      "ruta": "/automatizaciones",
+      "overflow": false
+    },
+    {
+      "width": 1440,
+      "ruta": "/en-vivo",
+      "overflow": false
+    },
+    {
+      "width": 1440,
+      "ruta": "/subir",
+      "overflow": false
+    },
+    {
+      "width": 1440,
+      "ruta": "/ajustes",
+      "overflow": false
+    }
+  ]
+}

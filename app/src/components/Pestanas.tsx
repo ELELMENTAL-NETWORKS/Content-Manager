@@ -1,0 +1,4 @@
+"use client";
+export function Pestanas<T extends string>({ id, opciones, valor, cambiar, etiqueta }: { id: string; opciones: readonly (readonly [T,string])[]; valor: T; cambiar: (valor: T) => void; etiqueta: string }) {
+  return <div className="pestanas" role="tablist" aria-label={etiqueta}>{opciones.map(([clave, nombre], i) => <button type="button" role="tab" key={clave} id={`${id}-tab-${clave}`} aria-selected={valor === clave} aria-controls={`${id}-panel-${clave}`} tabIndex={valor === clave ? 0 : -1} onClick={() => cambiar(clave)} onKeyDown={e => { if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(e.key)) return; e.preventDefault(); const siguiente = e.key === "Home" ? 0 : e.key === "End" ? opciones.length - 1 : (i + (e.key === "ArrowRight" ? 1 : -1) + opciones.length) % opciones.length; cambiar(opciones[siguiente][0]); document.getElementById(`${id}-tab-${opciones[siguiente][0]}`)?.focus(); }}>{nombre}</button>)}</div>;
+}

@@ -15,7 +15,7 @@ export function AvisoWorker({ enLinea, que }: { enLinea: boolean; que: string })
   if (enLinea) return null;
   return (
     <p className="vacio" style={{ margin: 0, textAlign: "left" }}>
-      <strong>Tu PC está apagada o el worker no está corriendo.</strong> {que} Enciéndelo con <code>npm start</code> en <code>content-manager/worker</code>.
+      <strong>El procesamiento está sin conexión.</strong> {que} El equipo conserva los pedidos pendientes hasta que vuelva a estar disponible.
     </p>
   );
 }

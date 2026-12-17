@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { AvisoWorker } from "@/components/Etiquetas";
@@ -72,10 +72,10 @@ export default function EnVivo() {
             <h2 className="rotulo-fuerte">Bitácora {filtro ? `· ${AGENTES.find((a) => a.id === filtro)?.nombre}` : ""}</h2>
             {filtro && <button className="btn btn-chico btn-tenue" onClick={() => setFiltro(null)}>Ver todos</button>}
           </div>
-          <ol className="caja" style={{ listStyle: "none", margin: 0, padding: 0, maxHeight: 720, overflowY: "auto" }} aria-live="polite">
-            {lista.length === 0 && <li className="suave" style={{ padding: 20 }}>Sin actividad todavía.</li>}
+          <ol className="caja" style={{ listStyle: "none", margin: 0, padding: 0, maxHeight: 720, overflowY: "auto" }}>
+            {!eventos.cargando && !eventos.error && lista.length === 0 && <li className="suave" style={{ padding: 20 }}>Sin actividad todavía.</li>}
             {lista.map((e) => (
-              <li key={e.id} style={{ display: "grid", gridTemplateColumns: "72px 130px 1fr", gap: 12, padding: "10px 18px", borderBottom: "1px dashed var(--line)", alignItems: "baseline" }}>
+              <li className="bitacora-fila" key={e.id} style={{ display: "grid", gridTemplateColumns: "72px 130px 1fr", gap: 12, padding: "10px 18px", borderBottom: "1px dashed var(--line)", alignItems: "baseline" }}>
                 <span style={{ fontFamily: "var(--mono)", fontSize: 12 }}>{fecha(e.creada_at, { hour: "2-digit", minute: "2-digit", second: "2-digit" })}</span>
                 <span className="rotulo" style={{ color: e.tipo === "error" ? "var(--accent)" : undefined }}>{e.agente}</span>
                 <span style={{ wordBreak: "break-word" }}>

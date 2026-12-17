@@ -5,6 +5,9 @@ import { ESQUEMA } from "@/lib/supabase/esquema";
 // Solo deja pasar a usuarios con sesión; el resto va a /login.
 // Quién puede VER datos lo decide la base (RLS + tabla admins).
 export async function proxy(request: NextRequest) {
+  const ruta = request.nextUrl.pathname;
+  // Los recursos de marca no requieren una consulta de autenticación.
+  if (ruta.startsWith("/marca/")) return NextResponse.next();
   let response = NextResponse.next({ request });
   const sb = createServerClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -21,7 +24,6 @@ export async function proxy(request: NextRequest) {
       },
     },
   );
-  const ruta = request.nextUrl.pathname;
   // Si Supabase manda el enlace a la raíz (Site URL) en vez de /auth/callback, reenvíalo ahí.
   const q = request.nextUrl.searchParams;
   if (!ruta.startsWith("/auth") && !ruta.startsWith("/tiktok/callback") && (q.has("code") || q.has("token_hash") || q.has("error_description"))) {
@@ -32,9 +34,12 @@ export async function proxy(request: NextRequest) {
   const { data } = await sb.auth.getUser();
   const publica = ruta.startsWith("/login") || ruta.startsWith("/auth") || ruta.startsWith("/privacidad") || ruta.startsWith("/terminos") || ruta.startsWith("/tiktok/callback");
   if (!data.user && !publica) {
+    if (ruta.startsWith("/api/")) return NextResponse.json({ error: "Tu sesión venció. Vuelve a entrar." }, { status: 401 });
     const url = request.nextUrl.clone();
     url.pathname = "/login";
-    return NextResponse.redirect(url);
+    const redireccion = NextResponse.redirect(url);
+    response.cookies.getAll().forEach(c => redireccion.cookies.set(c));
+    return redireccion;
   }
   return response;
 }

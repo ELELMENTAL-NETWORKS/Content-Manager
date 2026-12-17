@@ -14,7 +14,7 @@ const hoyMX = () => new Date().toLocaleDateString("en-CA", { timeZone: "America/
 
 export async function POST(req: Request) {
   if (!r2Configurado()) return Response.json({ error: "Falta configurar R2 en Vercel (variables R2_*)." }, { status: 503 });
-  const sb = await adminActual();
+  const sb = await adminActual("editar");
   if (!sb) return Response.json({ error: "Sin permiso" }, { status: 401 });
 
   const b = await req.json().catch(() => null) as

@@ -139,7 +139,7 @@ export default function Automatizaciones() {
               <div className="caja-cab"><h2 className="rotulo-fuerte">Estado y proveedor</h2></div>
               <div className="caja-cuerpo rejilla-2">
                 <label className="campo"><span className="rotulo">Estado</span>
-                  <select value={f.estado} onChange={(e) => set({ estado: e.target.value })}>{ESTADOS.map((s) => <option key={s} value={s} disabled={s === "activa" && !conectado}>{s}{s === "activa" && !conectado ? " (requiere ManyChat)" : ""}</option>)}</select>
+                  <select value={f.estado} onChange={(e) => set({ estado: e.target.value })}>{ESTADOS.map((s) => <option key={s} value={s} disabled={s === "activa"}>{s}{s === "activa" ? " (confirma el proveedor)" : ""}</option>)}</select>
                 </label>
                 <label className="campo"><span className="rotulo">Proveedor</span>
                   <select value={f.proveedor} onChange={(e) => set({ proveedor: e.target.value })}><option value="ninguno">Ninguno (todavía)</option><option value="manychat">ManyChat</option><option value="meta_api">API de Instagram (Meta)</option></select>
@@ -172,7 +172,7 @@ export default function Automatizaciones() {
       {!f && (
         <section style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(min(100%, 340px), 1fr))", gap: 16 }}>
           {campanas.cargando && <p className="suave">Cargando…</p>}
-          {!campanas.cargando && (campanas.datos ?? []).length === 0 && (
+          {!campanas.cargando && !campanas.error && (campanas.datos ?? []).length === 0 && (
             <p className="vacio" style={{ margin: 0, gridColumn: "1 / -1" }}>Aún no hay campañas. Crea la primera: una palabra, un recurso y el mensaje que reciben.</p>
           )}
           {(campanas.datos ?? []).map((c) => {
