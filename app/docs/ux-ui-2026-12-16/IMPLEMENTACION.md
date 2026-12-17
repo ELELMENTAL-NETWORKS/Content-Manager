@@ -1,5 +1,7 @@
 # Publicación UX/UI · 16 de diciembre de 2026
 
+**Incidencia corregida el 2026-12-17:** un push con el código antiguo de la app reemplazó el despliegue CLI de ayer. Se recuperó la versión aprobada y se integraron sus 105 archivos de app en GitHub, conservando los cambios recientes del editor/worker. Commit remoto `5884559a71417e6c09585c0b398acf882a136c1c`, despliegue automático `dpl_FEqPx9CFu1xfiB7NB6gGrJTq88yM`, ambos dominios verificados. También se incluyeron las tipografías y el respaldo PNG que estaban excluidos por reglas globales. Los historiales del subtree quedaron reconciliados sin modificar archivos ni forzar GitHub. Build, 13 pruebas y comprobaciones de animación, pausa y movimiento reducido en producción correctos. El apartado histórico «No se hizo commit ni push» más abajo describe únicamente la publicación inicial; ya está resuelto.
+
 **Actualización posterior por petición de Eric:** se restauró en el login la M original de partículas extraída del sitio web. `MarcaAnimada.tsx` vuelve a cargar la escena local en iframe; el GLB y Three.js quedan sin usar. Build y comprobación de animación/pausa correctos, sin peticiones al GLB. Despliegue actualizado: `dpl_3Cd7BQdwZvLAddvLh3ZS5eAUwzNu`, `https://content-manager-789lrxzd4-ion-korsego.vercel.app`. Captura: [`implementacion/login-particulas-restaurada.png`](implementacion/login-particulas-restaurada.png).
 
 El detalle siguiente documenta la entrega inicial previa a esa preferencia visual.
