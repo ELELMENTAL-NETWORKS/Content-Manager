@@ -1,0 +1,58 @@
+[
+  {
+    "text": "edit",
+    "startMs": 0,
+    "endMs": 410,
+    "timestampMs": 180,
+    "confidence": 0.109659
+  },
+  {
+    "text": "ó",
+    "startMs": 410,
+    "endMs": 610,
+    "timestampMs": 380,
+    "confidence": 0.99862
+  },
+  {
+    "text": " un",
+    "startMs": 610,
+    "endMs": 810,
+    "timestampMs": 660,
+    "confidence": 0.968045
+  },
+  {
+    "text": " equipo",
+    "startMs": 810,
+    "endMs": 1430,
+    "timestampMs": 940,
+    "confidence": 0.995355
+  },
+  {
+    "text": " de",
+    "startMs": 1430,
+    "endMs": 1640,
+    "timestampMs": 1120,
+    "confidence": 0.994668
+  },
+  {
+    "text": " ag",
+    "startMs": 1640,
+    "endMs": 1830,
+    "timestampMs": 2040,
+    "confidence": 0.972053
+  },
+  {
+    "text": "entes",
+    "startMs": 1830,
+    "endMs": 2370,
+    "timestampMs": 2240,
+    "confidence": 0.862204
+  },
+  {
+    "text": " de",
+    "startMs": 2370,
+    "endMs": 2380,
+    "timestampMs": 2340,
+    "confidence": 0.7759
+  }
+]

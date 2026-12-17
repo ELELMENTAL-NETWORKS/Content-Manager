@@ -1,0 +1,56 @@
+{
+  "veredicto": "CORREGIR",
+  "resumen": "El video presenta varios problemas de textos encimados donde los letreros y gráficos se superponen directamente sobre los subtítulos, un error en la sincronización/texto del subtítulo al inicio y un corte abrupto al final del video.",
+  "problemas": [
+    {
+      "desde": 7.4,
+      "hasta": 9,
+      "tipo": "ortografia",
+      "gravedad": "media",
+      "que": "El subtítulo aparece cortado mostrando 'igencia artificial' en lugar de la palabra completa 'inteligencia artificial'.",
+      "correccion": "Corregir el texto del subtítulo para que diga 'inteligencia artificial' completo y sincronizarlo con el audio."
+    },
+    {
+      "desde": 13.1,
+      "hasta": 15,
+      "tipo": "textos_encimados",
+      "gravedad": "alta",
+      "que": "El letrero 'UN AGENTE = UN TRABAJO' está colocado en la misma posición inferior que los subtítulos, haciendo que ambos textos se encimen y sean ilegibles.",
+      "correccion": "Mover el letrero 'UN AGENTE = UN TRABAJO' a una posición superior o pausar/reubicar los subtítulos mientras aparece el gráfico."
+    },
+    {
+      "desde": 46.5,
+      "hasta": 50.3,
+      "tipo": "textos_encimados",
+      "gravedad": "alta",
+      "que": "El letrero 'DECISIONES' se enciman directamente sobre los subtítulos generados en esa zona.",
+      "correccion": "Reubicar el letrero 'DECISIONES' en una zona libre de la pantalla (más arriba) o ajustar la altura de los subtítulos."
+    },
+    {
+      "desde": 78.6,
+      "hasta": 87.4,
+      "tipo": "textos_encimados",
+      "gravedad": "alta",
+      "que": "La placa de cierre 'Sígueme: en los próximos videos te enseño cómo' se superpone directamente encima de los subtítulos de la llamada a la acción.",
+      "correccion": "Ocultar los subtítulos dinámicos durante el llamado a la acción final o posicionar la tarjeta de cierre en otra área sin colisionar con el texto."
+    },
+    {
+      "desde": 86.5,
+      "hasta": 87.4,
+      "tipo": "cierre",
+      "gravedad": "alta",
+      "que": "El video finaliza abruptamente cortando la frase del hablante a la mitad ('te enseñaré cómo y al...').",
+      "correccion": "Extender el corte final para que termine la frase limpia o cortar antes de que empiece a decir las últimas sílabas incompletas."
+    }
+  ],
+  "meta": {
+    "modelo": "openrouter:google/gemini-3.7-flash",
+    "fps": 2,
+    "video": "C:\\Users\\Erick Faramir\\Capital Morgan\\content-manager\\proyectos\\2026-12-08_equipo-agentes-ia\\entrega\\2026-12-08_equipo-agentes-ia.mp4",
+    "segundos": 105,
+    "tokensEntrada": 9361,
+    "tokensSalida": 1529,
+    "costoUSD": 0.0127545,
+    "fecha": "2026-12-16T23:06:18.463Z"
+  }
+}

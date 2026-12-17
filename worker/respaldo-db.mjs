@@ -13,6 +13,7 @@ import { R2, urlR2 } from "./r2.mjs";
 export const TABLAS = [
   "admins", "ajustes", "conexiones", "worker_estado", "piezas", "ideas", "aprobaciones", "notas_tramo",
   "hilos", "mensajes", "trabajos", "eventos", "publicaciones", "metricas", "campanas_dm", "interacciones_dm", "subidas",
+  "miembros", "invitaciones", "auditoria_equipo",
 ];
 export const PREFIJO = "respaldo-db/";
 export const DIR_LOCAL = path.join(path.dirname(fileURLToPath(import.meta.url)), "respaldos");
@@ -26,6 +27,7 @@ async function leerTabla(db, tabla) {
   const filas = [];
   for (let desde = 0; ; desde += LOTE) {
     const { data, error } = await db.from(tabla).select("*").range(desde, desde + LOTE - 1);
+    if (error && ["miembros", "invitaciones", "auditoria_equipo"].includes(tabla) && ["PGRST205", "42P01"].includes(error.code)) return [];
     if (error) throw new Error(`${tabla}: ${error.message}`);
     filas.push(...data);
     if (data.length < LOTE) return filas;
@@ -51,10 +53,8 @@ export async function listarR2(prefijo) {
 export async function exportarBase(db) {
   const tablas = {};
   for (const t of TABLAS) tablas[t] = await leerTabla(db, t);
-  // Usuarios de acceso (solo referencia: id, correo y fechas; las contraseñas no salen de Supabase).
-  let usuarios = [];
-  const { data, error } = await db.auth.admin.listUsers({ perPage: 1000 });
-  if (!error) usuarios = data.users.map((u) => ({ id: u.id, email: u.email, created_at: u.created_at, last_sign_in_at: u.last_sign_in_at }));
+  // Auth es compartido con otros productos; respaldar solo las referencias de este equipo.
+  const usuarios = tablas.miembros.map(({ id, email }) => ({ id, email }));
   return { creado: new Date().toISOString(), tablas, usuarios };
 }
 

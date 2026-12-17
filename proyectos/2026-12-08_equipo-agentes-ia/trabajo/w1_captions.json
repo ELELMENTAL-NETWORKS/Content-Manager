@@ -1,0 +1,37 @@
+[
+  {
+    "text": "un",
+    "startMs": 10,
+    "endMs": 160,
+    "timestampMs": 540,
+    "confidence": 0.328737
+  },
+  {
+    "text": " equipo",
+    "startMs": 160,
+    "endMs": 540,
+    "timestampMs": 820,
+    "confidence": 0.990664
+  },
+  {
+    "text": " de",
+    "startMs": 540,
+    "endMs": 700,
+    "timestampMs": 980,
+    "confidence": 0.992881
+  },
+  {
+    "text": " ag",
+    "startMs": 700,
+    "endMs": 830,
+    "timestampMs": 1140,
+    "confidence": 0.56078
+  },
+  {
+    "text": "entes",
+    "startMs": 830,
+    "endMs": 1180,
+    "timestampMs": 1140,
+    "confidence": 0.635727
+  }
+]

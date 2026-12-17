@@ -1,0 +1,23 @@
+[
+  {
+    "text": "de",
+    "startMs": 0,
+    "endMs": 1210,
+    "timestampMs": 200,
+    "confidence": 0.552797
+  },
+  {
+    "text": " ag",
+    "startMs": 1210,
+    "endMs": 1210,
+    "timestampMs": 960,
+    "confidence": 0.892768
+  },
+  {
+    "text": "entes",
+    "startMs": 1210,
+    "endMs": 1220,
+    "timestampMs": 1180,
+    "confidence": 0.980393
+  }
+]

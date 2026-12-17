@@ -1,0 +1,48 @@
+{
+  "veredicto": "CORREGIR",
+  "resumen": "El video presenta un tropiezo de voz con repetición, dos momentos con textos encimados entre subtítulos y gráficos b-roll, y un corte abrupto de audio al final.",
+  "problemas": [
+    {
+      "desde": 7.4,
+      "hasta": 9,
+      "tipo": "voz",
+      "gravedad": "alta",
+      "que": "El hablante se tropieza y repite palabras ('de agente de de agentes de inteligencia artificial').",
+      "correccion": "Editar el audio para eliminar la repetición/titubeo y dejar una toma limpia ('un equipo de agentes de inteligencia artificial')."
+    },
+    {
+      "desde": 13.5,
+      "hasta": 15,
+      "tipo": "textos_encimados",
+      "gravedad": "alta",
+      "que": "El subtítulo dinámico se encima directamente sobre el texto '7 agentes. CERO personas.' ubicado en la parte inferior del b-roll.",
+      "correccion": "Subir la posición de los subtítulos o ajustar el encuadre del b-roll para evitar la superposición de textos."
+    },
+    {
+      "desde": 45.5,
+      "hasta": 48.5,
+      "tipo": "textos_encimados",
+      "gravedad": "alta",
+      "que": "El subtítulo se superpone con la leyenda inferior del gráfico ('reparte el trabajo • me trae lo que decido').",
+      "correccion": "Mover los subtítulos más arriba durante este segmento para que no colisionen con los textos del b-roll."
+    },
+    {
+      "desde": 83.5,
+      "hasta": 84.885,
+      "tipo": "cierre",
+      "gravedad": "alta",
+      "que": "El audio se corta abruptamente a la mitad de una palabra/frase inconclusa ('te enseñaré cómo y a...').",
+      "correccion": "Cortar el final limpiamente después de 'te enseñaré cómo' o completar la locución antes de finalizar el video."
+    }
+  ],
+  "meta": {
+    "modelo": "openrouter:google/gemini-3.7-flash",
+    "fps": 2,
+    "video": "C:\\Users\\Erick Faramir\\Capital Morgan\\content-manager\\proyectos\\2026-12-16_equipo-de-agentes-v2\\entrega\\2026-12-16_equipo-de-agentes-v2.mp4",
+    "segundos": 50,
+    "tokensEntrada": 9053,
+    "tokensSalida": 1735,
+    "costoUSD": 0.013296,
+    "fecha": "2026-12-17T01:09:22.885Z"
+  }
+}

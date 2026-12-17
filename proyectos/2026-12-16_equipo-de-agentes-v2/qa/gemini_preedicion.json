@@ -1,0 +1,32 @@
+{
+  "veredicto": "CORREGIR",
+  "resumen": "El video contiene un tropiezo con repetición de palabras al inicio y una pausa/silencio muerto de más de 5 segundos a la mitad donde el creador se queda mirando la pantalla.",
+  "problemas": [
+    {
+      "desde": 7.4,
+      "hasta": 8.8,
+      "tipo": "voz",
+      "gravedad": "media",
+      "que": "El creador se tropieza y repite palabras al decir: 'de agente de de agentes de inteligencia artificial'.",
+      "correccion": "Cortar la toma fallida o eliminar la repetición para que fluya directo como 'un equipo de agentes de inteligencia artificial'."
+    },
+    {
+      "desde": 55.5,
+      "hasta": 61,
+      "tipo": "voz",
+      "gravedad": "alta",
+      "que": "Hay un silencio muerto prolongado de más de 5 segundos donde el creador se queda callado mirando su laptop.",
+      "correccion": "Cortar el espacio de silencio entre el final de la frase en 55.5s y el inicio de la siguiente en 61.0s."
+    }
+  ],
+  "meta": {
+    "modelo": "openrouter:google/gemini-3.7-flash",
+    "fps": 2,
+    "video": "C:\\Users\\Erick Faramir\\Capital Morgan\\content-manager\\motion\\public\\proyectos\\2026-12-16_equipo-de-agentes-v2\\proxy.mp4",
+    "segundos": 62,
+    "tokensEntrada": 10785,
+    "tokensSalida": 874,
+    "costoUSD": 0.01136625,
+    "fecha": "2026-12-17T00:24:09.314Z"
+  }
+}

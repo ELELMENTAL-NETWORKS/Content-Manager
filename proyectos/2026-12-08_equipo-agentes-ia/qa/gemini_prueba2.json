@@ -1,0 +1,56 @@
+{
+  "veredicto": "CORREGIR",
+  "resumen": "El video presenta varios problemas de edición que deben corregirse antes de su publicación: tropezón de voz al inicio, superposición de subtítulos con letreros y gráficos en múltiples secciones, y un corte abrupto del audio/video al final.",
+  "problemas": [
+    {
+      "desde": 6.8,
+      "hasta": 8,
+      "tipo": "voz",
+      "gravedad": "media",
+      "que": "Tropiezo en el audio donde la voz dice 'de ag- igencia artificial' en lugar de pronunciar 'de inteligencia artificial' con claridad.",
+      "correccion": "Recortar la sílaba tropezada o reemplazar el fragmento de voz para que la locución sea fluida."
+    },
+    {
+      "desde": 13,
+      "hasta": 14.5,
+      "tipo": "textos_encimados",
+      "gravedad": "alta",
+      "que": "Los subtítulos de la locución se enciman directamente sobre el letrero gráfico inferior ('UN AGENTE = UN TRABAJO / 7 AGENTES').",
+      "correccion": "Ajustar la posición vertical del subtítulo hacia arriba durante la aparición del letrero gráfico."
+    },
+    {
+      "desde": 18,
+      "hasta": 27.5,
+      "tipo": "textos_encimados",
+      "gravedad": "alta",
+      "que": "La tarjeta/placa roja de cierre ('Sígueme: en los próximos videos...') se superpone sobre la capa de subtítulos, dejando texto residual y duplicado visible por detrás.",
+      "correccion": "Desactivar la capa de subtítulos mientras la placa de cierre esté en pantalla."
+    },
+    {
+      "desde": 26.5,
+      "hasta": 27.5,
+      "tipo": "cierre",
+      "gravedad": "alta",
+      "que": "El audio y el video terminan abruptamente a mitad de la frase final.",
+      "correccion": "Extender la pista de audio o ajustar el corte final para que la frase concluya de forma limpia."
+    },
+    {
+      "desde": 46.5,
+      "hasta": 49.5,
+      "tipo": "textos_encimados",
+      "gravedad": "media",
+      "que": "El letrero 'DECISIONES' queda encimado y tapado por la línea de subtítulos.",
+      "correccion": "Mover el letrero 'DECISIONES' más arriba o ajustar los subtítulos para evitar que se tapen mutuamente."
+    }
+  ],
+  "meta": {
+    "modelo": "google:gemini-3.5-flash",
+    "fps": 2,
+    "video": "C:\\Users\\Erick Faramir\\Capital Morgan\\content-manager\\proyectos\\2026-12-08_equipo-agentes-ia\\entrega\\2026-12-08_equipo-agentes-ia.mp4",
+    "segundos": 315,
+    "tokensEntrada": 14762,
+    "tokensSalida": 640,
+    "costoUSD": null,
+    "fecha": "2026-12-16T22:30:49.405Z"
+  }
+}

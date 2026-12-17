@@ -20,6 +20,46 @@ type Props = {
   agruparMs?: number;
   /** posición vertical del centro de la línea (0 = arriba, 1 = abajo) */
   posicion?: number;
+  /**
+   * Segundos de las costuras de corte (Fase 1). Dos palabras que quedaron pegadas por un corte
+   * pueden caer en la misma página de @remotion/captions aunque pertenezcan a frases distintas
+   * (el hueco real entre ellas era mucho mayor antes de cortar); esto fuerza el salto de línea ahí.
+   */
+  cortes?: number[];
+  /** ventanas (segundos, linea de tiempo final) donde se oculta el subtitulo porque choca con texto propio
+   * de un grafico/overlay en pantalla (p. ej. un lowerThird en la misma franja vertical). */
+  ocultar?: { desde: number; hasta: number }[];
+};
+
+type Pagina = { startMs: number; durationMs: number; tokens: { text: string; fromMs: number; toMs: number }[] };
+
+/** Divide cualquier página cuyo rango de palabras cruce una costura de corte, para no mezclar dos frases. */
+const partirEnCortes = (pages: Pagina[], cortesMs: number[]): Pagina[] => {
+  if (cortesMs.length === 0) return pages;
+  const out: Pagina[] = [];
+  for (const page of pages) {
+    let actuales = page.tokens;
+    let corteActual: { text: string; fromMs: number; toMs: number }[] = [];
+    for (const t of actuales) {
+      // Nunca partir a media palabra: Whisper divide palabras en trozos ("intel"+"igen"+"cia") y solo
+      // el primero empieza con espacio. Partir antes de un trozo dejó "igencia artificial" en el render v2 (Gemini, 2026-12-16).
+      const iniciaPalabra = t.text.startsWith(" ") || corteActual.length === 0;
+      const cruza = iniciaPalabra && cortesMs.some((c) => c * 1000 > (corteActual[0]?.fromMs ?? t.fromMs) && c * 1000 <= t.fromMs);
+      if (cruza && corteActual.length > 0) {
+        const s = corteActual[0].fromMs;
+        const e = corteActual[corteActual.length - 1].toMs;
+        out.push({ startMs: s, durationMs: e - s, tokens: corteActual });
+        corteActual = [];
+      }
+      corteActual.push(t);
+    }
+    if (corteActual.length > 0) {
+      const s = corteActual[0].fromMs;
+      const e = corteActual[corteActual.length - 1].toMs;
+      out.push({ startMs: s, durationMs: e - s, tokens: corteActual });
+    }
+  }
+  return out;
 };
 
 const normalizar = (s: string) =>
@@ -60,27 +100,42 @@ const Linea: React.FC<{ tokens: { text: string }[]; clave: Set<string> }> = ({ t
   );
 };
 
-export const Subtitulos: React.FC<Props> = ({ captions, palabrasClave = [], agruparMs = 2000, posicion = 0.7 }) => {
+export const Subtitulos: React.FC<Props> = ({ captions, palabrasClave = [], agruparMs = 2000, posicion = 0.7, cortes = [], ocultar = [] }) => {
   const { fps, height } = useVideoConfig();
-  const { pages } = useMemo(
-    () => createTikTokStyleCaptions({ captions, combineTokensWithinMilliseconds: agruparMs }),
-    [captions, agruparMs],
-  );
+  const pages = useMemo(() => {
+    const { pages: crudas } = createTikTokStyleCaptions({ captions, combineTokensWithinMilliseconds: agruparMs });
+    return partirEnCortes(crudas as Pagina[], cortes);
+  }, [captions, agruparMs, cortes]);
   const clave = useMemo(() => new Set(palabrasClave.map(normalizar)), [palabrasClave]);
 
   return (
     <AbsoluteFill>
       {pages.map((page, i) => {
         const fin = Math.min(pages[i + 1]?.startMs ?? Infinity, page.startMs + page.durationMs + 400);
-        const from = Math.round((page.startMs / 1000) * fps);
-        const dur = Math.max(1, Math.round(((fin - page.startMs) / 1000) * fps));
-        return (
-          <Sequence key={i} from={from} durationInFrames={dur} layout="none">
-            <AbsoluteFill style={{ top: height * posicion - 70, height: "auto" }}>
-              <Linea tokens={page.tokens} clave={clave} />
-            </AbsoluteFill>
-          </Sequence>
-        );
+        // Tramos visibles de la página: su duración menos las ventanas de ocultarSubtitulo
+        // (una página que empezó antes de la ventana también se apaga dentro de ella).
+        let visibles: [number, number][] = [[page.startMs / 1000, fin / 1000]];
+        for (const v of ocultar) {
+          visibles = visibles.flatMap(([a, b]): [number, number][] => {
+            if (v.hasta <= a || v.desde >= b) return [[a, b]];
+            const resto: [number, number][] = [];
+            if (v.desde > a) resto.push([a, v.desde]);
+            if (v.hasta < b) resto.push([v.hasta, b]);
+            return resto;
+          });
+        }
+        return visibles.map(([a, b], j) => {
+          const from = Math.round(a * fps);
+          const dur = Math.round(b * fps) - from;
+          if (dur < 1) return null;
+          return (
+            <Sequence key={`${i}-${j}`} from={from} durationInFrames={dur} layout="none">
+              <AbsoluteFill style={{ top: height * posicion - 70, height: "auto" }}>
+                <Linea tokens={page.tokens} clave={clave} />
+              </AbsoluteFill>
+            </Sequence>
+          );
+        });
       })}
     </AbsoluteFill>
   );

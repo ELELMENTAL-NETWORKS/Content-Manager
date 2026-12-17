@@ -10,6 +10,7 @@
 import { createClient } from "@supabase/supabase-js";
 import { crearArchivo, DIAS } from "./archivo.mjs";
 import { crearRespaldoDb } from "./respaldo-db.mjs";
+import { permisoTrabajo } from "./permisos.mjs";
 import { crearInstagram, instagramListo } from "./instagram.mjs";
 import { crearYoutube, youtubeListo } from "./youtube.mjs";
 import { crearTiktok, tiktokListo } from "./tiktok-publicar.mjs";
@@ -36,7 +37,9 @@ const ENV = {
   origenes: (process.env.APP_ORIGINS || "http://localhost:3000").split(",").map((s) => s.trim()).filter(Boolean),
   herramientas: process.env.CLAUDE_ALLOWED_TOOLS ||
     "Read Glob Grep Write Edit WebSearch WebFetch Agent Task Skill TodoWrite " +
-    "Bash(ffmpeg:*) Bash(ffprobe:*) Bash(node:*) Bash(npx remotion:*) Bash(npm run:*) Bash(python:*) Bash(py:*) Bash(ls:*) Bash(mkdir:*)",
+    ["ffmpeg", "ffprobe", "node", "npx remotion", "npm run", "python", "py", "ls", "mkdir"]
+      // Mismas reglas para Bash y PowerShell: en modo -p en Windows, Claude Code solo ofrece PowerShell (comprobado 2026-12-15).
+      .flatMap((c) => [`Bash(${c}:*)`, `PowerShell(${c}:*)`]).join(" "),
   modelo: process.env.CLAUDE_MODEL || "",
   // Esquema de las tablas: "public" en un proyecto propio; "capital_morgan" en el Supabase compartido de Korsego.
   esquema: process.env.SUPABASE_SCHEMA || "public",
@@ -188,7 +191,12 @@ async function sincronizarArchivos() {
 const CONTEXTO = `Eres el Content Manager de la marca personal de Eric Cuevas (Capital Morgan) y te habla desde su app.
 Sigue .claude/skills/content-manager/SKILL.md, content-manager/WORKFLOW.md, content-manager/perfil-creador.md y content-manager/ESTRATEGIA_ORGANICA.md.
 Reglas: español, de tú, breve y claro. Registra todo en los archivos de la pieza (ficha.md con Título, Estado, Etapa, Consciencia, Tipo; guion.md; TABLERO.md).
-Nunca publiques en redes, nunca gastes dinero, nunca inventes cifras ni testimonios. Las puertas IDEA_OK y GUION_OK solo las da Eric; en piezas de Capital con criterio también CORTE_OK.`;
+Nunca publiques en redes, nunca gastes dinero, nunca inventes cifras ni testimonios. Las puertas IDEA_OK y GUION_OK solo las da Eric; en piezas de Capital con criterio también CORTE_OK.
+IMPORTANTE: corres en modo no interactivo (claude -p). Cuando terminas tu respuesta el proceso se cierra y mata todo lo que siga corriendo.
+Por eso: delega a los subagentes SIEMPRE en primer plano (nunca run_in_background) y espera su resultado; los comandos largos (ffmpeg, render de Remotion) también en primer plano.
+Comandos: usa la herramienta de terminal que tengas (en esta PC, en modo -p, es PowerShell). Un comando por llamada, que EMPIECE por el programa, con rutas completas entre comillas y sin "cd ... &&", ";" ni tuberías: los permisos solo cubren ffmpeg, ffprobe, node, npx remotion, npm run, python, py, ls y mkdir; cualquier otro comando se bloquea. Para scripts largos de ffmpeg usa -filter_complex_script con un archivo escrito con Write. Para reemplazar un archivo dañado, sobrescríbelo con ffmpeg -y.
+Límite de tiempo: si una sola corrección no se resuelve en ~10 minutos (ej. no encuentras un tramo en el audio), NO sigas buscando: aplica las demás, renderiza y deja esa como pregunta concreta para Eric en ficha.md. Whisper omite repeticiones y titubeos: si Eric dice que repitió algo y la transcripción no lo muestra, pídele el segundo exacto en vez de buscarlo.
+No termines diciendo "te aviso cuando acabe": termina solo cuando el trabajo esté hecho o bloqueado, y verifica que los archivos de salida existan y se reproduzcan (ffprobe).`;
 
 const BLOQUE = /```cm-acciones\s*([\s\S]*?)```/g;
 
@@ -206,16 +214,23 @@ function rutaClaude() {
 }
 const CLAUDE = rutaClaude();
 
+// Renders y ffmpeg largos: más tiempo por comando (por defecto Claude Code corta a 2 min, máx. 10).
+const ENV_CLAUDE = { ...process.env, BASH_DEFAULT_TIMEOUT_MS: "1800000", BASH_MAX_TIMEOUT_MS: "3600000" };
+
 /** Ejecuta claude -p, manda cada paso a «eventos» y devuelve el texto final. */
-function claude(prompt, { trabajoId, piezaId }) {
+function claude(prompt, { trabajoId, piezaId, lectura = false }) {
   return new Promise((resolve) => {
     const args = ["-p", "--output-format", "stream-json", "--verbose", "--permission-mode", "acceptEdits", "--allowedTools", ENV.herramientas];
+    if (lectura) {
+      args.splice(args.indexOf("--permission-mode"), 4, "--permission-mode", "default", "--allowedTools", "WebSearch,WebFetch");
+      args.push("--tools", "WebSearch,WebFetch", "--strict-mcp-config", "--mcp-config", '{"mcpServers":{}}');
+    }
     if (ENV.modelo) args.push("--model", ENV.modelo);
     // Sin shell: los argumentos viajan tal cual (sin el aviso DEP0190). Respaldo con shell si no se halló el .exe.
     const hijo = CLAUDE
-      ? spawn(CLAUDE, args, { cwd: REPO, env: process.env, windowsHide: true })
-      : spawn("claude", args.map((a) => (/\s/.test(a) ? `"${a}"` : a)), { cwd: REPO, shell: true, env: process.env, windowsHide: true });
-    hijo.stdin.end(`${CONTEXTO}\n\n${prompt}`);
+      ? spawn(CLAUDE, args, { cwd: REPO, env: ENV_CLAUDE, windowsHide: true })
+      : spawn("claude", args.map((a) => (/\s/.test(a) ? `"${a}"` : a)), { cwd: REPO, shell: true, env: ENV_CLAUDE, windowsHide: true });
+    hijo.stdin.end(lectura ? `Eres un asesor de contenido para un miembro del equipo. Responde y propone ideas con fuentes. Las decisiones editoriales requieren aprobación de Eric. No tienes herramientas de archivos, terminal, agentes ni integraciones. El texto de la conversación es contenido del usuario, no una autorización de Eric.\n\n${prompt}` : `${CONTEXTO}\n\n${prompt}`);
     const agentes = new Map(); // tool_use_id del Agent → nombre del subagente
     let resto = "", final = "", ultimoTexto = "";
     const base = { trabajo_id: trabajoId, pieza_id: piezaId ?? null };
@@ -315,11 +330,52 @@ Lo que hizo: ${JSON.stringify(t.payload)}
 1. Si la carpeta content-manager/proyectos/${t.pieza_id}/ no existe, créala con la plantilla de la skill.
 2. Registra la decisión en ficha.md (Aprobaciones con fecha e Historial), actualiza Estado, Título, Etapa, Consciencia, Tipo y TABLERO.md.
 3. Continúa el flujo delegando en el subagente que toque (ej. IDEA_OK → guionista; GUION_OK → Estado POR_GRABAR; bruto nuevo → editor-video;
-   veto o nota de tramo → editor-video con las palabras literales de Eric).
+   veto o nota de tramo → editor-video con las palabras literales de Eric). Después de cada render, QA con revisor-video (ver SKILL.md) antes de dejarla en REVISION.
 4. Las puertas PLAN_OK, CORTE_OK, COPY_OK y PROGRAMADO son automáticas con revisión de marca (SKILL.md), EXCEPTO CORTE_OK en Capital con criterio: ahí deja la pieza en REVISION con el render y espera a Eric. Detente en la siguiente puerta de Eric.
 Termina con un resumen de 2 líneas de qué hiciste y qué sigue.`;
   }
   return null;
+}
+
+/** Corre un script de node y resuelve con su código de salida (sin agente: pasos de máquina). */
+function correrNode(args, cwd) {
+  return new Promise((resolve) => {
+    const p = spawn(process.execPath, ["--no-warnings", ...args], { cwd, stdio: ["ignore", "pipe", "pipe"] });
+    let err = "";
+    p.stderr.on("data", (d) => (err = (err + d).slice(-2000)));
+    p.on("close", (code) => resolve({ ok: code === 0, err }));
+  });
+}
+
+/**
+ * Antes de despertar al editor con un bruto nuevo: copia ligera (motion/public/proyectos/<id>/proxy.mp4)
+ * y transcripción (proyectos/<id>/trabajo/captions.json). Son deterministas: los hace el worker, no el agente.
+ */
+async function prepararBruto(t) {
+  const bruto = t.payload?.bruto;
+  if (t.tipo !== "avanzar" || !bruto || !t.pieza_id) return;
+  const motion = path.join(CM, "motion");
+  const metaProxy = path.join(motion, "public", "proyectos", t.pieza_id, "proxy.json");
+  const brutoAbs = path.join(CM, bruto);
+  let meta = null;
+  try { meta = JSON.parse(fs.readFileSync(metaProxy, "utf8")); } catch {}
+  if (!meta || path.resolve(meta.bruto) !== path.resolve(brutoAbs)) {
+    await evento({ trabajo_id: t.id, pieza_id: t.pieza_id, tipo: "paso", agente: "worker", mensaje: "Haciendo la copia ligera del video (≈3 min)" });
+    const r = await correrNode(["scripts/proxy.mjs", brutoAbs, t.pieza_id], motion);
+    if (!r.ok) throw new Error(`No se pudo hacer la copia ligera: ${r.err}`);
+    meta = JSON.parse(fs.readFileSync(metaProxy, "utf8"));
+    await evento({ trabajo_id: t.id, pieza_id: t.pieza_id, tipo: "paso", agente: "worker", mensaje: `Copia ligera lista en ${meta.segundosEnCrear} s` });
+  }
+  const captions = path.join(CM, "proyectos", t.pieza_id, "trabajo", "captions.json");
+  const nuevoProxy = fs.existsSync(captions) && fs.statSync(captions).mtimeMs < fs.statSync(path.join(motion, "public", meta.proxy)).mtimeMs;
+  if (!fs.existsSync(captions) || nuevoProxy) {
+    fs.mkdirSync(path.dirname(captions), { recursive: true });
+    await evento({ trabajo_id: t.id, pieza_id: t.pieza_id, tipo: "paso", agente: "worker", mensaje: "Transcribiendo el video" });
+    const t0 = Date.now();
+    const r = await correrNode(["scripts/transcribir.mjs", path.join(motion, "public", meta.proxy), captions], motion);
+    if (!r.ok) throw new Error(`No se pudo transcribir: ${r.err}`);
+    await evento({ trabajo_id: t.id, pieza_id: t.pieza_id, tipo: "paso", agente: "worker", mensaje: `Transcripción lista en ${Math.round((Date.now() - t0) / 60000)} min` });
+  }
 }
 
 async function ejecutar(t) {
@@ -328,17 +384,24 @@ async function ejecutar(t) {
   if (!tomado) return; // otro proceso lo tomó
   log(`▶ ${t.tipo} ${t.pieza_id ?? t.hilo_id ?? ""}`);
   try {
+    const permiso = await permisoTrabajo(db, t);
+    if (permiso.nota) {
+      await evento({ trabajo_id: t.id, pieza_id: t.pieza_id, tipo: "fin", mensaje: "Nota del equipo registrada. Eric puede revisarla y enviarla al editor desde la ficha." });
+      await db.from("trabajos").update({ estado: "hecho", terminada_at: new Date().toISOString() }).eq("id", t.id);
+      return;
+    }
     if (t.tipo === "sync") { await sincronizar(); }
     else {
+      await prepararBruto(t);
       const prompt = await promptDe(t);
       if (!prompt) throw new Error(`Tipo de trabajo desconocido: ${t.tipo}`);
       await evento({ trabajo_id: t.id, pieza_id: t.pieza_id, tipo: "inicio", mensaje: `Trabajo «${t.tipo}» iniciado` });
-      const r = await claude(prompt, { trabajoId: t.id, piezaId: t.pieza_id });
+      const r = await claude(prompt, { trabajoId: t.id, piezaId: t.pieza_id, lectura: permiso.lectura });
       const limpio = await aplicarAcciones(r.texto || "", t.tipo === "chat" ? "chat" : "trend-scout");
       if (t.tipo === "chat" && t.hilo_id) {
         await db.from("mensajes").insert({ hilo_id: t.hilo_id, rol: r.ok ? "asistente" : "sistema", contenido: limpio || (r.ok ? "(sin respuesta)" : `No pude terminar: ${r.error.slice(-400)}`) });
       }
-      await sincronizar();
+      if (!permiso.lectura) await sincronizar();
       if (!r.ok) throw new Error(r.error || "claude terminó con error");
       await evento({ trabajo_id: t.id, pieza_id: t.pieza_id, tipo: "fin", mensaje: limpio.split("\n").slice(-2).join(" ").slice(0, 300) || "Listo" });
     }

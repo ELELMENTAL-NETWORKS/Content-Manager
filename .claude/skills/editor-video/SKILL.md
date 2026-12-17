@@ -57,11 +57,11 @@ Sigue `references/analizador/como-analizar.md`. Resultado: `referencias/<nombre>
 ### 3. Editar un vídeo
 Cuando el creador diga "edita este vídeo" (o suba un bruto), sigue siempre este orden: **primero el plan, después la ejecución fase a fase**. Lleva el estado en `proyectos/<nombre>/ESTADO.md` (fase actual, decisiones, pendientes) para poder retomar en cualquier momento.
 
-**Fase 0 · Ingesta.** Copia el bruto a `brutos/` si no está ahí y transcribe con marcas de tiempo por palabra. Corrige los términos propios del perfil y cualquier error de reconocimiento en nombres y anglicismos: el transcript es la fuente del texto en pantalla, así que un error de transcripción es un error gráfico.
+**Fase 0 · Ingesta.** El worker ya dejó la copia ligera (`motion/public/proyectos/<id>/proxy.mp4`) y la transcripción por palabra (`trabajo/captions.json`); no las rehagas (`references/receta.md`). Corrige los términos propios del perfil y cualquier error de reconocimiento en nombres y anglicismos: el transcript es la fuente del texto en pantalla, así que un error de transcripción es un error gráfico.
 
 **Fase 1 · Planificación.** Usa la skill `planificador-video`: mapa de valor, puntuación de frases y plan de cada fase en `proyectos/<nombre>/PLAN.md`. Ese plan es la hoja de edición: todo lo que viene después lo ejecuta, no lo improvisa. **Punto de control:** enséñaselo al creador y no ejecutes nada hasta que lo apruebe o lo corrija. Sus correcciones se guardan como ejemplos de calibración.
 
-**Ejecución.** Con el plan aprobado, ejecuta las fases en este orden sin parar entre una y otra. Al empezar cada fase, recalcula los tiempos a partir del texto de las frases del plan (los cortes los mueven); al terminarla, apunta una línea en `ESTADO.md` y sigue.
+**Ejecución.** Con el plan aprobado, ejecuta las fases en este orden sin parar entre una y otra, **escribiendo la receta `proyectos/<id>/edicion.json`** (`references/receta.md`): cortes, zooms, gráficos, subtítulos y efectos son entradas de la receta en tiempos del original, amarradas a palabras cuando se pueda; nada de cortar archivos con ffmpeg ni recalcular tiempos a mano. Al terminar cada fase, apunta una línea en `ESTADO.md` y sigue. Antes del render: `receta.mjs revisar` sin errores; para revisar gráficos usa `receta.mjs ver` (fotogramas), y renderiza **una sola vez**.
 
 2. **Cortes.** Los del plan, con las reglas de `references/ritmo-y-cortes.md`.
 3. **Voz.** Limpieza midiendo antes de filtrar y normalización (`references/sonido-y-sfx.md`). Entrega un A/B al mismo volumen si has tocado el sonido.
@@ -75,7 +75,7 @@ Cuando el creador diga "edita este vídeo" (o suba un bruto), sigue siempre este
 Si una fase no se puede hacer como dice el plan, para, explica qué pasa y propón una alternativa; no improvises un cambio de plan en silencio.
 
 ### 4. Aplicar cambios
-Cuando el creador pida cambios sobre un vídeo ya montado, lee `ESTADO.md` y `PLAN.md`, actualiza el plan, vuelve a la fase que toca (cortes → 2, zooms → 4, gráficos → 5, subtítulos → 6, sonido → 7), rehaz solo lo afectado y regenera la vista previa del tramo. Si el cambio corrige el criterio del plan, guárdalo como ejemplo de calibración.
+Cuando el creador pida cambios sobre un vídeo ya montado, lee `ESTADO.md` y `PLAN.md`, actualiza el plan, vuelve a la fase que toca (cortes → 2, zooms → 4, gráficos → 5, subtítulos → 6, sonido → 7), edita solo esas entradas de la receta, `revisar` → `ver` del tramo → un render. Si el cambio corrige el criterio del plan, guárdalo como ejemplo de calibración.
 
 ## Skills de apoyo
 
@@ -85,17 +85,18 @@ La planificación la hace siempre la skill propia `planificador-video` (fase 1).
 |---|---|---|
 | Código de Remotion correcto (composiciones, render, subtítulos, multimedia) | `remotion-best-practices` y el resto de `remotion-*` | Siempre que escribas o renderices algo en `motion/` |
 | Calidad de animación: timing, easing, coreografía | `animation-principles` | Al animar cualquier gráfico |
-| Dirección de arte y composición del plano | `motion-art-direction`, `shot-composition` | Al diseñar un gráfico nuevo o una plantilla |
-| Color en movimiento, fondos, logos | `color-motion`, `motion-background`, `logo-animation` | Cuando el gráfico lo pida |
-| Sincronizar con el ritmo de la música | `beat-sync-editing` | Montajes con música protagonista (reels, intros) |
-| Gráficos cortos donde el movimiento es el mensaje (cifras, rótulos, tipografía cinética, mapas) | `motion-graphics` (HyperFrames) | Como fuente de ideas y patrones; tradúcelos a Remotion, que es nuestro motor |
+| Composición del plano: dónde va cada elemento, zonas seguras, que nada se encime (subtítulo, letreros, b-roll con texto propio, cara) | `shot-composition` | Al colocar cualquier texto o gráfico sobre el video |
 | Oficio de motion graphics en Remotion y bucle renderizar → mirar fotogramas → corregir | `remotion-motion-graphics` | Al revisar la calidad de un gráfico antes de enseñarlo |
+| Vista previa de un tramo o fotograma sin render completo | `remotion-studio` | Para revisar stills antes del render final |
+| Dudas puntuales de la API de Remotion | `remotion-docs` | Cuando algo de Remotion no esté claro |
+
+Colores, fuentes y estilo los da el perfil del creador (`perfil-creador.md`) y `motion/src/marca.ts`: no hace falta skill de dirección de arte ni de color. Limpieza 2026-12-16: las skills de HyperFrames, After Effects, `cut-video`, `video-use`, color/fondos/logo, beat-sync y las copias sueltas de `remotion-*` se archivaron en `content-manager/.claude/skills-archivo/`. `beat-sync-editing` y `logo-animation` se reactivan (moviéndolas de vuelta a `skills/`) cuando haya música con licencia o logo.
 
 Reglas de convivencia:
 - **Manda esta skill.** Si una skill de apoyo choca con una regla de aquí o con el perfil del creador (colores, fuentes, estilo, tiempos de lectura), gana lo de aquí. En vídeo el texto tiene que poder leerse: los tiempos de las skills pensadas para interfaces o para piezas sin voz son orientativos.
-- **El motor es Remotion.** Las skills de HyperFrames (`hyperframes*`, `media-use`) se consultan por sus ideas de diseño; no crees proyectos de HyperFrames salvo que el creador lo pida.
-- **Sin servicios de pago por tu cuenta.** No uses funciones que necesiten claves de API externas (ElevenLabs, HeyGen, Gemini) salvo que el creador lo pida.
-- `cut-video` y `video-use` solo se usan si el creador las llama (`/cut-video`, `/video-use`). Sus buenas ideas ya están incorporadas a esta skill: cortar solo en silencios y nunca a mitad de palabra, distinguir una risa de un silencio midiendo el audio antes de cortar, y cortar con trim + concat para que el audio no se desincronice.
+- **El motor es Remotion.** No crees proyectos de HyperFrames ni de After Effects.
+- **Servicios externos aprobados por el creador (2026-12-16):** todo modelo de IA va por OpenRouter (llave única): Gemini revisa el video renderizado y detecta tropiezos al hablar (palabras repetidas que Whisper no transcribe) con `motion/scripts/revisar-gemini.mjs`; las imágenes con IA salen de `motion/scripts/generar-imagen.mjs` (modelo de imágenes de ChatGPT). Las llaves viven solo en `worker/.env`. Cualquier otro servicio de pago (ElevenLabs, HeyGen, etc.) solo si el creador lo pide.
+- Reglas de corte heredadas de `cut-video`/`video-use` (archivadas): cortar solo en silencios y nunca a mitad de palabra, distinguir una risa de un silencio midiendo el audio antes de cortar, y cortar con trim + concat para que el audio no se desincronice.
 
 ## Qué leer y cuándo
 
@@ -113,6 +114,7 @@ Reglas de convivencia:
 | `references/subtitulos.md` | Al decidir y generar subtítulos |
 | `references/sonido-y-sfx.md` | Al limpiar la voz y colocar efectos |
 | `references/musica.md` | Al preparar la música y sus notas |
+| `references/receta.md` | Siempre al ejecutar o cambiar una edición (cómo se escribe, revisa y renderiza la receta) |
 | `references/revision-y-calidad.md` | Antes de cada punto de control y antes de entregar |
 | `references/entrega-capcut.md` | Al exportar |
 | `references/analizador/como-analizar.md` | En el modo Analizar referencia |

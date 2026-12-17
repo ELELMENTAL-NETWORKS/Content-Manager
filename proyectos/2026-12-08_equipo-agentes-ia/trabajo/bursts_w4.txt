@@ -1,0 +1,23 @@
+
+=== umbral -28dB: 10 bursts ===
+burst 1: 6.300s -> 6.500s (dur 0.200s, gap_antes 0.000s)
+burst 2: 6.568s -> 6.736s (dur 0.168s, gap_antes 0.068s)
+burst 3: 6.860s -> 7.032s (dur 0.172s, gap_antes 0.124s)
+burst 4: 7.104s -> 7.172s (dur 0.068s, gap_antes 0.072s)
+burst 5: 7.236s -> 7.444s (dur 0.208s, gap_antes 0.064s)
+burst 6: 7.496s -> 7.616s (dur 0.120s, gap_antes 0.052s)
+burst 7: 7.688s -> 7.924s (dur 0.236s, gap_antes 0.072s)
+burst 8: 8.080s -> 8.280s (dur 0.200s, gap_antes 0.156s)
+burst 9: 8.316s -> 8.448s (dur 0.132s, gap_antes 0.036s)
+burst 10: 8.480s -> 8.660s (dur 0.180s, gap_antes 0.032s)
+
+=== umbral -32dB: 5 bursts ===
+burst 1: 6.300s -> 6.504s (dur 0.204s, gap_antes 0.000s)
+burst 2: 6.564s -> 6.788s (dur 0.224s, gap_antes 0.060s)
+burst 3: 6.856s -> 7.188s (dur 0.332s, gap_antes 0.068s)
+burst 4: 7.232s -> 7.988s (dur 0.756s, gap_antes 0.044s)
+burst 5: 8.068s -> 8.660s (dur 0.592s, gap_antes 0.080s)
+
+=== umbral -36dB: 2 bursts ===
+burst 1: 6.300s -> 7.992s (dur 1.692s, gap_antes 0.000s)
+burst 2: 8.064s -> 8.660s (dur 0.596s, gap_antes 0.072s)

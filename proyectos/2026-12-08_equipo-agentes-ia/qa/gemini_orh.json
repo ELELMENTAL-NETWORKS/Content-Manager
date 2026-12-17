@@ -1,0 +1,72 @@
+{
+  "veredicto": "CORREGIR",
+  "resumen": "El Reel tiene una buena estructura y ritmo general, pero presenta tres errores graves de textos encimados entre letreros/cierre y subtítulos, un subtítulo cortado al inicio ('igencia artificial'), un silencio muerto de casi 3 segundos a mitad del video, una falta de ortografía menor y un cierre cortado de forma abrupta.",
+  "problemas": [
+    {
+      "desde": 7,
+      "hasta": 8.8,
+      "tipo": "ortografia",
+      "gravedad": "alta",
+      "que": "Entre los segundos 7.4 y 8.4 hay un salto de corte sin subtítulo y luego aparece el subtítulo cortado 'igencia artificial' en lugar de 'agentes de inteligencia artificial', perdiéndose palabras del guion en pantalla.",
+      "correccion": "Corregir el subtítulo para que muestre el texto completo ('de agentes de inteligencia artificial') y revisar el corte visual en el segundo 7.4 para que no falte audio ni texto."
+    },
+    {
+      "desde": 13.1,
+      "hasta": 15,
+      "tipo": "textos_encimados",
+      "gravedad": "alta",
+      "que": "El letrero 'UN AGENTE = UN TRABAJO' se encima directamente sobre los subtítulos ('como un equipo de verdad, cada' en 13.4 s y '7 agentes. Cero personas.' en 14.4 s), haciéndolos ilegibles. Además, en 14.4 s el subtítulo dice '7 agentes. Cero personas.' en lugar de coincidir con 'uno tiene un solo trabajo'.",
+      "correccion": "Reubicar el letrero 'UN AGENTE = UN TRABAJO' por encima o por debajo de la línea de subtítulos y corregir el subtítulo del segundo 14.4 para que coincida con la voz."
+    },
+    {
+      "desde": 46.5,
+      "hasta": 50.3,
+      "tipo": "textos_encimados",
+      "gravedad": "alta",
+      "que": "El letrero 'DECISIONES' se superpone directamente con los subtítulos ('decisiones. ¿Qué' en 47.4 s y 'contenido pasa y qué contenido' en 48.4-49.4 s).",
+      "correccion": "Mover el letrero 'DECISIONES' a una zona libre (por ejemplo más arriba o centrado arriba de los subtítulos) o ajustar la altura de los subtítulos en ese tramo."
+    },
+    {
+      "desde": 51,
+      "hasta": 54,
+      "tipo": "voz",
+      "gravedad": "media",
+      "que": "El creador se queda en silencio mirando la pantalla entre 'trabajan por sí' (51.4 s) y 'solos' (54.4 s), generando un silencio muerto de unos 2.5 a 3 segundos.",
+      "correccion": "Cortar la pausa muerta entre los segundos 51 y 54 para unir 'trabajan por sí' con 'solos' sin interrupción."
+    },
+    {
+      "desde": 70,
+      "hasta": 72.8,
+      "tipo": "ortografia",
+      "gravedad": "baja",
+      "que": "El subtítulo muestra 'asignales' sin tilde en la segunda 'i' (70.4 s a 72.4 s).",
+      "correccion": "Cambiar 'asignales' por 'asígnales'."
+    },
+    {
+      "desde": 78.6,
+      "hasta": 87.4,
+      "tipo": "textos_encimados",
+      "gravedad": "alta",
+      "que": "El bloque gráfico de cierre ('Sígueme: en los próximos videos te enseño cómo' y 'Capital Morgan') aparece exactamente encima de los subtítulos desde 79.4 s hasta el final, volviendo ilegibles ambos textos. Además, entre 84.4 s y 86.4 s el subtítulo 'sígueme porque en los próximos videos' queda repetido/congelado.",
+      "correccion": "Desactivar los subtítulos a partir del segundo 78.6 para dejar limpio el letrero de cierre, o mover el letrero de cierre a otra zona donde no choque con los subtítulos y corregir la sincronización final."
+    },
+    {
+      "desde": 86.5,
+      "hasta": 88,
+      "tipo": "cierre",
+      "gravedad": "media",
+      "que": "El video termina de forma abrupta justo después de 'cómo' cuando el creador empieza a decir 'y al...' (como figura al final del guion), sin margen de cierre.",
+      "correccion": "Cortar limpiamente justo al terminar la palabra 'cómo' dejando un breve respiro de 0.3 a 0.5 segundos antes de finalizar el video."
+    }
+  ],
+  "meta": {
+    "modelo": "openrouter:google/gemini-4-hydrogen",
+    "fps": 2,
+    "video": "C:\\Users\\Erick Faramir\\Capital Morgan\\content-manager\\proyectos\\2026-12-08_equipo-agentes-ia\\entrega\\2026-12-08_equipo-agentes-ia.mp4",
+    "segundos": 151,
+    "tokensEntrada": 10726,
+    "tokensSalida": 8181,
+    "costoUSD": 0.0774465,
+    "fecha": "2026-12-16T23:07:04.562Z"
+  }
+}

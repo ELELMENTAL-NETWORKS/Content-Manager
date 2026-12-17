@@ -1,0 +1,86 @@
+[
+  {
+    "text": "de",
+    "startMs": 0,
+    "endMs": 170,
+    "timestampMs": 260,
+    "confidence": 0.840236
+  },
+  {
+    "text": " ag",
+    "startMs": 170,
+    "endMs": 220,
+    "timestampMs": 440,
+    "confidence": 0.74472
+  },
+  {
+    "text": "entes",
+    "startMs": 220,
+    "endMs": 500,
+    "timestampMs": 660,
+    "confidence": 0.998249
+  },
+  {
+    "text": " de",
+    "startMs": 500,
+    "endMs": 610,
+    "timestampMs": 760,
+    "confidence": 0.989595
+  },
+  {
+    "text": " intel",
+    "startMs": 610,
+    "endMs": 890,
+    "timestampMs": 940,
+    "confidence": 0.959796
+  },
+  {
+    "text": "igen",
+    "startMs": 890,
+    "endMs": 1110,
+    "timestampMs": 1140,
+    "confidence": 0.999316
+  },
+  {
+    "text": "cia",
+    "startMs": 1110,
+    "endMs": 1300,
+    "timestampMs": 1260,
+    "confidence": 0.999714
+  },
+  {
+    "text": " artificial",
+    "startMs": 1300,
+    "endMs": 2230,
+    "timestampMs": 1600,
+    "confidence": 0.965368
+  },
+  {
+    "text": " que",
+    "startMs": 2230,
+    "endMs": 2290,
+    "timestampMs": 2280,
+    "confidence": 0.678879
+  },
+  {
+    "text": " program",
+    "startMs": 2290,
+    "endMs": 2970,
+    "timestampMs": 2600,
+    "confidence": 0.975305
+  },
+  {
+    "text": "é",
+    "startMs": 2970,
+    "endMs": 3180,
+    "timestampMs": 2760,
+    "confidence": 0.992625
+  },
+  {
+    "text": " con",
+    "startMs": 3180,
+    "endMs": 3180,
+    "timestampMs": 3020,
+    "confidence": 0.981919
+  }
+]

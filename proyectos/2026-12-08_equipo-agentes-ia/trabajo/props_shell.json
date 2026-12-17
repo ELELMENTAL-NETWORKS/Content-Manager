@@ -1,0 +1,80 @@
+{
+  "formato": "vertical",
+  "video": "proyectos/2026-12-08_equipo-agentes-ia/corte_bruto.mp4",
+  "duracionSegundos": 79.33,
+  "palabrasClave": [
+    "humano",
+    "Claude",
+    "Code",
+    "trabajo",
+    "Manager",
+    "decisiones",
+    "decidir",
+    "posiciones",
+    "agente",
+    "decides",
+    "sígueme",
+    "guiones",
+    "imágenes",
+    "edita",
+    "copy",
+    "publicación"
+  ],
+  "cortes": [23.91, 50.81, 61.58],
+  "zooms": [
+    { "desde": 0, "hasta": 2, "de": 1.0, "a": 1.06 },
+    { "desde": 34.85, "hasta": 50.81, "de": 1.0, "a": 1.18 }
+  ],
+  "overlays": [
+    { "tipo": "gancho", "desde": 0, "hasta": 4.4, "texto": "7 EMPLEADOS. 0 PERSONAS", "resaltar": "0 PERSONAS" },
+    { "tipo": "broll", "desde": 10.6, "hasta": 15.5, "src": "proyectos/2026-12-08_equipo-agentes-ia/02_broll-carpeta-agentes.mp4" },
+    { "tipo": "lowerThird", "desde": 13.6, "hasta": 15.5, "nombre": "UN AGENTE = UN TRABAJO", "rol": "" },
+    {
+      "tipo": "lista",
+      "desde": 16.8,
+      "hasta": 34.85,
+      "items": [
+        { "texto": "Tendencias" },
+        { "texto": "Guion" },
+        { "texto": "Imágenes" },
+        { "texto": "Edición" },
+        { "texto": "Copy" },
+        { "texto": "Publicación" }
+      ],
+      "apariciones": [0, 3.5, 6.0, 7.35, 11.25, 14.85]
+    },
+    { "tipo": "broll", "desde": 40.45, "hasta": 47.05, "src": "proyectos/2026-12-08_equipo-agentes-ia/05_broll-flujo-content-manager.mp4" },
+    { "tipo": "lowerThird", "desde": 47.05, "hasta": 50.81, "nombre": "DECISIONES", "rol": "" },
+    { "tipo": "broll", "desde": 59.24, "hasta": 61.54, "src": "proyectos/2026-12-08_equipo-agentes-ia/06_broll-aprobado.mp4", "pantallaCompleta": false },
+    {
+      "tipo": "lista",
+      "desde": 66.93,
+      "hasta": 79.33,
+      "items": [
+        { "numero": "1", "texto": "Define los puestos" },
+        { "numero": "2", "texto": "Asigna un agente" },
+        { "numero": "3", "texto": "Tú decides" }
+      ],
+      "apariciones": [0, 6.5, 8.8]
+    }
+  ],
+  "cta": { "texto": "Sígueme: en los próximos videos te enseño cómo", "segundos": 8.52 },
+  "sfx": [
+    { "src": "proyectos/2026-12-08_equipo-agentes-ia/sfx/riser.wav", "desde": 0.0, "volumen": 0.35 },
+    { "src": "proyectos/2026-12-08_equipo-agentes-ia/sfx/impacto.wav", "desde": 0.3, "volumen": 0.55 },
+    { "src": "proyectos/2026-12-08_equipo-agentes-ia/sfx/clic.wav", "desde": 10.6, "volumen": 0.3 },
+    { "src": "proyectos/2026-12-08_equipo-agentes-ia/sfx/golpe_suave.wav", "desde": 13.6, "volumen": 0.3 },
+    { "src": "proyectos/2026-12-08_equipo-agentes-ia/sfx/pop.wav", "desde": 16.8, "volumen": 0.3 },
+    { "src": "proyectos/2026-12-08_equipo-agentes-ia/sfx/pop_agudo.wav", "desde": 20.3, "volumen": 0.3 },
+    { "src": "proyectos/2026-12-08_equipo-agentes-ia/sfx/pop.wav", "desde": 22.8, "volumen": 0.3 },
+    { "src": "proyectos/2026-12-08_equipo-agentes-ia/sfx/pop_agudo.wav", "desde": 24.15, "volumen": 0.3 },
+    { "src": "proyectos/2026-12-08_equipo-agentes-ia/sfx/pop.wav", "desde": 28.05, "volumen": 0.3 },
+    { "src": "proyectos/2026-12-08_equipo-agentes-ia/sfx/pop_agudo.wav", "desde": 31.65, "volumen": 0.3 },
+    { "src": "proyectos/2026-12-08_equipo-agentes-ia/sfx/whoosh.wav", "desde": 40.45, "volumen": 0.4 },
+    { "src": "proyectos/2026-12-08_equipo-agentes-ia/sfx/teclas.wav", "desde": 59.24, "volumen": 0.3 },
+    { "src": "proyectos/2026-12-08_equipo-agentes-ia/sfx/exito.wav", "desde": 61.24, "volumen": 0.35 },
+    { "src": "proyectos/2026-12-08_equipo-agentes-ia/sfx/golpe_suave.wav", "desde": 66.93, "volumen": 0.3 },
+    { "src": "proyectos/2026-12-08_equipo-agentes-ia/sfx/golpe_suave.wav", "desde": 73.43, "volumen": 0.3 },
+    { "src": "proyectos/2026-12-08_equipo-agentes-ia/sfx/impacto.wav", "desde": 75.73, "volumen": 0.55 }
+  ]
+}

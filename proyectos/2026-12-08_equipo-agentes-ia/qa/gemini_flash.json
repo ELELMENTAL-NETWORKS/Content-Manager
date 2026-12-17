@@ -1,0 +1,55 @@
+{
+  "veredicto": "CORREGIR",
+  "resumen": "El Reel cuenta con buena edición general y flujo dinámico, pero contiene errores visuales de superposición de textos, un subtítulo incompleto/ortográfico, la cara del creador tapada en el cierre y un corte abrupto de voz al final.",
+  "problemas": [
+    {
+      "desde": 7,
+      "hasta": 9,
+      "tipo": "ortografia",
+      "gravedad": "media",
+      "que": "El subtítulo en pantalla dice 'igencia artificial' omitiendo la primera parte de la palabra 'inteligencia'.",
+      "correccion": "Corregir el subtítulo para que diga 'inteligencia artificial'."
+    },
+    {
+      "desde": 13,
+      "hasta": 14.5,
+      "tipo": "textos_encimados",
+      "gravedad": "media",
+      "que": "El letrero gráfico 'UN AGENTE = UN TRABAJO' se traslapa con el subtítulo inferior.",
+      "correccion": "Reubicar el letrero o el subtítulo para evitar que se encimen."
+    },
+    {
+      "desde": 46.5,
+      "hasta": 49.5,
+      "tipo": "textos_encimados",
+      "gravedad": "media",
+      "que": "El letrero destacado 'DECISIONES' aparece encimado directamente sobre los subtítulos.",
+      "correccion": "Mover el letrero 'DECISIONES' más arriba o ajustar la altura de los subtítulos."
+    },
+    {
+      "desde": 78,
+      "hasta": 87.5,
+      "tipo": "textos_encimados",
+      "gravedad": "alta",
+      "que": "El gráfico final de llamada a la acción cubre la cara del creador y se encima con subtítulos y textos secundarios al fondo.",
+      "correccion": "Reducir o bajar el letrero de cierre para no tapar el rostro del hablante y limpiar los textos encimados al fondo."
+    },
+    {
+      "desde": 87,
+      "hasta": 87.5,
+      "tipo": "cierre",
+      "gravedad": "alta",
+      "que": "El video y el audio se cortan abruptamente a la mitad de la palabra/frase final ('...y al').",
+      "correccion": "Ajustar el final del video para permitir que la voz termine de pronunciarse o recortar la frase antes del corte."
+    }
+  ],
+  "meta": {
+    "modelo": "gemini-3.5-flash",
+    "fps": 2,
+    "video": "C:\\Users\\Erick Faramir\\Capital Morgan\\content-manager\\proyectos\\2026-12-08_equipo-agentes-ia\\entrega\\2026-12-08_equipo-agentes-ia.mp4",
+    "segundos": 181,
+    "tokensEntrada": 14762,
+    "tokensSalida": 622,
+    "fecha": "2026-12-16T22:12:07.518Z"
+  }
+}

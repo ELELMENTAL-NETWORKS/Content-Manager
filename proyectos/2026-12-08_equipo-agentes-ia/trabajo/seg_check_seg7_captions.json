@@ -1,0 +1,240 @@
+[
+  {
+    "text": "y",
+    "startMs": 0,
+    "endMs": 110,
+    "timestampMs": 360,
+    "confidence": 0.378277
+  },
+  {
+    "text": " ning",
+    "startMs": 110,
+    "endMs": 550,
+    "timestampMs": 620,
+    "confidence": 0.973056
+  },
+  {
+    "text": "uno",
+    "startMs": 550,
+    "endMs": 890,
+    "timestampMs": 780,
+    "confidence": 0.997683
+  },
+  {
+    "text": " es",
+    "startMs": 890,
+    "endMs": 1100,
+    "timestampMs": 940,
+    "confidence": 0.988276
+  },
+  {
+    "text": " un",
+    "startMs": 1100,
+    "endMs": 1310,
+    "timestampMs": 1080,
+    "confidence": 0.929367
+  },
+  {
+    "text": " humano",
+    "startMs": 1310,
+    "endMs": 1990,
+    "timestampMs": 1360,
+    "confidence": 0.987796
+  },
+  {
+    "text": ".",
+    "startMs": 1990,
+    "endMs": 2000,
+    "timestampMs": 1860,
+    "confidence": 0.813007
+  },
+  {
+    "text": " Este",
+    "startMs": 2000,
+    "endMs": 2470,
+    "timestampMs": 2760,
+    "confidence": 0.986015
+  },
+  {
+    "text": " video",
+    "startMs": 2470,
+    "endMs": 3050,
+    "timestampMs": 3080,
+    "confidence": 0.769984
+  },
+  {
+    "text": " lo",
+    "startMs": 3050,
+    "endMs": 3280,
+    "timestampMs": 3340,
+    "confidence": 0.951746
+  },
+  {
+    "text": " edit",
+    "startMs": 3280,
+    "endMs": 3740,
+    "timestampMs": 3560,
+    "confidence": 0.93755
+  },
+  {
+    "text": "ó",
+    "startMs": 3740,
+    "endMs": 4000,
+    "timestampMs": 3700,
+    "confidence": 0.998999
+  },
+  {
+    "text": " un",
+    "startMs": 4000,
+    "endMs": 4390,
+    "timestampMs": 3980,
+    "confidence": 0.881362
+  },
+  {
+    "text": " equipo",
+    "startMs": 4390,
+    "endMs": 4550,
+    "timestampMs": 4260,
+    "confidence": 0.959379
+  },
+  {
+    "text": " de",
+    "startMs": 4550,
+    "endMs": 4570,
+    "timestampMs": 4400,
+    "confidence": 0.671293
+  },
+  {
+    "text": " ag",
+    "startMs": 4570,
+    "endMs": 4730,
+    "timestampMs": 5340,
+    "confidence": 0.827
+  },
+  {
+    "text": "entes",
+    "startMs": 4730,
+    "endMs": 5000,
+    "timestampMs": 5560,
+    "confidence": 0.933533
+  },
+  {
+    "text": " de",
+    "startMs": 5000,
+    "endMs": 5310,
+    "timestampMs": 5680,
+    "confidence": 0.993098
+  },
+  {
+    "text": " intel",
+    "startMs": 5310,
+    "endMs": 5570,
+    "timestampMs": 5840,
+    "confidence": 0.871441
+  },
+  {
+    "text": "igen",
+    "startMs": 5570,
+    "endMs": 5970,
+    "timestampMs": 6040,
+    "confidence": 0.997954
+  },
+  {
+    "text": "cia",
+    "startMs": 5970,
+    "endMs": 6140,
+    "timestampMs": 6180,
+    "confidence": 0.999199
+  },
+  {
+    "text": " artificial",
+    "startMs": 6140,
+    "endMs": 6990,
+    "timestampMs": 6520,
+    "confidence": 0.997769
+  },
+  {
+    "text": " que",
+    "startMs": 6990,
+    "endMs": 7000,
+    "timestampMs": 7200,
+    "confidence": 0.811222
+  },
+  {
+    "text": " program",
+    "startMs": 7000,
+    "endMs": 7000,
+    "timestampMs": 7500,
+    "confidence": 0.936143
+  },
+  {
+    "text": "é",
+    "startMs": 7000,
+    "endMs": 7000,
+    "timestampMs": 7680,
+    "confidence": 0.990142
+  },
+  {
+    "text": " con",
+    "startMs": 7000,
+    "endMs": 7310,
+    "timestampMs": 7940,
+    "confidence": 0.989146
+  },
+  {
+    "text": " Cloud",
+    "startMs": 7310,
+    "endMs": 7660,
+    "timestampMs": 8160,
+    "confidence": 0.826672
+  },
+  {
+    "text": " Code",
+    "startMs": 7660,
+    "endMs": 8000,
+    "timestampMs": 8520,
+    "confidence": 0.812751
+  },
+  {
+    "text": ",",
+    "startMs": 8000,
+    "endMs": 8170,
+    "timestampMs": 8720,
+    "confidence": 0.365399
+  },
+  {
+    "text": " y",
+    "startMs": 8170,
+    "endMs": 8250,
+    "timestampMs": 9040,
+    "confidence": 0.86024
+  },
+  {
+    "text": " funciona",
+    "startMs": 8250,
+    "endMs": 8890,
+    "timestampMs": 9440,
+    "confidence": 0.971712
+  },
+  {
+    "text": " como",
+    "startMs": 8890,
+    "endMs": 9470,
+    "timestampMs": 9700,
+    "confidence": 0.995906
+  },
+  {
+    "text": " un",
+    "startMs": 9470,
+    "endMs": 9550,
+    "timestampMs": 9860,
+    "confidence": 0.976582
+  },
+  {
+    "text": " equipo",
+    "startMs": 9550,
+    "endMs": 10020,
+    "timestampMs": 9980,
+    "confidence": 0.98223
+  }
+]

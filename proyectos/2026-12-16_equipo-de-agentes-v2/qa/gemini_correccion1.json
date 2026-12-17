@@ -1,0 +1,32 @@
+{
+  "veredicto": "CORREGIR",
+  "resumen": "El video tiene un tropiezo/repetición en el audio al inicio y un corte abrupto de audio y video al final dejando una palabra incompleta.",
+  "problemas": [
+    {
+      "desde": 7,
+      "hasta": 8.4,
+      "tipo": "voz",
+      "gravedad": "media",
+      "que": "Hay un tropiezo/corte en el audio donde se repite la preposición ('un equipo de... de agentes de inteligencia artificial').",
+      "correccion": "Limpiar el corte de audio para eliminar la repetición de la palabra 'de'."
+    },
+    {
+      "desde": 82,
+      "hasta": 83.5,
+      "tipo": "cierre",
+      "gravedad": "alta",
+      "que": "El video finaliza abruptamente cortando la voz del creador a mitad de una palabra ('te enseñaré cómo y al...').",
+      "correccion": "Ajustar el final cortando justo después de 'cómo' o dejando que termine la frase antes de fundir a negro/terminar."
+    }
+  ],
+  "meta": {
+    "modelo": "openrouter:google/gemini-3.7-flash",
+    "fps": 2,
+    "video": "C:\\Users\\Erick Faramir\\Capital Morgan\\content-manager\\proyectos\\2026-12-16_equipo-de-agentes-v2\\entrega\\2026-12-16_equipo-de-agentes-v2.mp4",
+    "segundos": 57,
+    "tokensEntrada": 8953,
+    "tokensSalida": 1020,
+    "costoUSD": 0.01053975,
+    "fecha": "2026-12-17T01:42:17.009Z"
+  }
+}

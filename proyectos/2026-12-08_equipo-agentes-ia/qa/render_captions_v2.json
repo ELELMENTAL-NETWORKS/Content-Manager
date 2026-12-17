@@ -1,0 +1,2018 @@
+[
+  {
+    "text": "Cont",
+    "startMs": 290,
+    "endMs": 400,
+    "timestampMs": 1120,
+    "confidence": 0.654545
+  },
+  {
+    "text": "rate",
+    "startMs": 400,
+    "endMs": 810,
+    "timestampMs": 1300,
+    "confidence": 0.936652
+  },
+  {
+    "text": " a",
+    "startMs": 810,
+    "endMs": 980,
+    "timestampMs": 1540,
+    "confidence": 0.507026
+  },
+  {
+    "text": " siete",
+    "startMs": 980,
+    "endMs": 1400,
+    "timestampMs": 1780,
+    "confidence": 0.613636
+  },
+  {
+    "text": " emple",
+    "startMs": 1400,
+    "endMs": 1900,
+    "timestampMs": 2120,
+    "confidence": 0.996383
+  },
+  {
+    "text": "ados",
+    "startMs": 1900,
+    "endMs": 2320,
+    "timestampMs": 2300,
+    "confidence": 0.996983
+  },
+  {
+    "text": " que",
+    "startMs": 2320,
+    "endMs": 2500,
+    "timestampMs": 2520,
+    "confidence": 0.967715
+  },
+  {
+    "text": " nunca",
+    "startMs": 2500,
+    "endMs": 2800,
+    "timestampMs": 2700,
+    "confidence": 0.984973
+  },
+  {
+    "text": " du",
+    "startMs": 2800,
+    "endMs": 2920,
+    "timestampMs": 2940,
+    "confidence": 0.960971
+  },
+  {
+    "text": "erm",
+    "startMs": 2920,
+    "endMs": 3100,
+    "timestampMs": 3060,
+    "confidence": 0.937239
+  },
+  {
+    "text": "en",
+    "startMs": 3100,
+    "endMs": 3290,
+    "timestampMs": 3200,
+    "confidence": 0.999821
+  },
+  {
+    "text": " y",
+    "startMs": 3290,
+    "endMs": 3350,
+    "timestampMs": 3440,
+    "confidence": 0.821214
+  },
+  {
+    "text": " ning",
+    "startMs": 3350,
+    "endMs": 3510,
+    "timestampMs": 3660,
+    "confidence": 0.921683
+  },
+  {
+    "text": "uno",
+    "startMs": 3510,
+    "endMs": 3670,
+    "timestampMs": 3820,
+    "confidence": 0.995737
+  },
+  {
+    "text": " es",
+    "startMs": 3670,
+    "endMs": 3780,
+    "timestampMs": 3980,
+    "confidence": 0.978269
+  },
+  {
+    "text": " un",
+    "startMs": 3780,
+    "endMs": 3890,
+    "timestampMs": 4120,
+    "confidence": 0.832841
+  },
+  {
+    "text": " humano",
+    "startMs": 3890,
+    "endMs": 4220,
+    "timestampMs": 4400,
+    "confidence": 0.97521
+  },
+  {
+    "text": ".",
+    "startMs": 4220,
+    "endMs": 4400,
+    "timestampMs": 5080,
+    "confidence": 0.824713
+  },
+  {
+    "text": " Este",
+    "startMs": 4400,
+    "endMs": 4820,
+    "timestampMs": 5800,
+    "confidence": 0.958828
+  },
+  {
+    "text": " vídeo",
+    "startMs": 4820,
+    "endMs": 5450,
+    "timestampMs": 6120,
+    "confidence": 0.528591
+  },
+  {
+    "text": " lo",
+    "startMs": 5450,
+    "endMs": 5660,
+    "timestampMs": 6400,
+    "confidence": 0.935606
+  },
+  {
+    "text": " edit",
+    "startMs": 5660,
+    "endMs": 6090,
+    "timestampMs": 6560,
+    "confidence": 0.782111
+  },
+  {
+    "text": "ó",
+    "startMs": 6090,
+    "endMs": 6290,
+    "timestampMs": 6780,
+    "confidence": 0.996721
+  },
+  {
+    "text": " un",
+    "startMs": 6290,
+    "endMs": 6500,
+    "timestampMs": 7020,
+    "confidence": 0.919886
+  },
+  {
+    "text": " equipo",
+    "startMs": 6500,
+    "endMs": 7150,
+    "timestampMs": 7240,
+    "confidence": 0.996136
+  },
+  {
+    "text": " de",
+    "startMs": 7150,
+    "endMs": 7340,
+    "timestampMs": 7720,
+    "confidence": 0.98717
+  },
+  {
+    "text": " ag",
+    "startMs": 7340,
+    "endMs": 7550,
+    "timestampMs": 7900,
+    "confidence": 0.952556
+  },
+  {
+    "text": "entes",
+    "startMs": 7550,
+    "endMs": 8100,
+    "timestampMs": 8060,
+    "confidence": 0.998224
+  },
+  {
+    "text": " de",
+    "startMs": 8100,
+    "endMs": 8180,
+    "timestampMs": 8220,
+    "confidence": 0.961348
+  },
+  {
+    "text": " intel",
+    "startMs": 8180,
+    "endMs": 8420,
+    "timestampMs": 8360,
+    "confidence": 0.756128
+  },
+  {
+    "text": "igen",
+    "startMs": 8420,
+    "endMs": 8610,
+    "timestampMs": 8580,
+    "confidence": 0.995965
+  },
+  {
+    "text": "cia",
+    "startMs": 8610,
+    "endMs": 8740,
+    "timestampMs": 8700,
+    "confidence": 0.999102
+  },
+  {
+    "text": " artificial",
+    "startMs": 8740,
+    "endMs": 9210,
+    "timestampMs": 9140,
+    "confidence": 0.994103
+  },
+  {
+    "text": " que",
+    "startMs": 9210,
+    "endMs": 9990,
+    "timestampMs": 9720,
+    "confidence": 0.866113
+  },
+  {
+    "text": " program",
+    "startMs": 9990,
+    "endMs": 10060,
+    "timestampMs": 10040,
+    "confidence": 0.815381
+  },
+  {
+    "text": "é",
+    "startMs": 10060,
+    "endMs": 10170,
+    "timestampMs": 10220,
+    "confidence": 0.989227
+  },
+  {
+    "text": " con",
+    "startMs": 10170,
+    "endMs": 10400,
+    "timestampMs": 10420,
+    "confidence": 0.753952
+  },
+  {
+    "text": " Cloud",
+    "startMs": 10400,
+    "endMs": 10760,
+    "timestampMs": 10720,
+    "confidence": 0.680651
+  },
+  {
+    "text": " Code",
+    "startMs": 10760,
+    "endMs": 11050,
+    "timestampMs": 11040,
+    "confidence": 0.903683
+  },
+  {
+    "text": " y",
+    "startMs": 11050,
+    "endMs": 11090,
+    "timestampMs": 11600,
+    "confidence": 0.859352
+  },
+  {
+    "text": " funciona",
+    "startMs": 11090,
+    "endMs": 11740,
+    "timestampMs": 11920,
+    "confidence": 0.992803
+  },
+  {
+    "text": " como",
+    "startMs": 11740,
+    "endMs": 11910,
+    "timestampMs": 12260,
+    "confidence": 0.996888
+  },
+  {
+    "text": " un",
+    "startMs": 11910,
+    "endMs": 12030,
+    "timestampMs": 12400,
+    "confidence": 0.986034
+  },
+  {
+    "text": " equipo",
+    "startMs": 12030,
+    "endMs": 12440,
+    "timestampMs": 12640,
+    "confidence": 0.999199
+  },
+  {
+    "text": " de",
+    "startMs": 12440,
+    "endMs": 12620,
+    "timestampMs": 12820,
+    "confidence": 0.99489
+  },
+  {
+    "text": " verdad",
+    "startMs": 12620,
+    "endMs": 12960,
+    "timestampMs": 13060,
+    "confidence": 0.987626
+  },
+  {
+    "text": ".",
+    "startMs": 12960,
+    "endMs": 13230,
+    "timestampMs": 13500,
+    "confidence": 0.549208
+  },
+  {
+    "text": " Cada",
+    "startMs": 13230,
+    "endMs": 13430,
+    "timestampMs": 13700,
+    "confidence": 0.986367
+  },
+  {
+    "text": " uno",
+    "startMs": 13430,
+    "endMs": 13630,
+    "timestampMs": 14020,
+    "confidence": 0.995292
+  },
+  {
+    "text": " tiene",
+    "startMs": 13630,
+    "endMs": 14100,
+    "timestampMs": 14320,
+    "confidence": 0.994249
+  },
+  {
+    "text": " un",
+    "startMs": 14100,
+    "endMs": 14120,
+    "timestampMs": 14460,
+    "confidence": 0.981581
+  },
+  {
+    "text": " solo",
+    "startMs": 14120,
+    "endMs": 14370,
+    "timestampMs": 14620,
+    "confidence": 0.966368
+  },
+  {
+    "text": " trabajo",
+    "startMs": 14370,
+    "endMs": 14840,
+    "timestampMs": 15060,
+    "confidence": 0.997191
+  },
+  {
+    "text": ".",
+    "startMs": 14840,
+    "endMs": 15120,
+    "timestampMs": 15660,
+    "confidence": 0.63554
+  },
+  {
+    "text": " M",
+    "startMs": 15120,
+    "endMs": 15220,
+    "timestampMs": 15720,
+    "confidence": 0.72263
+  },
+  {
+    "text": "ientras",
+    "startMs": 15220,
+    "endMs": 15870,
+    "timestampMs": 15880,
+    "confidence": 0.998121
+  },
+  {
+    "text": " uno",
+    "startMs": 15870,
+    "endMs": 16350,
+    "timestampMs": 16120,
+    "confidence": 0.982255
+  },
+  {
+    "text": " busca",
+    "startMs": 16350,
+    "endMs": 16480,
+    "timestampMs": 16400,
+    "confidence": 0.89863
+  },
+  {
+    "text": " vídeos",
+    "startMs": 16480,
+    "endMs": 17000,
+    "timestampMs": 17080,
+    "confidence": 0.805112
+  },
+  {
+    "text": " que",
+    "startMs": 17000,
+    "endMs": 17460,
+    "timestampMs": 17260,
+    "confidence": 0.995752
+  },
+  {
+    "text": " están",
+    "startMs": 17460,
+    "endMs": 17660,
+    "timestampMs": 17440,
+    "confidence": 0.993002
+  },
+  {
+    "text": " funcion",
+    "startMs": 17660,
+    "endMs": 18180,
+    "timestampMs": 17640,
+    "confidence": 0.999493
+  },
+  {
+    "text": "ando",
+    "startMs": 18180,
+    "endMs": 18470,
+    "timestampMs": 17980,
+    "confidence": 0.995683
+  },
+  {
+    "text": " en",
+    "startMs": 18470,
+    "endMs": 18620,
+    "timestampMs": 18260,
+    "confidence": 0.944811
+  },
+  {
+    "text": " Min",
+    "startMs": 18620,
+    "endMs": 18950,
+    "timestampMs": 18400,
+    "confidence": 0.301569
+  },
+  {
+    "text": "icho",
+    "startMs": 18950,
+    "endMs": 19130,
+    "timestampMs": 18600,
+    "confidence": 0.599484
+  },
+  {
+    "text": ",",
+    "startMs": 19130,
+    "endMs": 19270,
+    "timestampMs": 19060,
+    "confidence": 0.546875
+  },
+  {
+    "text": " otro",
+    "startMs": 19270,
+    "endMs": 19560,
+    "timestampMs": 19280,
+    "confidence": 0.991365
+  },
+  {
+    "text": " es",
+    "startMs": 19560,
+    "endMs": 19840,
+    "timestampMs": 19680,
+    "confidence": 0.900632
+  },
+  {
+    "text": "cribe",
+    "startMs": 19840,
+    "endMs": 20080,
+    "timestampMs": 19960,
+    "confidence": 0.99724
+  },
+  {
+    "text": " los",
+    "startMs": 20080,
+    "endMs": 20300,
+    "timestampMs": 20640,
+    "confidence": 0.936919
+  },
+  {
+    "text": " gu",
+    "startMs": 20300,
+    "endMs": 20490,
+    "timestampMs": 20820,
+    "confidence": 0.986274
+  },
+  {
+    "text": "iones",
+    "startMs": 20490,
+    "endMs": 20810,
+    "timestampMs": 20980,
+    "confidence": 0.998561
+  },
+  {
+    "text": ",",
+    "startMs": 20810,
+    "endMs": 20980,
+    "timestampMs": 21440,
+    "confidence": 0.887954
+  },
+  {
+    "text": " otro",
+    "startMs": 20980,
+    "endMs": 21400,
+    "timestampMs": 21600,
+    "confidence": 0.956069
+  },
+  {
+    "text": " busca",
+    "startMs": 21400,
+    "endMs": 22070,
+    "timestampMs": 21960,
+    "confidence": 0.988003
+  },
+  {
+    "text": " las",
+    "startMs": 22070,
+    "endMs": 22160,
+    "timestampMs": 22160,
+    "confidence": 0.996232
+  },
+  {
+    "text": " im",
+    "startMs": 22160,
+    "endMs": 22270,
+    "timestampMs": 22320,
+    "confidence": 0.941022
+  },
+  {
+    "text": "á",
+    "startMs": 22270,
+    "endMs": 22380,
+    "timestampMs": 22440,
+    "confidence": 0.99968
+  },
+  {
+    "text": "genes",
+    "startMs": 22380,
+    "endMs": 22680,
+    "timestampMs": 22600,
+    "confidence": 0.99968
+  },
+  {
+    "text": " o",
+    "startMs": 22680,
+    "endMs": 22740,
+    "timestampMs": 22920,
+    "confidence": 0.973305
+  },
+  {
+    "text": " si",
+    "startMs": 22740,
+    "endMs": 22970,
+    "timestampMs": 23060,
+    "confidence": 0.823033
+  },
+  {
+    "text": " no",
+    "startMs": 22970,
+    "endMs": 23000,
+    "timestampMs": 23180,
+    "confidence": 0.996831
+  },
+  {
+    "text": " las",
+    "startMs": 23000,
+    "endMs": 23190,
+    "timestampMs": 23340,
+    "confidence": 0.854913
+  },
+  {
+    "text": " gener",
+    "startMs": 23190,
+    "endMs": 23510,
+    "timestampMs": 23560,
+    "confidence": 0.995004
+  },
+  {
+    "text": "a",
+    "startMs": 23510,
+    "endMs": 23660,
+    "timestampMs": 23740,
+    "confidence": 0.990308
+  },
+  {
+    "text": " con",
+    "startMs": 23660,
+    "endMs": 23760,
+    "timestampMs": 23880,
+    "confidence": 0.995444
+  },
+  {
+    "text": " la",
+    "startMs": 23760,
+    "endMs": 23890,
+    "timestampMs": 23980,
+    "confidence": 0.997733
+  },
+  {
+    "text": " misma",
+    "startMs": 23890,
+    "endMs": 24200,
+    "timestampMs": 24140,
+    "confidence": 0.995349
+  },
+  {
+    "text": " intel",
+    "startMs": 24200,
+    "endMs": 24540,
+    "timestampMs": 24340,
+    "confidence": 0.984155
+  },
+  {
+    "text": "igen",
+    "startMs": 24540,
+    "endMs": 24790,
+    "timestampMs": 24600,
+    "confidence": 0.998475
+  },
+  {
+    "text": "cia",
+    "startMs": 24790,
+    "endMs": 24980,
+    "timestampMs": 24680,
+    "confidence": 0.999874
+  },
+  {
+    "text": " artificial",
+    "startMs": 24980,
+    "endMs": 25630,
+    "timestampMs": 25180,
+    "confidence": 0.989872
+  },
+  {
+    "text": ",",
+    "startMs": 25630,
+    "endMs": 25760,
+    "timestampMs": 25320,
+    "confidence": 0.739283
+  },
+  {
+    "text": " otro",
+    "startMs": 25760,
+    "endMs": 26040,
+    "timestampMs": 25580,
+    "confidence": 0.99041
+  },
+  {
+    "text": " ed",
+    "startMs": 26040,
+    "endMs": 26150,
+    "timestampMs": 25880,
+    "confidence": 0.925472
+  },
+  {
+    "text": "ita",
+    "startMs": 26150,
+    "endMs": 26340,
+    "timestampMs": 26120,
+    "confidence": 0.995775
+  },
+  {
+    "text": ",",
+    "startMs": 26340,
+    "endMs": 26470,
+    "timestampMs": 26540,
+    "confidence": 0.646557
+  },
+  {
+    "text": " pone",
+    "startMs": 26470,
+    "endMs": 26730,
+    "timestampMs": 27000,
+    "confidence": 0.970378
+  },
+  {
+    "text": " los",
+    "startMs": 26730,
+    "endMs": 26920,
+    "timestampMs": 27160,
+    "confidence": 0.995364
+  },
+  {
+    "text": " efect",
+    "startMs": 26920,
+    "endMs": 27190,
+    "timestampMs": 27440,
+    "confidence": 0.998487
+  },
+  {
+    "text": "os",
+    "startMs": 27190,
+    "endMs": 27370,
+    "timestampMs": 27580,
+    "confidence": 0.999531
+  },
+  {
+    "text": ",",
+    "startMs": 27370,
+    "endMs": 27600,
+    "timestampMs": 27580,
+    "confidence": 0.968812
+  },
+  {
+    "text": " pone",
+    "startMs": 27860,
+    "endMs": 27890,
+    "timestampMs": 27980,
+    "confidence": 0.945792
+  },
+  {
+    "text": " los",
+    "startMs": 27890,
+    "endMs": 28050,
+    "timestampMs": 28140,
+    "confidence": 0.995699
+  },
+  {
+    "text": " subt",
+    "startMs": 28050,
+    "endMs": 28300,
+    "timestampMs": 28380,
+    "confidence": 0.973826
+  },
+  {
+    "text": "ít",
+    "startMs": 28300,
+    "endMs": 28580,
+    "timestampMs": 28560,
+    "confidence": 0.997944
+  },
+  {
+    "text": "ulos",
+    "startMs": 28580,
+    "endMs": 28760,
+    "timestampMs": 28660,
+    "confidence": 0.999846
+  },
+  {
+    "text": ",",
+    "startMs": 28760,
+    "endMs": 28920,
+    "timestampMs": 29060,
+    "confidence": 0.830843
+  },
+  {
+    "text": " otro",
+    "startMs": 28920,
+    "endMs": 29160,
+    "timestampMs": 29580,
+    "confidence": 0.992909
+  },
+  {
+    "text": " es",
+    "startMs": 29160,
+    "endMs": 29290,
+    "timestampMs": 29880,
+    "confidence": 0.975861
+  },
+  {
+    "text": "cribe",
+    "startMs": 29290,
+    "endMs": 29650,
+    "timestampMs": 30100,
+    "confidence": 0.999041
+  },
+  {
+    "text": " el",
+    "startMs": 29650,
+    "endMs": 29740,
+    "timestampMs": 30240,
+    "confidence": 0.994203
+  },
+  {
+    "text": " copy",
+    "startMs": 29740,
+    "endMs": 30070,
+    "timestampMs": 30520,
+    "confidence": 0.825565
+  },
+  {
+    "text": " que",
+    "startMs": 30070,
+    "endMs": 30190,
+    "timestampMs": 30680,
+    "confidence": 0.985248
+  },
+  {
+    "text": " va",
+    "startMs": 30190,
+    "endMs": 30350,
+    "timestampMs": 30800,
+    "confidence": 0.989955
+  },
+  {
+    "text": " en",
+    "startMs": 30350,
+    "endMs": 30450,
+    "timestampMs": 30860,
+    "confidence": 0.957682
+  },
+  {
+    "text": " la",
+    "startMs": 30450,
+    "endMs": 30580,
+    "timestampMs": 30940,
+    "confidence": 0.996261
+  },
+  {
+    "text": " public",
+    "startMs": 30580,
+    "endMs": 30970,
+    "timestampMs": 31140,
+    "confidence": 0.981372
+  },
+  {
+    "text": "ación",
+    "startMs": 30970,
+    "endMs": 31440,
+    "timestampMs": 31480,
+    "confidence": 0.996542
+  },
+  {
+    "text": " y",
+    "startMs": 31440,
+    "endMs": 31680,
+    "timestampMs": 31780,
+    "confidence": 0.932768
+  },
+  {
+    "text": " otro",
+    "startMs": 31680,
+    "endMs": 32030,
+    "timestampMs": 32040,
+    "confidence": 0.967731
+  },
+  {
+    "text": " se",
+    "startMs": 32030,
+    "endMs": 32370,
+    "timestampMs": 32420,
+    "confidence": 0.97481
+  },
+  {
+    "text": " enc",
+    "startMs": 32370,
+    "endMs": 32550,
+    "timestampMs": 32580,
+    "confidence": 0.939583
+  },
+  {
+    "text": "ar",
+    "startMs": 32550,
+    "endMs": 32650,
+    "timestampMs": 32680,
+    "confidence": 0.996379
+  },
+  {
+    "text": "ga",
+    "startMs": 32650,
+    "endMs": 33160,
+    "timestampMs": 32800,
+    "confidence": 0.997495
+  },
+  {
+    "text": " de",
+    "startMs": 33160,
+    "endMs": 33190,
+    "timestampMs": 33200,
+    "confidence": 0.785373
+  },
+  {
+    "text": " hacer",
+    "startMs": 33190,
+    "endMs": 33400,
+    "timestampMs": 33440,
+    "confidence": 0.799908
+  },
+  {
+    "text": " la",
+    "startMs": 33400,
+    "endMs": 33690,
+    "timestampMs": 33560,
+    "confidence": 0.997725
+  },
+  {
+    "text": " public",
+    "startMs": 33690,
+    "endMs": 34050,
+    "timestampMs": 33760,
+    "confidence": 0.99752
+  },
+  {
+    "text": "ación",
+    "startMs": 34050,
+    "endMs": 34550,
+    "timestampMs": 34080,
+    "confidence": 0.998742
+  },
+  {
+    "text": " en",
+    "startMs": 34550,
+    "endMs": 34720,
+    "timestampMs": 34240,
+    "confidence": 0.992812
+  },
+  {
+    "text": " sí",
+    "startMs": 34720,
+    "endMs": 34960,
+    "timestampMs": 34280,
+    "confidence": 0.969673
+  },
+  {
+    "text": " misma",
+    "startMs": 34960,
+    "endMs": 35360,
+    "timestampMs": 34580,
+    "confidence": 0.994924
+  },
+  {
+    "text": ".",
+    "startMs": 35360,
+    "endMs": 35600,
+    "timestampMs": 35100,
+    "confidence": 0.766303
+  },
+  {
+    "text": " Y",
+    "startMs": 35600,
+    "endMs": 35680,
+    "timestampMs": 36080,
+    "confidence": 0.955677
+  },
+  {
+    "text": " arriba",
+    "startMs": 35680,
+    "endMs": 36170,
+    "timestampMs": 36380,
+    "confidence": 0.994245
+  },
+  {
+    "text": " de",
+    "startMs": 36170,
+    "endMs": 36330,
+    "timestampMs": 36560,
+    "confidence": 0.998331
+  },
+  {
+    "text": " todos",
+    "startMs": 36330,
+    "endMs": 36760,
+    "timestampMs": 36740,
+    "confidence": 0.978924
+  },
+  {
+    "text": " estos",
+    "startMs": 36760,
+    "endMs": 37150,
+    "timestampMs": 37060,
+    "confidence": 0.989613
+  },
+  {
+    "text": " ag",
+    "startMs": 37150,
+    "endMs": 37310,
+    "timestampMs": 37340,
+    "confidence": 0.995739
+  },
+  {
+    "text": "entes",
+    "startMs": 37310,
+    "endMs": 37720,
+    "timestampMs": 37500,
+    "confidence": 0.999399
+  },
+  {
+    "text": " oper",
+    "startMs": 37720,
+    "endMs": 37920,
+    "timestampMs": 37820,
+    "confidence": 0.996474
+  },
+  {
+    "text": "ativos",
+    "startMs": 37920,
+    "endMs": 38990,
+    "timestampMs": 38200,
+    "confidence": 0.999195
+  },
+  {
+    "text": " existe",
+    "startMs": 38990,
+    "endMs": 39030,
+    "timestampMs": 39020,
+    "confidence": 0.92618
+  },
+  {
+    "text": " uno",
+    "startMs": 39030,
+    "endMs": 39400,
+    "timestampMs": 39400,
+    "confidence": 0.975108
+  },
+  {
+    "text": " que",
+    "startMs": 39400,
+    "endMs": 39590,
+    "timestampMs": 39620,
+    "confidence": 0.937432
+  },
+  {
+    "text": " se",
+    "startMs": 39590,
+    "endMs": 39710,
+    "timestampMs": 39740,
+    "confidence": 0.991221
+  },
+  {
+    "text": " llama",
+    "startMs": 39710,
+    "endMs": 39960,
+    "timestampMs": 39960,
+    "confidence": 0.938998
+  },
+  {
+    "text": " Content",
+    "startMs": 39960,
+    "endMs": 40940,
+    "timestampMs": 40380,
+    "confidence": 0.231782
+  },
+  {
+    "text": " Manager",
+    "startMs": 40940,
+    "endMs": 41320,
+    "timestampMs": 40780,
+    "confidence": 0.901887
+  },
+  {
+    "text": " que",
+    "startMs": 41320,
+    "endMs": 41650,
+    "timestampMs": 41600,
+    "confidence": 0.567997
+  },
+  {
+    "text": " el",
+    "startMs": 41650,
+    "endMs": 41820,
+    "timestampMs": 41980,
+    "confidence": 0.822902
+  },
+  {
+    "text": " cual",
+    "startMs": 41820,
+    "endMs": 42190,
+    "timestampMs": 42240,
+    "confidence": 0.98789
+  },
+  {
+    "text": " rep",
+    "startMs": 42190,
+    "endMs": 42480,
+    "timestampMs": 42820,
+    "confidence": 0.994321
+  },
+  {
+    "text": "arte",
+    "startMs": 42480,
+    "endMs": 42870,
+    "timestampMs": 43140,
+    "confidence": 0.981779
+  },
+  {
+    "text": " el",
+    "startMs": 42870,
+    "endMs": 43060,
+    "timestampMs": 43280,
+    "confidence": 0.994309
+  },
+  {
+    "text": " trabajo",
+    "startMs": 43060,
+    "endMs": 43740,
+    "timestampMs": 43700,
+    "confidence": 0.999569
+  },
+  {
+    "text": " y",
+    "startMs": 43740,
+    "endMs": 43830,
+    "timestampMs": 44140,
+    "confidence": 0.946665
+  },
+  {
+    "text": " a",
+    "startMs": 43830,
+    "endMs": 43970,
+    "timestampMs": 44240,
+    "confidence": 0.986709
+  },
+  {
+    "text": " mí",
+    "startMs": 43970,
+    "endMs": 44210,
+    "timestampMs": 44420,
+    "confidence": 0.987381
+  },
+  {
+    "text": " solo",
+    "startMs": 44210,
+    "endMs": 44430,
+    "timestampMs": 44760,
+    "confidence": 0.630384
+  },
+  {
+    "text": " me",
+    "startMs": 44430,
+    "endMs": 44790,
+    "timestampMs": 45040,
+    "confidence": 0.997466
+  },
+  {
+    "text": " entreg",
+    "startMs": 44790,
+    "endMs": 45460,
+    "timestampMs": 45620,
+    "confidence": 0.963223
+  },
+  {
+    "text": "a",
+    "startMs": 45460,
+    "endMs": 45560,
+    "timestampMs": 45840,
+    "confidence": 0.996519
+  },
+  {
+    "text": " literal",
+    "startMs": 45560,
+    "endMs": 46140,
+    "timestampMs": 46320,
+    "confidence": 0.880661
+  },
+  {
+    "text": "mente",
+    "startMs": 46140,
+    "endMs": 46620,
+    "timestampMs": 46820,
+    "confidence": 0.999851
+  },
+  {
+    "text": " decision",
+    "startMs": 46620,
+    "endMs": 47400,
+    "timestampMs": 47380,
+    "confidence": 0.977788
+  },
+  {
+    "text": "es",
+    "startMs": 47400,
+    "endMs": 47680,
+    "timestampMs": 47660,
+    "confidence": 0.999939
+  },
+  {
+    "text": ".",
+    "startMs": 47680,
+    "endMs": 47680,
+    "timestampMs": 47660,
+    "confidence": 0.704301
+  },
+  {
+    "text": " Qué",
+    "startMs": 47970,
+    "endMs": 48280,
+    "timestampMs": 48280,
+    "confidence": 0.326041
+  },
+  {
+    "text": " contenido",
+    "startMs": 48280,
+    "endMs": 49640,
+    "timestampMs": 48700,
+    "confidence": 0.996641
+  },
+  {
+    "text": " pasa",
+    "startMs": 49640,
+    "endMs": 50240,
+    "timestampMs": 49120,
+    "confidence": 0.9983
+  },
+  {
+    "text": " y",
+    "startMs": 50240,
+    "endMs": 50400,
+    "timestampMs": 49500,
+    "confidence": 0.988489
+  },
+  {
+    "text": " qué",
+    "startMs": 50400,
+    "endMs": 51030,
+    "timestampMs": 49640,
+    "confidence": 0.978153
+  },
+  {
+    "text": " contenido",
+    "startMs": 51030,
+    "endMs": 52150,
+    "timestampMs": 50180,
+    "confidence": 0.994144
+  },
+  {
+    "text": " no",
+    "startMs": 52150,
+    "endMs": 52650,
+    "timestampMs": 50480,
+    "confidence": 0.941083
+  },
+  {
+    "text": ".",
+    "startMs": 52650,
+    "endMs": 53270,
+    "timestampMs": 51980,
+    "confidence": 0.870837
+  },
+  {
+    "text": " Ell",
+    "startMs": 53270,
+    "endMs": 53550,
+    "timestampMs": 55200,
+    "confidence": 0.991223
+  },
+  {
+    "text": "os",
+    "startMs": 53550,
+    "endMs": 53850,
+    "timestampMs": 55380,
+    "confidence": 0.999451
+  },
+  {
+    "text": " trabaj",
+    "startMs": 53850,
+    "endMs": 54740,
+    "timestampMs": 55740,
+    "confidence": 0.997584
+  },
+  {
+    "text": "an",
+    "startMs": 54740,
+    "endMs": 55050,
+    "timestampMs": 55940,
+    "confidence": 0.998239
+  },
+  {
+    "text": " por",
+    "startMs": 55050,
+    "endMs": 55550,
+    "timestampMs": 56140,
+    "confidence": 0.997839
+  },
+  {
+    "text": " sí",
+    "startMs": 55550,
+    "endMs": 55950,
+    "timestampMs": 56260,
+    "confidence": 0.983609
+  },
+  {
+    "text": " sol",
+    "startMs": 55950,
+    "endMs": 56400,
+    "timestampMs": 56460,
+    "confidence": 0.995632
+  },
+  {
+    "text": "os",
+    "startMs": 56400,
+    "endMs": 56700,
+    "timestampMs": 56680,
+    "confidence": 0.99979
+  },
+  {
+    "text": " y",
+    "startMs": 56700,
+    "endMs": 56850,
+    "timestampMs": 57180,
+    "confidence": 0.937176
+  },
+  {
+    "text": " yo",
+    "startMs": 56850,
+    "endMs": 57360,
+    "timestampMs": 57300,
+    "confidence": 0.994721
+  },
+  {
+    "text": " ú",
+    "startMs": 57360,
+    "endMs": 57440,
+    "timestampMs": 57400,
+    "confidence": 0.899197
+  },
+  {
+    "text": "nic",
+    "startMs": 57440,
+    "endMs": 57740,
+    "timestampMs": 57560,
+    "confidence": 0.995558
+  },
+  {
+    "text": "amente",
+    "startMs": 57740,
+    "endMs": 58340,
+    "timestampMs": 57960,
+    "confidence": 0.999375
+  },
+  {
+    "text": " me",
+    "startMs": 58340,
+    "endMs": 58560,
+    "timestampMs": 58620,
+    "confidence": 0.977467
+  },
+  {
+    "text": " tengo",
+    "startMs": 58560,
+    "endMs": 59030,
+    "timestampMs": 58840,
+    "confidence": 0.999062
+  },
+  {
+    "text": " que",
+    "startMs": 59030,
+    "endMs": 59540,
+    "timestampMs": 59120,
+    "confidence": 0.99481
+  },
+  {
+    "text": " meter",
+    "startMs": 59540,
+    "endMs": 59780,
+    "timestampMs": 60020,
+    "confidence": 0.927683
+  },
+  {
+    "text": " a",
+    "startMs": 59780,
+    "endMs": 59880,
+    "timestampMs": 60260,
+    "confidence": 0.997954
+  },
+  {
+    "text": " decid",
+    "startMs": 59880,
+    "endMs": 60330,
+    "timestampMs": 60540,
+    "confidence": 0.988001
+  },
+  {
+    "text": "ir",
+    "startMs": 60330,
+    "endMs": 60520,
+    "timestampMs": 60840,
+    "confidence": 0.998944
+  },
+  {
+    "text": ".",
+    "startMs": 60520,
+    "endMs": 60800,
+    "timestampMs": 61920,
+    "confidence": 0.672768
+  },
+  {
+    "text": " Si",
+    "startMs": 60800,
+    "endMs": 61030,
+    "timestampMs": 62080,
+    "confidence": 0.973262
+  },
+  {
+    "text": " quieres",
+    "startMs": 61030,
+    "endMs": 61630,
+    "timestampMs": 62340,
+    "confidence": 0.995896
+  },
+  {
+    "text": " hacer",
+    "startMs": 61630,
+    "endMs": 62100,
+    "timestampMs": 62600,
+    "confidence": 0.996018
+  },
+  {
+    "text": " algo",
+    "startMs": 62100,
+    "endMs": 62470,
+    "timestampMs": 62880,
+    "confidence": 0.999603
+  },
+  {
+    "text": " así",
+    "startMs": 62470,
+    "endMs": 62840,
+    "timestampMs": 63120,
+    "confidence": 0.994215
+  },
+  {
+    "text": ",",
+    "startMs": 62840,
+    "endMs": 63070,
+    "timestampMs": 63740,
+    "confidence": 0.444683
+  },
+  {
+    "text": " no",
+    "startMs": 63070,
+    "endMs": 63290,
+    "timestampMs": 63940,
+    "confidence": 0.966637
+  },
+  {
+    "text": " emp",
+    "startMs": 63290,
+    "endMs": 63690,
+    "timestampMs": 64100,
+    "confidence": 0.98747
+  },
+  {
+    "text": "ie",
+    "startMs": 63690,
+    "endMs": 64150,
+    "timestampMs": 64180,
+    "confidence": 0.86796
+  },
+  {
+    "text": "ces",
+    "startMs": 64150,
+    "endMs": 64330,
+    "timestampMs": 64300,
+    "confidence": 0.995049
+  },
+  {
+    "text": " por",
+    "startMs": 64330,
+    "endMs": 64460,
+    "timestampMs": 64540,
+    "confidence": 0.981276
+  },
+  {
+    "text": " la",
+    "startMs": 64460,
+    "endMs": 64550,
+    "timestampMs": 64660,
+    "confidence": 0.984603
+  },
+  {
+    "text": " herramient",
+    "startMs": 64550,
+    "endMs": 65010,
+    "timestampMs": 64880,
+    "confidence": 0.997647
+  },
+  {
+    "text": "a",
+    "startMs": 65010,
+    "endMs": 65050,
+    "timestampMs": 65220,
+    "confidence": 0.999306
+  },
+  {
+    "text": ",",
+    "startMs": 65050,
+    "endMs": 65160,
+    "timestampMs": 65560,
+    "confidence": 0.601501
+  },
+  {
+    "text": " empieza",
+    "startMs": 65160,
+    "endMs": 65740,
+    "timestampMs": 65940,
+    "confidence": 0.547545
+  },
+  {
+    "text": " por",
+    "startMs": 65740,
+    "endMs": 66140,
+    "timestampMs": 66280,
+    "confidence": 0.99768
+  },
+  {
+    "text": " defin",
+    "startMs": 66140,
+    "endMs": 66410,
+    "timestampMs": 66600,
+    "confidence": 0.997961
+  },
+  {
+    "text": "ir",
+    "startMs": 66410,
+    "endMs": 66560,
+    "timestampMs": 66880,
+    "confidence": 0.999234
+  },
+  {
+    "text": " qué",
+    "startMs": 66560,
+    "endMs": 66890,
+    "timestampMs": 67340,
+    "confidence": 0.951658
+  },
+  {
+    "text": " pos",
+    "startMs": 66890,
+    "endMs": 67140,
+    "timestampMs": 67620,
+    "confidence": 0.973257
+  },
+  {
+    "text": "iciones",
+    "startMs": 67140,
+    "endMs": 67720,
+    "timestampMs": 68040,
+    "confidence": 0.998296
+  },
+  {
+    "text": " enca",
+    "startMs": 67720,
+    "endMs": 68050,
+    "timestampMs": 68460,
+    "confidence": 0.962377
+  },
+  {
+    "text": "jan",
+    "startMs": 68050,
+    "endMs": 68300,
+    "timestampMs": 68660,
+    "confidence": 0.991253
+  },
+  {
+    "text": " dentro",
+    "startMs": 68300,
+    "endMs": 68800,
+    "timestampMs": 68920,
+    "confidence": 0.995951
+  },
+  {
+    "text": " de",
+    "startMs": 68800,
+    "endMs": 68960,
+    "timestampMs": 69180,
+    "confidence": 0.995896
+  },
+  {
+    "text": " tu",
+    "startMs": 68960,
+    "endMs": 69170,
+    "timestampMs": 69360,
+    "confidence": 0.994863
+  },
+  {
+    "text": " equipo",
+    "startMs": 69170,
+    "endMs": 69600,
+    "timestampMs": 69960,
+    "confidence": 0.995439
+  },
+  {
+    "text": " de",
+    "startMs": 69600,
+    "endMs": 69760,
+    "timestampMs": 70140,
+    "confidence": 0.995585
+  },
+  {
+    "text": " marketing",
+    "startMs": 69760,
+    "endMs": 70690,
+    "timestampMs": 70520,
+    "confidence": 0.987368
+  },
+  {
+    "text": " o",
+    "startMs": 70690,
+    "endMs": 70760,
+    "timestampMs": 70960,
+    "confidence": 0.976511
+  },
+  {
+    "text": " dentro",
+    "startMs": 70760,
+    "endMs": 71280,
+    "timestampMs": 71180,
+    "confidence": 0.991983
+  },
+  {
+    "text": " de",
+    "startMs": 71280,
+    "endMs": 71400,
+    "timestampMs": 71420,
+    "confidence": 0.819858
+  },
+  {
+    "text": " tu",
+    "startMs": 71400,
+    "endMs": 71520,
+    "timestampMs": 71520,
+    "confidence": 0.76112
+  },
+  {
+    "text": " empresa",
+    "startMs": 71520,
+    "endMs": 71920,
+    "timestampMs": 71900,
+    "confidence": 0.841829
+  },
+  {
+    "text": " y",
+    "startMs": 71960,
+    "endMs": 72170,
+    "timestampMs": 72440,
+    "confidence": 0.994901
+  },
+  {
+    "text": " de",
+    "startMs": 72170,
+    "endMs": 72210,
+    "timestampMs": 72560,
+    "confidence": 0.962961
+  },
+  {
+    "text": " ahí",
+    "startMs": 72210,
+    "endMs": 72510,
+    "timestampMs": 72760,
+    "confidence": 0.993184
+  },
+  {
+    "text": " as",
+    "startMs": 72510,
+    "endMs": 72900,
+    "timestampMs": 73160,
+    "confidence": 0.884447
+  },
+  {
+    "text": "ign",
+    "startMs": 72900,
+    "endMs": 72930,
+    "timestampMs": 73360,
+    "confidence": 0.61535
+  },
+  {
+    "text": "ales",
+    "startMs": 72930,
+    "endMs": 73270,
+    "timestampMs": 73580,
+    "confidence": 0.591155
+  },
+  {
+    "text": " un",
+    "startMs": 73270,
+    "endMs": 73440,
+    "timestampMs": 73940,
+    "confidence": 0.657504
+  },
+  {
+    "text": " ag",
+    "startMs": 73440,
+    "endMs": 73610,
+    "timestampMs": 74120,
+    "confidence": 0.984072
+  },
+  {
+    "text": "ente",
+    "startMs": 73610,
+    "endMs": 73970,
+    "timestampMs": 74240,
+    "confidence": 0.997381
+  },
+  {
+    "text": " de",
+    "startMs": 73970,
+    "endMs": 74120,
+    "timestampMs": 74400,
+    "confidence": 0.9983
+  },
+  {
+    "text": " intel",
+    "startMs": 74120,
+    "endMs": 74540,
+    "timestampMs": 74560,
+    "confidence": 0.858418
+  },
+  {
+    "text": "igen",
+    "startMs": 74540,
+    "endMs": 74880,
+    "timestampMs": 74820,
+    "confidence": 0.999649
+  },
+  {
+    "text": "cia",
+    "startMs": 74880,
+    "endMs": 75280,
+    "timestampMs": 74900,
+    "confidence": 0.99979
+  },
+  {
+    "text": " artificial",
+    "startMs": 75280,
+    "endMs": 75980,
+    "timestampMs": 75400,
+    "confidence": 0.997975
+  },
+  {
+    "text": ".",
+    "startMs": 75980,
+    "endMs": 76230,
+    "timestampMs": 75820,
+    "confidence": 0.790264
+  },
+  {
+    "text": " Ell",
+    "startMs": 76230,
+    "endMs": 76430,
+    "timestampMs": 76720,
+    "confidence": 0.996955
+  },
+  {
+    "text": "os",
+    "startMs": 76430,
+    "endMs": 76650,
+    "timestampMs": 76840,
+    "confidence": 0.999173
+  },
+  {
+    "text": " lo",
+    "startMs": 76650,
+    "endMs": 76820,
+    "timestampMs": 76940,
+    "confidence": 0.958486
+  },
+  {
+    "text": " oper",
+    "startMs": 76820,
+    "endMs": 77160,
+    "timestampMs": 77180,
+    "confidence": 0.976211
+  },
+  {
+    "text": "an",
+    "startMs": 77160,
+    "endMs": 77350,
+    "timestampMs": 77400,
+    "confidence": 0.998049
+  },
+  {
+    "text": " y",
+    "startMs": 77350,
+    "endMs": 77510,
+    "timestampMs": 77900,
+    "confidence": 0.989259
+  },
+  {
+    "text": " tú",
+    "startMs": 77510,
+    "endMs": 77690,
+    "timestampMs": 78020,
+    "confidence": 0.847595
+  },
+  {
+    "text": " solamente",
+    "startMs": 77690,
+    "endMs": 78520,
+    "timestampMs": 78400,
+    "confidence": 0.981804
+  },
+  {
+    "text": " decides",
+    "startMs": 78520,
+    "endMs": 79070,
+    "timestampMs": 78940,
+    "confidence": 0.864804
+  },
+  {
+    "text": ".",
+    "startMs": 79070,
+    "endMs": 79290,
+    "timestampMs": 79820,
+    "confidence": 0.566378
+  },
+  {
+    "text": " Y",
+    "startMs": 79290,
+    "endMs": 79500,
+    "timestampMs": 80160,
+    "confidence": 0.783518
+  },
+  {
+    "text": " si",
+    "startMs": 79500,
+    "endMs": 79520,
+    "timestampMs": 80580,
+    "confidence": 0.988795
+  },
+  {
+    "text": " quieres",
+    "startMs": 79520,
+    "endMs": 80080,
+    "timestampMs": 80920,
+    "confidence": 0.997799
+  },
+  {
+    "text": " saber",
+    "startMs": 80080,
+    "endMs": 80460,
+    "timestampMs": 81520,
+    "confidence": 0.998428
+  },
+  {
+    "text": " cómo",
+    "startMs": 80460,
+    "endMs": 80850,
+    "timestampMs": 81920,
+    "confidence": 0.940209
+  },
+  {
+    "text": " crear",
+    "startMs": 80850,
+    "endMs": 81270,
+    "timestampMs": 82380,
+    "confidence": 0.995619
+  },
+  {
+    "text": " estos",
+    "startMs": 81270,
+    "endMs": 81630,
+    "timestampMs": 82640,
+    "confidence": 0.979867
+  },
+  {
+    "text": " ag",
+    "startMs": 81630,
+    "endMs": 81880,
+    "timestampMs": 82920,
+    "confidence": 0.99803
+  },
+  {
+    "text": "entes",
+    "startMs": 81880,
+    "endMs": 82170,
+    "timestampMs": 83080,
+    "confidence": 0.999123
+  },
+  {
+    "text": " de",
+    "startMs": 82170,
+    "endMs": 82320,
+    "timestampMs": 83240,
+    "confidence": 0.995805
+  },
+  {
+    "text": " intel",
+    "startMs": 82320,
+    "endMs": 82710,
+    "timestampMs": 83380,
+    "confidence": 0.948632
+  },
+  {
+    "text": "igen",
+    "startMs": 82710,
+    "endMs": 82990,
+    "timestampMs": 83640,
+    "confidence": 0.999253
+  },
+  {
+    "text": "cia",
+    "startMs": 82990,
+    "endMs": 83280,
+    "timestampMs": 83740,
+    "confidence": 0.999828
+  },
+  {
+    "text": " artificial",
+    "startMs": 83280,
+    "endMs": 84110,
+    "timestampMs": 84340,
+    "confidence": 0.997565
+  },
+  {
+    "text": ",",
+    "startMs": 84110,
+    "endMs": 84290,
+    "timestampMs": 84700,
+    "confidence": 0.727907
+  },
+  {
+    "text": " sí",
+    "startMs": 84290,
+    "endMs": 84730,
+    "timestampMs": 85260,
+    "confidence": 0.627058
+  },
+  {
+    "text": "gu",
+    "startMs": 84730,
+    "endMs": 85020,
+    "timestampMs": 85360,
+    "confidence": 0.977903
+  },
+  {
+    "text": "eme",
+    "startMs": 85020,
+    "endMs": 85480,
+    "timestampMs": 85460,
+    "confidence": 0.999325
+  },
+  {
+    "text": " porque",
+    "startMs": 85480,
+    "endMs": 85800,
+    "timestampMs": 85780,
+    "confidence": 0.513296
+  },
+  {
+    "text": " en",
+    "startMs": 85840,
+    "endMs": 86020,
+    "timestampMs": 85960,
+    "confidence": 0.171093
+  },
+  {
+    "text": " los",
+    "startMs": 86020,
+    "endMs": 86090,
+    "timestampMs": 85960,
+    "confidence": 0.851108
+  },
+  {
+    "text": " próxim",
+    "startMs": 86090,
+    "endMs": 86330,
+    "timestampMs": 86180,
+    "confidence": 0.9711
+  },
+  {
+    "text": "os",
+    "startMs": 86330,
+    "endMs": 86410,
+    "timestampMs": 86440,
+    "confidence": 0.999594
+  },
+  {
+    "text": " videos",
+    "startMs": 86410,
+    "endMs": 86760,
+    "timestampMs": 86720,
+    "confidence": 0.740913
+  },
+  {
+    "text": " te",
+    "startMs": 86760,
+    "endMs": 86780,
+    "timestampMs": 86880,
+    "confidence": 0.93893
+  },
+  {
+    "text": " enseñ",
+    "startMs": 86780,
+    "endMs": 87020,
+    "timestampMs": 87100,
+    "confidence": 0.994156
+  },
+  {
+    "text": "aré",
+    "startMs": 87020,
+    "endMs": 87240,
+    "timestampMs": 87240,
+    "confidence": 0.561325
+  },
+  {
+    "text": " cómo",
+    "startMs": 87240,
+    "endMs": 87480,
+    "timestampMs": 87540,
+    "confidence": 0.447695
+  },
+  {
+    "text": ".",
+    "startMs": 87480,
+    "endMs": 87560,
+    "timestampMs": 87540,
+    "confidence": 0.297146
+  }
+]

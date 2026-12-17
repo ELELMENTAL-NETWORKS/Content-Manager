@@ -91,9 +91,9 @@ trend-scout → [IDEA_OK] → guionista → [GUION_OK] → Eric graba → sube a
 Viven aquí y no en la raíz para que no carguen contexto en sesiones de Evergreen/estrategia. Claude Code las descubre al trabajar con archivos de `content-manager/`; si alguna no aparece en el Skill tool, lee directamente su `SKILL.md` en esta carpeta.
 
 - **Manda:** `editor-video` (flujo, criterio, puntos de control) y `planificador-video` (fase 1).
-- **Apoyo:** `remotion-*` (12 oficiales), `remotion-motion-graphics`, `remotion-video`, `animation-principles`, `motion-art-direction`, `shot-composition`, `color-motion`, `motion-background`, `logo-animation`, `beat-sync-editing`, `after-effects`.
-- **Solo como fuente de ideas** (no se activan solas): `hyperframes*`, `motion-graphics`, `media-use`.
-- **Solo si Eric las llama:** `/cut-video`, `/video-use` (esta última necesita clave de ElevenLabs).
+- **Apoyo:** `remotion-best-practices` (router oficial, trae dentro sus guías de markup, multimedia, etc.), `remotion-captions`, `remotion-render`, `remotion-studio`, `remotion-docs`, `remotion-motion-graphics`, `animation-principles`, `shot-composition`.
+- **Archivadas (2026-12-16, limpieza aprobada por Eric):** HyperFrames (7), `after-effects`, `motion-graphics`, `cut-video`, `video-use`, copias sueltas de `remotion-*`, `remotion-video`, `color-motion`, `motion-background`, `motion-art-direction`. **En pausa:** `beat-sync-editing` (cuando haya música con licencia) y `logo-animation` (cuando haya logo). Todas en `content-manager/.claude/skills-archivo/`; para reactivar una, se mueve de vuelta a `skills/`.
+- **Servicios externos aprobados (2026-12-16):** OpenRouter = llave única de modelos (OPENROUTER_API_KEY en worker/.env): revisor Gemini del video (motion/scripts/revisar-gemini.mjs, respaldo con GEMINI_API_KEY directa), imágenes IA (motion/scripts/generar-imagen.mjs) y Claude para el chat de la app (fase de servidor). Higgsfield queda solo como plugin de apps creativas, no en el flujo automático.
 
 ## 7. Pendientes para que el sistema quede completo
 

@@ -1,0 +1,83 @@
+{
+  "formato": "vertical",
+  "video": "proyectos/2026-12-08_equipo-agentes-ia/corte_bruto_v2.mp4",
+  "duracionSegundos": 78.643,
+  "palabrasClave": [
+    "humano",
+    "Claude",
+    "Code",
+    "trabajo",
+    "Manager",
+    "decisiones",
+    "decidir",
+    "posiciones",
+    "agente",
+    "decides",
+    "sígueme",
+    "guiones",
+    "imágenes",
+    "edita",
+    "copy",
+    "publicación"
+  ],
+  "cortes": [7.3, 25.179, 50.273, 60.893],
+  "ocultarSubtitulo": [{ "desde": 13.1, "hasta": 15.0 }],
+  "fundidoFinal": 0.5,
+  "zooms": [
+    { "desde": 0, "hasta": 2, "de": 1.0, "a": 1.06 },
+    { "desde": 34.319, "hasta": 50.273, "de": 1.0, "a": 1.18 }
+  ],
+  "overlays": [
+    { "tipo": "gancho", "desde": 0, "hasta": 4.4, "texto": "7 EMPLEADOS. CERO PERSONAS", "resaltar": "CERO PERSONAS" },
+    { "tipo": "broll", "desde": 10.1, "hasta": 15.0, "src": "proyectos/2026-12-08_equipo-agentes-ia/02_broll-carpeta-agentes.mp4" },
+    { "tipo": "lowerThird", "desde": 13.1, "hasta": 15.0, "nombre": "UN AGENTE = UN TRABAJO", "rol": "" },
+    {
+      "tipo": "lista",
+      "desde": 16.106,
+      "hasta": 34.319,
+      "items": [
+        { "texto": "Tendencias" },
+        { "texto": "Guion" },
+        { "texto": "Imágenes" },
+        { "texto": "Edición" },
+        { "texto": "Copy" },
+        { "texto": "Publicación" }
+      ],
+      "apariciones": [0, 2.979, 5.106, 9.106, 12.426, 15.489]
+    },
+    { "tipo": "broll", "desde": 39.913, "hasta": 46.513, "src": "proyectos/2026-12-08_equipo-agentes-ia/05_broll-flujo-content-manager.mp4" },
+    { "tipo": "lowerThird", "desde": 46.513, "hasta": 50.273, "nombre": "DECISIONES", "rol": "" },
+    { "tipo": "broll", "desde": 58.553, "hasta": 60.853, "src": "proyectos/2026-12-08_equipo-agentes-ia/06_broll-aprobado.mp4", "pantallaCompleta": false, "posicion": "arriba-izquierda" },
+    { "tipo": "imagen", "desde": 60.893, "hasta": 62.863, "src": "proyectos/2026-12-08_equipo-agentes-ia/07_equipo-personas.jpg", "pantallaCompleta": true },
+    {
+      "tipo": "lista",
+      "desde": 66.243,
+      "hasta": 78.643,
+      "items": [
+        { "numero": "1", "texto": "Define los puestos" },
+        { "numero": "2", "texto": "Asigna un agente" },
+        { "numero": "3", "texto": "Tú decides" }
+      ],
+      "apariciones": [0, 6.5, 8.8]
+    }
+  ],
+  "cta": { "texto": "Sígueme: en los próximos videos te enseño cómo", "segundos": 9.45 },
+  "sfx": [
+    { "src": "proyectos/2026-12-08_equipo-agentes-ia/sfx/riser.wav", "desde": 0.0, "volumen": 0.35 },
+    { "src": "proyectos/2026-12-08_equipo-agentes-ia/sfx/impacto.wav", "desde": 0.3, "volumen": 0.55 },
+    { "src": "proyectos/2026-12-08_equipo-agentes-ia/sfx/clic.wav", "desde": 10.1, "volumen": 0.3 },
+    { "src": "proyectos/2026-12-08_equipo-agentes-ia/sfx/golpe_suave.wav", "desde": 13.1, "volumen": 0.3 },
+    { "src": "proyectos/2026-12-08_equipo-agentes-ia/sfx/pop.wav", "desde": 16.106, "volumen": 0.3 },
+    { "src": "proyectos/2026-12-08_equipo-agentes-ia/sfx/pop_agudo.wav", "desde": 19.085, "volumen": 0.3 },
+    { "src": "proyectos/2026-12-08_equipo-agentes-ia/sfx/pop.wav", "desde": 21.213, "volumen": 0.3 },
+    { "src": "proyectos/2026-12-08_equipo-agentes-ia/sfx/pop_agudo.wav", "desde": 25.213, "volumen": 0.3 },
+    { "src": "proyectos/2026-12-08_equipo-agentes-ia/sfx/pop.wav", "desde": 28.532, "volumen": 0.3 },
+    { "src": "proyectos/2026-12-08_equipo-agentes-ia/sfx/pop_agudo.wav", "desde": 31.596, "volumen": 0.3 },
+    { "src": "proyectos/2026-12-08_equipo-agentes-ia/sfx/whoosh.wav", "desde": 39.913, "volumen": 0.4 },
+    { "src": "proyectos/2026-12-08_equipo-agentes-ia/sfx/teclas.wav", "desde": 58.553, "volumen": 0.3 },
+    { "src": "proyectos/2026-12-08_equipo-agentes-ia/sfx/exito.wav", "desde": 60.553, "volumen": 0.35 },
+    { "src": "proyectos/2026-12-08_equipo-agentes-ia/sfx/golpe_suave.wav", "desde": 66.243, "volumen": 0.3 },
+    { "src": "proyectos/2026-12-08_equipo-agentes-ia/sfx/golpe_suave.wav", "desde": 72.743, "volumen": 0.3 },
+    { "src": "proyectos/2026-12-08_equipo-agentes-ia/sfx/impacto.wav", "desde": 75.043, "volumen": 0.55 }
+  ]
+}

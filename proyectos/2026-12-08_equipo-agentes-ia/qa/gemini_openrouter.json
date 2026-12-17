@@ -1,0 +1,64 @@
+{
+  "veredicto": "CORREGIR",
+  "resumen": "El video presenta varios detalles de edición que deben corregirse antes de publicarse, incluyendo tropiezos de voz con palabras repetidas, un bache de silencio de 4 segundos, textos encimados en el cierre y un corte abrupto al final.",
+  "problemas": [
+    {
+      "desde": 7,
+      "hasta": 8.5,
+      "tipo": "voz",
+      "gravedad": "media",
+      "que": "El creador se tropieza y repite la palabra 'de' ('un equipo de de inteligencia artificial').",
+      "correccion": "Eliminar la repetición en la edición para que la frase fluya de manera natural."
+    },
+    {
+      "desde": 50.4,
+      "hasta": 54.4,
+      "tipo": "voz",
+      "gravedad": "alta",
+      "que": "Hay un silencio muerto de 4 segundos en el que el creador se queda callado mirando a la cámara.",
+      "correccion": "Recortar este fragmento de silencio para unir el discurso de forma fluida."
+    },
+    {
+      "desde": 57,
+      "hasta": 59.5,
+      "tipo": "voz",
+      "gravedad": "media",
+      "que": "El creador se tropieza y repite la frase 'me tengo que' ('me tengo que... me tengo que meter').",
+      "correccion": "Eliminar la repetición en la edición de audio."
+    },
+    {
+      "desde": 72.4,
+      "hasta": 75.4,
+      "tipo": "ortografia",
+      "gravedad": "baja",
+      "que": "Falta la tilde en la palabra 'asígnales' en el texto de la lista en pantalla.",
+      "correccion": "Corregir la ortografía añadiendo la tilde correspondiente."
+    },
+    {
+      "desde": 78.6,
+      "hasta": 87.4,
+      "tipo": "textos_encimados",
+      "gravedad": "alta",
+      "que": "El subtítulo de cierre se encima con el letrero estático de 'Capital Morgan', dificultando la lectura de ambos.",
+      "correccion": "Reubicar uno de los textos para evitar que se traslapen en pantalla."
+    },
+    {
+      "desde": 87,
+      "hasta": 87.4,
+      "tipo": "cierre",
+      "gravedad": "alta",
+      "que": "El video se corta abruptamente a mitad de la frase final.",
+      "correccion": "Ajustar el final para que la frase termine de forma natural o realizar un corte limpio."
+    }
+  ],
+  "meta": {
+    "modelo": "openrouter:google/gemini-3.5-flash",
+    "fps": 2,
+    "video": "C:\\Users\\Erick Faramir\\Capital Morgan\\content-manager\\proyectos\\2026-12-08_equipo-agentes-ia\\entrega\\2026-12-08_equipo-agentes-ia.mp4",
+    "segundos": 68,
+    "tokensEntrada": 9361,
+    "tokensSalida": 3145,
+    "costoUSD": 0.0456465,
+    "fecha": "2026-12-16T23:02:34.799Z"
+  }
+}

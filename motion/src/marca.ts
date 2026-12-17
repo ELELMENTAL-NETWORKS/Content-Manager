@@ -6,6 +6,8 @@ import { loadFont as loadInter } from "@remotion/google-fonts/Inter";
 import { loadFont as loadSpace } from "@remotion/google-fonts/SpaceGrotesk";
 
 
+import { ZONA_SEGURA } from "./receta/medidas";
+
 const inter = loadInter("normal", { weights: ["400", "600", "700"], subsets: ["latin"] });
 const space = loadSpace("normal", { weights: ["500", "600", "700"], subsets: ["latin"] });
 // Mono: el manual usa la mono del sistema (en Windows, Cascadia Mono / Consolas), no una Google Font.
@@ -48,13 +50,7 @@ export const marca = {
   subtitulosMayus: false,
   radio: 0, // Retícula: esquinas rectas, líneas finas, retícula visible
   // Zona segura 9:16 (Reels/TikTok/Shorts): evitar UI de la app arriba y abajo
-  zonaSegura: { arriba: 220, abajo: 420, lados: 80 },
+  zonaSegura: ZONA_SEGURA,
 } as const;
 
-export const FORMATOS = {
-  vertical: { width: 1080, height: 1920 },
-  horizontal: { width: 1920, height: 1080 },
-  cuadrado: { width: 1080, height: 1080 },
-} as const;
-
-export const FPS = 30;
+export { FORMATOS, FPS } from "./receta/medidas";

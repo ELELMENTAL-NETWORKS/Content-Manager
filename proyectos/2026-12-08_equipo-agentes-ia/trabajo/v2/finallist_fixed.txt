@@ -1,0 +1,7 @@
+file 'C:/Users/Erick Faramir/Capital Morgan/content-manager/proyectos/2026-12-08_equipo-agentes-ia/trabajo/v2/pA.mp4'
+file 'C:/Users/Erick Faramir/Capital Morgan/content-manager/proyectos/2026-12-08_equipo-agentes-ia/trabajo/v2/pB.mp4'
+file 'C:/Users/Erick Faramir/Capital Morgan/content-manager/proyectos/2026-12-08_equipo-agentes-ia/trabajo/v2/pZsped_fixed.mp4'
+file 'C:/Users/Erick Faramir/Capital Morgan/content-manager/proyectos/2026-12-08_equipo-agentes-ia/trabajo/v2/pC_fixed.mp4'
+file 'C:/Users/Erick Faramir/Capital Morgan/content-manager/proyectos/2026-12-08_equipo-agentes-ia/trabajo/v2/pD_fixed.mp4'
+file 'C:/Users/Erick Faramir/Capital Morgan/content-manager/proyectos/2026-12-08_equipo-agentes-ia/trabajo/v2/pE.mp4'
+file 'C:/Users/Erick Faramir/Capital Morgan/content-manager/proyectos/2026-12-08_equipo-agentes-ia/trabajo/v2/pF_extended.mp4'

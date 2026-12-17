@@ -1,0 +1,156 @@
+[
+  {
+    "text": "Este",
+    "startMs": 470,
+    "endMs": 550,
+    "timestampMs": 760,
+    "confidence": 0.888889
+  },
+  {
+    "text": " video",
+    "startMs": 550,
+    "endMs": 1050,
+    "timestampMs": 1100,
+    "confidence": 0.852993
+  },
+  {
+    "text": " lo",
+    "startMs": 1050,
+    "endMs": 1270,
+    "timestampMs": 1340,
+    "confidence": 0.975344
+  },
+  {
+    "text": " edit",
+    "startMs": 1270,
+    "endMs": 1750,
+    "timestampMs": 1560,
+    "confidence": 0.962697
+  },
+  {
+    "text": "ó",
+    "startMs": 1750,
+    "endMs": 2000,
+    "timestampMs": 1700,
+    "confidence": 0.999443
+  },
+  {
+    "text": " un",
+    "startMs": 2000,
+    "endMs": 2120,
+    "timestampMs": 1980,
+    "confidence": 0.925557
+  },
+  {
+    "text": " equipo",
+    "startMs": 2120,
+    "endMs": 2450,
+    "timestampMs": 2260,
+    "confidence": 0.956396
+  },
+  {
+    "text": " de",
+    "startMs": 2450,
+    "endMs": 2570,
+    "timestampMs": 2420,
+    "confidence": 0.933164
+  },
+  {
+    "text": " ag",
+    "startMs": 2570,
+    "endMs": 2690,
+    "timestampMs": 3340,
+    "confidence": 0.96192
+  },
+  {
+    "text": "entes",
+    "startMs": 2690,
+    "endMs": 3090,
+    "timestampMs": 3560,
+    "confidence": 0.987701
+  },
+  {
+    "text": " de",
+    "startMs": 3090,
+    "endMs": 4000,
+    "timestampMs": 3680,
+    "confidence": 0.886084
+  },
+  {
+    "text": " intel",
+    "startMs": 4000,
+    "endMs": 4160,
+    "timestampMs": 3840,
+    "confidence": 0.905957
+  },
+  {
+    "text": "igen",
+    "startMs": 4160,
+    "endMs": 4230,
+    "timestampMs": 4040,
+    "confidence": 0.999184
+  },
+  {
+    "text": "cia",
+    "startMs": 4230,
+    "endMs": 4320,
+    "timestampMs": 4180,
+    "confidence": 0.999794
+  },
+  {
+    "text": " artificial",
+    "startMs": 4320,
+    "endMs": 4600,
+    "timestampMs": 4560,
+    "confidence": 0.989292
+  },
+  {
+    "text": " que",
+    "startMs": 4600,
+    "endMs": 5140,
+    "timestampMs": 5200,
+    "confidence": 0.81304
+  },
+  {
+    "text": " program",
+    "startMs": 5140,
+    "endMs": 5790,
+    "timestampMs": 5500,
+    "confidence": 0.981191
+  },
+  {
+    "text": "é",
+    "startMs": 5790,
+    "endMs": 5990,
+    "timestampMs": 5680,
+    "confidence": 0.998091
+  },
+  {
+    "text": " con",
+    "startMs": 5990,
+    "endMs": 5990,
+    "timestampMs": 5960,
+    "confidence": 0.971766
+  },
+  {
+    "text": " clar",
+    "startMs": 5990,
+    "endMs": 5990,
+    "timestampMs": 5960,
+    "confidence": 0.189781
+  },
+  {
+    "text": "idad",
+    "startMs": 5990,
+    "endMs": 5990,
+    "timestampMs": 5960,
+    "confidence": 0.458065
+  },
+  {
+    "text": ".",
+    "startMs": 5990,
+    "endMs": 6000,
+    "timestampMs": 5960,
+    "confidence": 0.574868
+  }
+]

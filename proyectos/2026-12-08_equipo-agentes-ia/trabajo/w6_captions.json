@@ -1,0 +1,51 @@
+[
+  {
+    "text": "Un",
+    "startMs": 0,
+    "endMs": 1540,
+    "timestampMs": 60,
+    "confidence": 0.258796
+  },
+  {
+    "text": " humano",
+    "startMs": 1540,
+    "endMs": 2400,
+    "timestampMs": 320,
+    "confidence": 0.925511
+  },
+  {
+    "text": ",",
+    "startMs": 2400,
+    "endMs": 2400,
+    "timestampMs": 1000,
+    "confidence": 0.178974
+  },
+  {
+    "text": " este",
+    "startMs": 2400,
+    "endMs": 2400,
+    "timestampMs": 1740,
+    "confidence": 0.888805
+  },
+  {
+    "text": " video",
+    "startMs": 2400,
+    "endMs": 2400,
+    "timestampMs": 2080,
+    "confidence": 0.555647
+  },
+  {
+    "text": " lo",
+    "startMs": 2400,
+    "endMs": 2400,
+    "timestampMs": 2360,
+    "confidence": 0.880778
+  },
+  {
+    "text": " he",
+    "startMs": 2400,
+    "endMs": 2400,
+    "timestampMs": 2360,
+    "confidence": 0.618499
+  }
+]

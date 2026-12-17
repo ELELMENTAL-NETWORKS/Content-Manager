@@ -1,0 +1,195 @@
+1
+00:00:00,000 --> 00:00:02,150
+Contraté a 7 emple
+
+2
+00:00:01,850 --> 00:00:04,120
+ados que nunca duermen y ninguno es
+
+3
+00:00:03,820 --> 00:00:06,030
+un humano. Este video lo edit
+
+4
+00:00:05,730 --> 00:00:07,270
+ó un equipo de ag
+
+5
+00:00:07,540 --> 00:00:09,730
+igencia artificial que
+
+6
+00:00:09,430 --> 00:00:11,400
+programé con Claude Code y
+
+7
+00:00:11,100 --> 00:00:13,400
+funciona como un equipo de verdad,
+
+8
+00:00:13,100 --> 00:00:15,334
+cada uno tiene un solo trabajo.
+
+9
+00:00:15,034 --> 00:00:16,994
+Mientras uno busca videos que
+
+10
+00:00:16,694 --> 00:00:18,926
+están funcionando en mi nicho,
+
+11
+00:00:18,626 --> 00:00:20,696
+otro escribe los gu
+
+12
+00:00:20,396 --> 00:00:22,653
+iones, otro busca las imágenes o si
+
+13
+00:00:22,353 --> 00:00:24,500
+no las genera con la misma inteligencia
+
+14
+00:00:24,200 --> 00:00:26,279
+artificial, otro edita,
+
+15
+00:00:25,979 --> 00:00:28,134
+pone los efectos, pone los subt
+
+16
+00:00:27,834 --> 00:00:29,785
+ítulos, otro escribe el
+
+17
+00:00:29,485 --> 00:00:31,666
+copy que va en la publicación y
+
+18
+00:00:31,366 --> 00:00:33,385
+otro se encarga de hacer la public
+
+19
+00:00:33,085 --> 00:00:35,283
+ación en sí misma. Y arriba
+
+20
+00:00:34,983 --> 00:00:37,073
+de todos estos agentes
+
+21
+00:00:36,773 --> 00:00:38,963
+operativos existe uno que
+
+22
+00:00:38,663 --> 00:00:40,953
+se llama Content Manager
+
+23
+00:00:40,653 --> 00:00:42,863
+que el cual reparte el
+
+24
+00:00:42,563 --> 00:00:44,773
+trabajo y a mí solo me
+
+25
+00:00:44,473 --> 00:00:46,503
+entrega literal
+
+26
+00:00:46,203 --> 00:00:48,083
+mente decisiones. ¿
+
+27
+00:00:47,783 --> 00:00:49,593
+Qué contenido pasa y qué
+
+28
+00:00:49,293 --> 00:00:51,513
+contenido no? Ellos
+
+29
+00:00:51,213 --> 00:00:53,333
+trabajan por
+
+30
+00:00:53,033 --> 00:00:55,203
+sí solos y yo
+
+31
+00:00:54,903 --> 00:00:57,153
+únicamente
+
+32
+00:00:56,853 --> 00:00:58,863
+me tengo que
+
+33
+00:00:58,563 --> 00:01:00,763
+meter a decid
+
+34
+00:01:00,463 --> 00:01:02,693
+ir Si quieres hacer algo
+
+35
+00:01:02,393 --> 00:01:04,253
+así, no empieces por la
+
+36
+00:01:03,953 --> 00:01:06,143
+herramienta, empieza por
+
+37
+00:01:05,843 --> 00:01:07,983
+definir qué posiciones
+
+38
+00:01:07,683 --> 00:01:09,843
+encajan dentro de tu equipo de
+
+39
+00:01:09,543 --> 00:01:11,843
+marketing o dentro de tu empresa y
+
+40
+00:01:11,543 --> 00:01:13,623
+de ahí asignales un agente de
+
+41
+00:01:13,323 --> 00:01:15,323
+inteligencia artificial.
+
+42
+00:01:15,023 --> 00:01:16,603
+Ellos lo
+
+43
+00:01:16,303 --> 00:01:18,373
+operan y tú solamente
+
+44
+00:01:18,073 --> 00:01:20,203
+decides. Y si quieres saber
+
+45
+00:01:19,903 --> 00:01:22,033
+cómo crear estos agentes
+
+46
+00:01:21,733 --> 00:01:23,203
+de inteligencia
+
+47
+00:01:22,903 --> 00:01:25,153
+artificial, sígueme porque en
+
+48
+00:01:24,853 --> 00:01:27,093
+los próximos videos te enseñaré
+
+49
+00:01:26,793 --> 00:01:27,543
+cómo y
