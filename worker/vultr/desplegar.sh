@@ -3,6 +3,9 @@
 # (tar.gz de worker/, motion/, scripts/ y .claude/ del repo) y lo extrae sobre la carpeta de datos SIN tocar los datos
 # (proyectos/, brutos/, recursos/, branding/, TABLERO.md…, que escriben los agentes). Desde la PC:
 #   sh worker/vultr/subir-codigo.sh            (arma el tar con git archive y llama a este script por ssh)
+# GitHub Actions (.github/workflows/ci.yml) lo llama con una llave propia que en authorized_keys tiene
+# command="/srv/elemental/infra/content-manager/desplegar.sh": la orden llega en SSH_ORIGINAL_COMMAND
+# («desplegar <commit>») y esa llave no puede hacer nada más.
 # Pasos: un despliegue a la vez (flock) → extrae el código → reconstruye la imagen solo si cambió el Dockerfile o el
 # entrypoint → espera a que no haya trabajos en curso (hasta ESPERA_MIN) → reinicia el contenedor.
 set -eu
@@ -13,12 +16,24 @@ CM=$RAIZ/content-manager
 CONTENEDOR=content-manager-worker-1
 ESPERA_MIN=${ESPERA_MIN:-30}
 LOG=/srv/elemental/logs/despliegues.log
-SHA=${1:-manual}
 
 log() { echo "$(date -Iseconds) [content-manager] $*" | tee -a "$LOG" >&2; }
 
+# La orden: argumento (a mano) o SSH_ORIGINAL_COMMAND (llave de GitHub, con command= forzado).
+ORDEN=${SSH_ORIGINAL_COMMAND:-${1:+desplegar $1}}
+case "$ORDEN" in
+  "desplegar "*) SHA=${ORDEN#desplegar } ;;
+  *) echo "Uso: desplegar <commit>" >&2; exit 64 ;;
+esac
+echo "$SHA" | grep -Eq '^[0-9a-f]{7,40}$' || { echo "Commit inválido" >&2; exit 64; }
+SHA=$(echo "$SHA" | cut -c1-7)
+
 exec 9>"$INFRA/.desplegar.lock"
 flock -w 1800 9 || { log "otro despliegue sigue en curso: se cancela $SHA"; exit 75; }
+
+if [ "$(cat "$INFRA/.desplegado" 2>/dev/null)" = "$SHA" ] && docker ps -q -f name="^$CONTENEDOR$" | grep -q .; then
+  log "$SHA ya está en producción: nada que hacer"; cat >/dev/null; exit 0
+fi
 
 TMP=$(mktemp -d /tmp/cm-desplegar.XXXXXX)
 trap 'rm -rf "$TMP"' EXIT
@@ -66,6 +81,7 @@ until docker logs --since "$(date -u -d "@$inicio" +%Y-%m-%dT%H:%M:%SZ)" "$CONTE
   sleep 10
 done
 if docker logs --since "$(date -u -d "@$inicio" +%Y-%m-%dT%H:%M:%SZ)" "$CONTENEDOR" 2>&1 | grep -q "Worker en http"; then
+  echo "$SHA" > "$INFRA/.desplegado"
   log "$SHA en producción; disco libre: $(df -Pm / | awk 'NR==2 {print $4}') MB"
 else
   log "$SHA arrancó pero no veo «Worker en http» en 15 min; revisar: docker logs $CONTENEDOR"

@@ -1,0 +1,134 @@
+# CI del Content Manager.
+#  - En cada PR y push a main: revisa la app (tipos, pruebas, build), motion (tipos) y el worker (sintaxis).
+#  - En push a main, si todo pasa y cambió worker/, motion/, scripts/ o .claude/: despliega el worker en Vultr.
+#    La app NO se despliega aquí: Vercel lo hace solo al llegar a main.
+# El servidor no tiene SSH abierto a internet: el runner entra a la tailnet con Tailscale (OAuth, tag efímero) y llama
+# por ssh a /srv/elemental/infra/content-manager/desplegar.sh con una llave que solo puede correr ese script.
+# Secretos (Settings → Secrets and variables → Actions):
+#   TS_OAUTH_CLIENT_ID, TS_OAUTH_SECRET   cliente OAuth de Tailscale (scope auth_keys, con el tag de abajo)
+#   VULTR_SSH_KEY                          llave privada de despliegue (en el servidor: command="…desplegar.sh")
+#   VULTR_HOST                             deploy@<IP de Tailscale del servidor>
+#   VULTR_KNOWN_HOSTS                      línea de known_hosts del servidor (evita aceptar un servidor impostor)
+# Variable opcional: TS_TAGS (por defecto tag:ci).
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  app:
+    name: App (tipos, pruebas, build)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: app
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+      - run: npm ci --no-audit --no-fund
+      - run: npm run typecheck
+      - run: npm test
+      - name: Build
+        run: npm run build
+        env:
+          # Valores de ejemplo: el build no se conecta a nada. Los reales viven en Vercel.
+          NEXT_PUBLIC_SUPABASE_URL: https://ejemplo.supabase.co
+          NEXT_PUBLIC_SUPABASE_ANON_KEY: sb_publishable_ejemplo
+          NEXT_PUBLIC_SUPABASE_SCHEMA: capital_morgan
+          NEXT_TELEMETRY_DISABLED: "1"
+
+  motion:
+    name: Motion (tipos)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: motion
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: motion/package-lock.json
+      - run: npm ci --no-audit --no-fund
+      - run: npm run typecheck
+
+  worker:
+    name: Worker (sintaxis)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: node --check
+        run: for f in worker/*.mjs motion/scripts/*.mjs; do node --check "$f"; done
+      - name: sh -n (scripts del servidor)
+        run: for f in worker/vultr/*.sh; do sh -n "$f"; done
+
+  desplegar-worker:
+    name: Desplegar worker en Vultr
+    needs: [app, motion, worker]
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+    runs-on: ubuntu-latest
+    # Espera trabajos en curso (hasta 30 min) y el arranque del worker (hasta 15 min).
+    timeout-minutes: 60
+    concurrency:
+      group: desplegar-worker
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: ¿Cambió el worker?
+        id: cambios
+        env:
+          ANTES: ${{ github.event.before }}
+        run: |
+          if [ "${{ github.event_name }}" = workflow_dispatch ] || [ -z "$ANTES" ] || ! git cat-file -e "$ANTES^{commit}" 2>/dev/null; then
+            echo "desplegar=true" >> "$GITHUB_OUTPUT"; exit 0
+          fi
+          if git diff --quiet "$ANTES" "$GITHUB_SHA" -- worker motion scripts .claude; then
+            echo "Sin cambios en worker/, motion/, scripts/ ni .claude/: no se despliega."
+            echo "desplegar=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "desplegar=true" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Entrar a la tailnet
+        if: steps.cambios.outputs.desplegar == 'true'
+        uses: tailscale/github-action@v3
+        with:
+          oauth-client-id: ${{ secrets.TS_OAUTH_CLIENT_ID }}
+          oauth-secret: ${{ secrets.TS_OAUTH_SECRET }}
+          tags: ${{ vars.TS_TAGS || 'tag:ci' }}
+      - name: Desplegar
+        if: steps.cambios.outputs.desplegar == 'true'
+        env:
+          LLAVE: ${{ secrets.VULTR_SSH_KEY }}
+          HOST: ${{ secrets.VULTR_HOST }}
+          HOST_KEY: ${{ secrets.VULTR_KNOWN_HOSTS }}
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$LLAVE" > ~/.ssh/despliegue && chmod 600 ~/.ssh/despliegue
+          printf '%s\n' "$HOST_KEY" > ~/.ssh/known_hosts
+          SHA=$(git rev-parse --short=7 HEAD)
+          git archive --format=tar.gz HEAD worker motion scripts .claude \
+            | ssh -i ~/.ssh/despliegue -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes -o ConnectTimeout=30 \
+                "$HOST" "desplegar $SHA"
