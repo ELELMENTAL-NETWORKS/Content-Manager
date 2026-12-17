@@ -6,6 +6,7 @@
 # Pasos: un despliegue a la vez (flock) → extrae el código → reconstruye la imagen solo si cambió el Dockerfile o el
 # entrypoint → espera a que no haya trabajos en curso (hasta ESPERA_MIN) → reinicia el contenedor.
 set -eu
+umask 002   # el código queda editable por el grupo deploy (el contenedor corre con ese grupo)
 INFRA=/srv/elemental/infra/content-manager
 RAIZ=/srv/elemental/data/content-manager/raiz
 CM=$RAIZ/content-manager
@@ -46,7 +47,7 @@ cmp -s "$TMP/x/worker/vultr/compose.yml" "$INFRA/compose.yml" 2>/dev/null || cp 
 
 # Código: worker/, motion/, scripts/ y .claude/ del repo. Se reemplaza lo que trae el tar; nada de datos se borra.
 mkdir -p "$CM"
-rsync -a --exclude node_modules --exclude .env --exclude logs/ --exclude respaldos/ --exclude 'google-*.json' \
+rsync -rl --checksum --omit-dir-times --no-perms --exclude node_modules --exclude .env --exclude logs/ --exclude respaldos/ --exclude 'google-*.json' \
   --exclude 'tiktok-token.json' --exclude 'public/proyectos/' "$TMP/x/" "$CM/"
 
 if [ "$cambio_imagen" = 1 ] || ! docker image inspect content-manager-worker:latest >/dev/null 2>&1; then
