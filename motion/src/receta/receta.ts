@@ -263,6 +263,80 @@ export function compilar(r: Receta): { props: Compilado; problemas: Problema[] }
   return { props, problemas };
 }
 
+// ───────────────────────── .srt para YouTube ─────────────────────────
+
+/** Muletillas y palabras cortadas que Scribe sí transcribe ("eh", "de--"): no van al .srt si sobrevivieron al corte. */
+const esRelleno = (t: string) => /^(eh+|em+|mm+|ehm+|mmm+)[.,]?$/i.test(t) || /(--|—|-)$/.test(t);
+
+/**
+ * .srt del video FINAL, desde la receta compilada: mismas palabras y tiempos que los subtítulos quemados
+ * (ya recortadas, recolocadas y corregidas). Lleva TODO lo hablado, aunque en pantalla haya ventanas
+ * `ocultarSubtitulo`. Corta subtítulo en punto final, pausas > 0.7 s, costuras de corte, ~84 caracteres o 6 s;
+ * máximo 2 líneas de ~42 caracteres (recomendación de YouTube).
+ */
+export function generarSrt(p: Compilado): string {
+  const MAX_CAR = 84, MAX_SEG = 6, PAUSA = 0.7, LINEA = 42;
+  // Whisper parte palabras en pedazos sin espacio inicial ("Cont" + "rat" + "é"): se unen a la anterior.
+  const unidas: { t: string; ini: number; fin: number }[] = [];
+  for (const c of [...p.captions].sort((a, b) => a.startMs - b.startMs)) {
+    const ini = c.startMs / 1000, fin = c.endMs / 1000;
+    const ult = unidas[unidas.length - 1];
+    if (ult && !/^\s/.test(c.text) && ini - ult.fin < 0.05) {
+      ult.t += c.text;
+      ult.fin = fin;
+    } else unidas.push({ t: c.text.trim(), ini, fin });
+  }
+  const palabras = unidas.filter((w) => w.t && !esRelleno(w.t));
+  const cortes = p.cortes ?? [];
+  const grupos: (typeof palabras)[] = [];
+  let actual: typeof palabras = [];
+  const largo = (g: typeof palabras) => g.map((w) => w.t).join(" ").length;
+  for (const w of palabras) {
+    const prev = actual[actual.length - 1];
+    if (prev) {
+      const hayCorte = cortes.some((c) => c > prev.fin - 0.01 && c <= w.ini + 0.01);
+      const romper =
+        /[.?!…]$/.test(prev.t) ||
+        (/[,;:]$/.test(prev.t) && largo(actual) >= 30) ||
+        w.ini - prev.fin > PAUSA ||
+        hayCorte ||
+        largo(actual) + 1 + w.t.length > MAX_CAR ||
+        w.fin - actual[0].ini > MAX_SEG;
+      if (romper) {
+        grupos.push(actual);
+        actual = [];
+      }
+    }
+    actual.push(w);
+  }
+  if (actual.length) grupos.push(actual);
+
+  const tc = (s: number) => {
+    const ms = Math.max(0, Math.round(s * 1000));
+    const h = Math.floor(ms / 3600000), m = Math.floor((ms % 3600000) / 60000), seg = Math.floor((ms % 60000) / 1000);
+    return `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}:${String(seg).padStart(2, "0")},${String(ms % 1000).padStart(3, "0")}`;
+  };
+  const enLineas = (texto: string) => {
+    if (texto.length <= LINEA) return texto;
+    // parte en el espacio más cercano a la mitad
+    const mitad = texto.length / 2;
+    let mejor = -1;
+    for (let i = 0; i < texto.length; i++) if (texto[i] === " " && (mejor < 0 || Math.abs(i - mitad) < Math.abs(mejor - mitad))) mejor = i;
+    return mejor < 0 ? texto : `${texto.slice(0, mejor)}\n${texto.slice(mejor + 1)}`;
+  };
+  const total = p.duracionSegundos + (p.cta?.segundos ?? 0);
+  return grupos
+    .map((g, i) => {
+      const ini = g[0].ini;
+      const sig = grupos[i + 1]?.[0].ini ?? total;
+      // mínimo ~0.8 s en pantalla para poder leer, sin pisar el siguiente
+      const fin = Math.min(Math.max(g[g.length - 1].fin, ini + 0.8), sig, total);
+      const texto = g.map((w) => w.t).join(" ");
+      return `${i + 1}\n${tc(ini)} --> ${tc(fin)}\n${enLineas(texto)}\n`;
+    })
+    .join("\n");
+}
+
 // ───────────────────────── Revisión de choques ─────────────────────────
 // Cajas aproximadas de cada elemento en pantalla (px) según las plantillas de components/Graficos.tsx.
 // Si cambias el tamaño o la posición de una plantilla, ajusta aquí su caja.

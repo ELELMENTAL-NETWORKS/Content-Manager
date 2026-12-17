@@ -67,7 +67,7 @@ Cuando el creador diga "edita este vídeo" (o suba un bruto), sigue siempre este
 3. **Voz.** Limpieza midiendo antes de filtrar y normalización (`references/sonido-y-sfx.md`). Entrega un A/B al mismo volumen si has tocado el sonido.
 4. **Zooms y movimiento.** Los del plan, con `references/transiciones-y-zoom.md`.
 5. **Motion graphics.** Los del plan, con `references/motion-graphics.md`, `references/diseno-visual.md` y `references/motor-graficos.md`. **Punto de control:** en cada serie de gráficos parecidos, aprueba el primero antes de hacer el resto.
-6. **Subtítulos.** Los de énfasis del plan y, según el formato, el resto (`references/subtitulos.md`). Siempre se genera además el `.srt` para YouTube.
+6. **Subtítulos.** Los de énfasis del plan y, según el formato, el resto (`references/subtitulos.md`). Siempre se entrega además el `.srt` para YouTube: lo genera solo `receta.mjs render` (o `receta.mjs srt`) desde la misma receta, así que coincide con cada render. No lo armes a mano ni con otro script.
 7. **Efectos de sonido y música.** SFX del plan con `references/sonido-y-sfx.md`; notas de música con `references/musica.md`.
 8. **Revisión.** Hoja de contactos de todos los gráficos y vista previa completa (`references/revision-y-calidad.md`). Comprueba que se ejecutó todo lo del plan. **Punto de control:** el creador revisa por tramos. Aplica cada cambio volviendo a la fase que toca. Solo el creador cierra esta fase.
 9. **Entrega.** Kit por capas para CapCut (`references/entrega-capcut.md`).

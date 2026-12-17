@@ -3,14 +3,15 @@
 //   node scripts/receta.mjs nueva   <id-pieza>                      crea proyectos/<id>/edicion.json (un tramo = todo el original)
 //   node scripts/receta.mjs revisar <edicion.json>                  compila + revisión de choques → proyectos/<id>/qa/choques.md
 //   node scripts/receta.mjs ver     <edicion.json> <seg> [<seg>…]   fotogramas sueltos (segundos de la línea FINAL) → trabajo/vista_<seg>.jpg
-//   node scripts/receta.mjs render  <edicion.json> [salida.mp4]     revisa y, si no hay errores, renderiza una sola vez
+//   node scripts/receta.mjs render  <edicion.json> [salida.mp4]     revisa y, si no hay errores, renderiza una sola vez (+ .srt al lado)
+//   node scripts/receta.mjs srt     <edicion.json> [salida.srt]     solo el .srt para YouTube (sin renderizar)
 //
 // `revisar` termina con código 1 si hay errores: `render` no arranca con textos encimados ni anclas rotas.
 import { spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { compilar, revisarChoques } from "../src/receta/receta.ts";
+import { compilar, revisarChoques, generarSrt } from "../src/receta/receta.ts";
 
 const aqui = path.dirname(fileURLToPath(import.meta.url));
 const motion = path.resolve(aqui, "..");
@@ -112,6 +113,17 @@ if (cmd === "nueva") {
   const r = spawnSync(npx, ["remotion", "render", "ReelEditado", rel(salida), `--props=${rel(propsTmp)}`, "--log=error"], { cwd: motion, stdio: "inherit", shell: process.platform === "win32" });
   if (r.status !== 0) process.exit(r.status ?? 1);
   console.log(`Render listo en ${Math.round((Date.now() - t0) / 1000)} s: ${salida}`);
+  // El .srt sale de la misma receta: siempre coincide con este render.
+  const srt = salida.replace(/\.mp4$/i, ".srt");
+  writeFileSync(srt, generarSrt(props));
+  console.log(`Subtítulos para YouTube: ${srt}`);
+} else if (cmd === "srt") {
+  const { props } = revisar(arg1, { silencioso: true });
+  const pieza = carpetaPieza(arg1);
+  const srt = path.resolve(resto[0] ?? path.join(pieza, "entrega", `${path.basename(pieza)}.srt`));
+  mkdirSync(path.dirname(srt), { recursive: true });
+  writeFileSync(srt, generarSrt(props));
+  console.log(`Subtítulos para YouTube: ${srt}`);
 } else {
   console.log("Uso: node scripts/receta.mjs nueva|revisar|ver|render … (ver cabecera del archivo)");
   process.exit(2);

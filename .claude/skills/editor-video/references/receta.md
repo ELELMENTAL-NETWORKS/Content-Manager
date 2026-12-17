@@ -21,7 +21,7 @@ El worker, antes de despertarte con un bruto nuevo, ya dejó:
    - **Términos mal transcritos**: `correcciones` (`{ "Cloud": "Claude" }`), nunca editando `captions.json` a mano.
 3. `node scripts/receta.mjs revisar proyectos/<id>/edicion.json` → `qa/choques.md`. Detecta textos encimados (subtítulo, letreros, b-roll con texto, lista, cierre), anclas que no existen, tramos rotos, cosas que tapan la cara en gancho y cierre, y letreros que no dan tiempo a leerse. **Con errores no se renderiza.** Corrige la receta y repite (es instantáneo).
 4. `node scripts/receta.mjs ver proyectos/<id>/edicion.json 12.5 47 85` → fotogramas sueltos (segundos de la línea FINAL) en `trabajo/vista_*.jpg`. Úsalo para revisar gráficos; **no hagas renders de prueba**.
-5. `node scripts/receta.mjs render proyectos/<id>/edicion.json` → **un solo render**, a `entrega/<id>.mp4`. Revisa de nuevo antes de renderizar.
+5. `node scripts/receta.mjs render proyectos/<id>/edicion.json` → **un solo render**, a `entrega/<id>.mp4`, y al lado `entrega/<id>.srt` para YouTube (se regenera en cada render; quita muletillas y palabras cortadas que hayan quedado). Revisa de nuevo antes de renderizar. Solo el `.srt`, sin render: `node scripts/receta.mjs srt proyectos/<id>/edicion.json`.
 
 ## Cambios del creador ("en el segundo 47 se enciman…")
 

@@ -26,7 +26,7 @@
 1. Whisper no capta repeticiones ni tropiezos ("de agentes de agentes"), y alarga palabras: los cortes finos caen mal. Gemini sí los oye, pero sus tiempos no son exactos.
 2. El editor cortó un remate improvisado valioso del CTA (ya en calibración).
 3. Letreros horneados en b-roll reutilizados (b-roll 05) que el plan quería quitar.
-4. El `.srt` lo genera el editor con un script suelto; no se regenera al re-renderizar.
+4. ~~El `.srt` lo genera el editor con un script suelto; no se regenera al re-renderizar.~~ ✅ 2026-12-17: `receta.mjs render` escribe `entrega/<id>.srt` desde la receta compilada en cada render (`generarSrt` en `motion/src/receta/receta.ts`; también `receta.mjs srt`). Máx. 2 líneas de 42 caracteres, corta en punto, pausas y costuras; quita "eh" y palabras cortadas ("de--").
 5. Normalización de volumen (−14 LUFS) aún no está en el camino de la receta.
 
 ## Siguiente (aprobado por Eric el 2026-12-16: "si me parece bien")
@@ -38,7 +38,7 @@
    - **Medido 2026-12-17 y descartado en la laptop:** 5 s de video tardan 80 s a 1080 y 79 s a 540 (ni con 4 hilos baja de 72 s). Con una copia de 540 px además de salida a 540: 64 s (−20 %). El cuello no son los píxeles: ~200 ms por fotograma en sacar la imagen del proxy (`OffthreadVideo`) contra 73 ms de captura, más ~20 s fijos de empaquetado. Además Gemini necesita la copia a 1080 para leer letreros, así que el render de revisión no puede ser de 540. **Conclusión: la palanca es más núcleos (Vultr), no menos resolución.** Ideas pendientes: probar el `<Video>` de `@remotion/media` en vez de `OffthreadVideo`; re-renderizar solo el tramo corregido.
 3. Recortar tiempo de agentes: el editor no revisa 12 fotogramas (ya lo cubre la revisión de choques); el QA se apoya en Gemini + choques.
 
-**Servidor Vultr: ✅ worker corriendo ahí desde 2026-12-17** (latido confirmado; worker de la laptop apagado y su arranque automático movido a `worker/arranque-windows-desactivado/`). Textos de la app cambiados de "tu PC" a "el servidor" (sin publicar aún). Pendiente: confirmar que el servidor tenga `transcribir.mjs` con Scribe + `ELEVENLABS_API_KEY`, prueba completa subiendo un video, medir render ahí.
+**Servidor Vultr: ✅ worker corriendo ahí desde 2026-12-17** (latido confirmado; worker de la laptop apagado y su arranque automático movido a `worker/arranque-windows-desactivado/`). Textos de la app cambiados de "tu PC" a "el servidor" (publicado 2026-12-17, commit bd6c8bf, Vercel OK). Pendiente: confirmar que el servidor tenga `transcribir.mjs` con Scribe + `ELEVENLABS_API_KEY`, prueba completa subiendo un video, medir render ahí.
 
 **Servidor Vultr (Eric quiere integrarlo)**
 - Sirve para render (escala con núcleos), proxy y disponibilidad 24/7. No acelera el tiempo de los agentes ni Whisper sin GPU.
