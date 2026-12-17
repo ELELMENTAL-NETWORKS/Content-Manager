@@ -4,6 +4,7 @@
 #  2. Descarga el Chrome de Remotion la primera vez.
 #  3. Arranca el worker (docker lo reinicia si se cae).
 set -eu
+umask 002   # archivos editables por el grupo deploy (los despliegues los actualizan)
 CM=/cm/content-manager
 
 # Las variables llegan por env_file de compose (/srv/elemental/secrets/content-manager.env), no por worker/.env.
