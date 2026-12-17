@@ -6,7 +6,8 @@
 set -eu
 CM=/cm/content-manager
 
-[ -f "$CM/worker/.env" ] || { echo "Falta worker/.env (montado desde /srv/elemental/secrets/content-manager.env)" >&2; exit 1; }
+# Las variables llegan por env_file de compose (/srv/elemental/secrets/content-manager.env), no por worker/.env.
+[ -n "${SUPABASE_URL:-}" ] || { echo "Faltan las variables (env_file /srv/elemental/secrets/content-manager.env)" >&2; exit 1; }
 [ -d /cm/.claude ] || echo "Aviso: no existe /cm/.claude (skill content-manager y subagentes): los agentes no tendrán sus instrucciones" >&2
 if [ -z "${CLAUDE_CODE_OAUTH_TOKEN:-}${ANTHROPIC_API_KEY:-}" ] && [ ! -f "$HOME/.claude/.credentials.json" ]; then
   echo "Aviso: Claude Code sin sesión (CLAUDE_CODE_OAUTH_TOKEN o ANTHROPIC_API_KEY en el .env): los trabajos con agentes fallarán" >&2
@@ -26,4 +27,4 @@ deps "$CM/motion"
 
 mkdir -p "$CM/worker/logs" "$CM/worker/respaldos" "$CM/brutos" "$CM/proyectos"
 cd "$CM/worker"
-exec node --env-file=.env index.mjs
+exec node index.mjs

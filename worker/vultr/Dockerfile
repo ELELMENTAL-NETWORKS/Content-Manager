@@ -8,7 +8,7 @@ ENV DEBIAN_FRONTEND=noninteractive TZ=America/Mexico_City LANG=C.UTF-8
 RUN apt-get update && apt-get install -y --no-install-recommends \
       ca-certificates curl git tzdata \
       ffmpeg fonts-dejavu-core fonts-noto-color-emoji \
-      python3 python3-pip python3-numpy \
+      python3 python3-pip python3-numpy python-is-python3 \
       build-essential cmake \
       libnss3 libdbus-1-3 libatk1.0-0 libgbm-dev libasound2 libxrandr2 libxkbcommon-dev libxfixes3 \
       libxcomposite1 libxdamage1 libatk-bridge2.0-0 libpango-1.0-0 libcairo2 libcups2 \

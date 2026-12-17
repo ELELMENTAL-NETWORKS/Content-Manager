@@ -17,7 +17,6 @@ services:
       BASH_MAX_TIMEOUT_MS: "3600000"
     volumes:
       - /srv/elemental/data/content-manager/raiz:/cm
-      - /srv/elemental/secrets/content-manager.env:/cm/content-manager/worker/.env:ro
       - claude_home:/home/node/.claude
     shm_size: 1gb
     deploy:
