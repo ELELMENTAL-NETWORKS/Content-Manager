@@ -27,7 +27,9 @@
 2. El editor cortó un remate improvisado valioso del CTA (ya en calibración).
 3. Letreros horneados en b-roll reutilizados (b-roll 05) que el plan quería quitar.
 4. ~~El `.srt` lo genera el editor con un script suelto; no se regenera al re-renderizar.~~ ✅ 2026-12-17: `receta.mjs render` escribe `entrega/<id>.srt` desde la receta compilada en cada render (`generarSrt` en `motion/src/receta/receta.ts`; también `receta.mjs srt`). Máx. 2 líneas de 42 caracteres, corta en punto, pausas y costuras; quita "eh" y palabras cortadas ("de--").
-5. Normalización de volumen (−14 LUFS) aún no está en el camino de la receta.
+5. ~~Normalización de volumen (−14 LUFS) aún no está en el camino de la receta.~~ ✅ 2026-12-17: `receta.mjs render` normaliza en dos pasadas (loudnorm, objetivo −14 LUFS, TP pedido −1.5 para quedar ≤ −1 dBTP tras AAC), `-c:v copy`, ~5 s, reemplaza el archivo. Prueba: −14.84 → −13.6 LUFS, pico −1.31 dBTP. Motivo: en la prueba-4 en Vultr el editor normalizó a mano y dejó 3 copias del video. **2026-12-18: reemplazada por ganancia fija + limitador (ver "Normalización decidida" abajo); subida a `main`.**
+
+**Prueba completa en Vultr (2026-12-17, pieza `2026-12-17_prueba-4`, 34.7 s):** bajar de R2 ✓, proxy 87 s, transcripción Scribe 1 s ✓, render ~4 min 40 s (laptop ~7–8 min estimado), QA 1 min 40 s, render subido a R2 ✓.
 
 ## Siguiente (aprobado por Eric el 2026-12-16: "si me parece bien")
 **Opción A: sacar lo pesado de la laptop**
@@ -48,6 +50,16 @@
 - **Pendiente de Eric:** abrir la cuenta de Vultr. No se contrata ni se gasta sin su visto bueno.
 
 Meta estimada (no medida): de ~2 h a 30–45 min por video.
+
+## Agenda para la siguiente sesión (Eric, 2026-12-17; contexto anterior saturado)
+**✅ Normalización decidida (2026-12-18).** A/B con `2026-12-16_equipo-de-agentes-v2` (archivos en `proyectos/2026-12-16_equipo-de-agentes-v2/trabajo/ab_volumen/`). A = loudnorm actual: cayó a modo dinámico, LRA 2.8 → 2.2 y pico −0.7 dBTP (fuera de tope). B = ganancia fija + `alimiter` (techo −2.5 dBFS, sobremuestreo 192 kHz): −14.2 LUFS, pico −2.3 dBTP, LRA 2.5. **Eric eligió B.** `normalizarVolumen` en `receta.mjs` ya usa B, con segunda pasada automática si el limitador deja el volumen >0.3 dB corto. Subido a `main` el 2026-12-18.
+
+**A. Estilo de edición de la marca (calidad):** a Eric le faltan recursos gráficos, animaciones y efectos visuales; "no se ve un video de calidad". Afinar el estilo: biblioteca de motion graphics/transiciones/efectos, referencias, y que el editor los use. Video de muestra: `2026-12-17_prueba-4` (en REVISION; preguntas abiertas: listas a pantalla completa tapan la cara 11 s; tipo `herramienta-gratis` y segmento 28–35 deducidos).
+
+**B. Módulos nuevos de la app:**
+1. **Clientes (empresas o marcas personales):** definir el brief para dar el servicio a otras empresas, no solo a la marca de Eric (perfil, branding, estilo, voz, redes por cliente).
+2. **Estilos de edición por marca:** editar y generar desde la app el estilo de edición de cada marca para sus videos nuevos.
+3. **Terminar funciones:** chats de la app para pedir cambios usando Claude vía OpenRouter (que las personas usen Claude dentro de la app), etc.
 
 ## Después
 - Fase 2: reproductor en la app con "Nota aquí" y controles rápidos.

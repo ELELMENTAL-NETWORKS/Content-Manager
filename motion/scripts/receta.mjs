@@ -3,12 +3,12 @@
 //   node scripts/receta.mjs nueva   <id-pieza>                      crea proyectos/<id>/edicion.json (un tramo = todo el original)
 //   node scripts/receta.mjs revisar <edicion.json>                  compila + revisión de choques → proyectos/<id>/qa/choques.md
 //   node scripts/receta.mjs ver     <edicion.json> <seg> [<seg>…]   fotogramas sueltos (segundos de la línea FINAL) → trabajo/vista_<seg>.jpg
-//   node scripts/receta.mjs render  <edicion.json> [salida.mp4]     revisa y, si no hay errores, renderiza una sola vez (+ .srt al lado)
+//   node scripts/receta.mjs render  <edicion.json> [salida.mp4] [--sin-normalizar]   revisa, renderiza una sola vez, deja la voz a −14 LUFS / −1 dBTP y el .srt al lado
 //   node scripts/receta.mjs srt     <edicion.json> [salida.srt]     solo el .srt para YouTube (sin renderizar)
 //
 // `revisar` termina con código 1 si hay errores: `render` no arranca con textos encimados ni anclas rotas.
 import { spawnSync } from "node:child_process";
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { compilar, revisarChoques, generarSrt } from "../src/receta/receta.ts";
@@ -16,7 +16,7 @@ import { compilar, revisarChoques, generarSrt } from "../src/receta/receta.ts";
 const aqui = path.dirname(fileURLToPath(import.meta.url));
 const motion = path.resolve(aqui, "..");
 const raiz = path.resolve(motion, "..");
-const [cmd, arg1, ...resto] = process.argv.slice(2);
+const [cmd, arg1, ...resto] = process.argv.slice(2).filter((a) => !a.startsWith("--"));
 
 const leer = (f) => JSON.parse(readFileSync(f, "utf8"));
 const carpetaPieza = (receta) => path.dirname(path.resolve(receta));
@@ -24,6 +24,52 @@ const fmt = (t) => (t === undefined ? "—" : `${Math.floor(t / 60)}:${(t % 60).
 const npx = process.platform === "win32" ? "npx.cmd" : "npx";
 // Rutas relativas a motion/: en Windows (shell) una ruta con espacios ("Capital Morgan") se parte.
 const rel = (f) => path.relative(motion, f);
+
+/**
+ * Volumen al estándar del creador (perfil-creador.md y references/sonido-y-sfx.md): −14 LUFS integrados,
+ * pico real −1 dBTP. Eric eligió en A/B (2026-12-18) NO usar loudnorm para corregir: cuando no le alcanza el
+ * margen de pico cae a modo dinámico y aplana la voz. En su lugar: se mide con loudnorm, se aplica UNA ganancia
+ * fija (`volume`) y un limitador (`alimiter`, sobremuestreado a 192 kHz) que solo recorta los golpes más fuertes.
+ * Techo del limitador −2.5 dBFS: el AAC sube el pico real ~1 dB y el tope es −1 dBTP. La imagen se copia
+ * tal cual (-c:v copy): tarda segundos. Reemplaza el archivo: queda UN solo video en entrega/.
+ */
+function normalizarVolumen(video) {
+  const OBJ = { I: -14, TP: -1, TECHO_DB: -2.5 };
+  const filtro = `loudnorm=I=${OBJ.I}:TP=-1.5:LRA=11`; // solo para medir
+  const techo = Math.pow(10, OBJ.TECHO_DB / 20).toFixed(3);
+  const medir = (f) => {
+    const m = spawnSync("ffmpeg", ["-hide_banner", "-nostats", "-i", f, "-vn", "-af", `${filtro}:print_format=json`, "-f", "null", "-"], { encoding: "utf8" });
+    const j = (m.stderr ?? "").match(/\{[^{}]*"input_i"[^{}]*\}/);
+    return j ? JSON.parse(j[0]) : null;
+  };
+  const t0 = Date.now();
+  const m = medir(video);
+  if (!m) {
+    console.error("No pude medir el volumen (¿el video no tiene audio?): se deja sin normalizar.");
+    return;
+  }
+  const tmp = video.replace(/\.mp4$/i, "._normalizando.mp4");
+  const aplicar = (g) => {
+    const af = `aresample=192000,volume=${g.toFixed(2)}dB,alimiter=limit=${techo}:attack=5:release=50:level=0,aresample=48000`;
+    return spawnSync("ffmpeg", ["-y", "-v", "error", "-i", video, "-map", "0", "-c:v", "copy", "-af", af, "-ar", "48000", "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", tmp], { stdio: "inherit" }).status === 0;
+  };
+  // El limitador le quita algo de volumen al recortar picos: si quedó corto, segunda pasada desde el original con lo que falta.
+  let ganancia = OBJ.I - Number(m.input_i);
+  let d = aplicar(ganancia) ? medir(tmp) : null;
+  if (d && OBJ.I - Number(d.input_i) > 0.3) {
+    ganancia += OBJ.I - Number(d.input_i);
+    d = aplicar(ganancia) ? medir(tmp) : null;
+  }
+  if (!d) {
+    rmSync(tmp, { force: true });
+    console.error("ffmpeg falló al normalizar: se deja el render sin normalizar.");
+    return;
+  }
+  renameSync(tmp, video);
+  ganancia = ganancia.toFixed(2);
+  console.log(`Volumen: ${m.input_i} → ${d?.input_i ?? "?"} LUFS (ganancia ${ganancia} dB), pico ${d?.input_tp ?? "?"} dBTP, dinámica ${m.input_lra} → ${d?.input_lra ?? "?"} LU (objetivo ${OBJ.I} LUFS / ≤${OBJ.TP} dBTP) en ${Math.round((Date.now() - t0) / 1000)} s`);
+  if (d && Number(d.input_tp) > OBJ.TP) console.error(`Aviso: el pico quedó en ${d.input_tp} dBTP, arriba de ${OBJ.TP}. Baja TECHO_DB.`);
+}
 
 function revisar(archivo, { silencioso = false } = {}) {
   const receta = leer(archivo);
@@ -113,6 +159,7 @@ if (cmd === "nueva") {
   const r = spawnSync(npx, ["remotion", "render", "ReelEditado", rel(salida), `--props=${rel(propsTmp)}`, "--log=error"], { cwd: motion, stdio: "inherit", shell: process.platform === "win32" });
   if (r.status !== 0) process.exit(r.status ?? 1);
   console.log(`Render listo en ${Math.round((Date.now() - t0) / 1000)} s: ${salida}`);
+  if (!process.argv.includes("--sin-normalizar")) normalizarVolumen(salida);
   // El .srt sale de la misma receta: siempre coincide con este render.
   const srt = salida.replace(/\.mp4$/i, ".srt");
   writeFileSync(srt, generarSrt(props));

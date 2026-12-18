@@ -25,7 +25,7 @@ Prueba de calidad: escucha los SFX solos, la música sola y la voz sola. Si los 
 
 ## La voz
 - **Mide el ruido por bandas antes de filtrar.** Nunca apliques un "mejorador de voz" genérico: suena a IA de podcast. Si todo el ruido es retumbe grave, un corte de graves (~75 Hz, pendiente fuerte) lo resuelve sin tocar la voz; un reductor espectral solo si el margen señal/ruido en la zona de la voz (1-8 kHz) es bajo, porque mete artefactos.
-- Compresión suave y normalización a **−14 LUFS / −1 dBTP** (estándar de YouTube) en dos pasadas, con limitador final.
+- Compresión suave y normalización a **−14 LUFS / −1 dBTP** (estándar de YouTube): **ganancia fija + limitador solo de picos, nunca loudnorm en modo dinámico** (Eric lo eligió en A/B el 2026-12-18: loudnorm aplana la voz cuando no le alcanza el margen de pico). **Desde 2026-12-17 la normalización la hace sola `receta.mjs render`** sobre el video final (reemplaza el archivo, no deja copias): no normalices después del render ni crees `_final`/`_sin-normalizar`. El render imprime la medición (`Volumen: … LUFS, pico … dBTP`); revísala.
 - Micro-fundidos de unos milisegundos en cada corte de voz para que no haya chasquidos.
 - Si has tocado la voz, entrega un A/B al mismo volumen para que el creador compare.
 - Si la normalización no llega al objetivo, revisa la fuente (saturación, ruido) antes de forzarla.
