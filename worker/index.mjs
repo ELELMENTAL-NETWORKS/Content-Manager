@@ -37,6 +37,8 @@ const ENV = {
   origenes: (process.env.APP_ORIGINS || "http://localhost:3000").split(",").map((s) => s.trim()).filter(Boolean),
   herramientas: process.env.CLAUDE_ALLOWED_TOOLS ||
     "Read Glob Grep Write Edit WebSearch WebFetch Agent Task Skill TodoWrite " +
+    // Conectores de recursos (Eric, 2026-12-18): Envato Elements y LottieFiles. Requieren login OAuth una vez en el servidor (claude mcp login <nombre>).
+    "mcp__envato__* mcp__lottiefiles__* mcp__lottie-creator__* " +
     ["ffmpeg", "ffprobe", "node", "npx remotion", "npm run", "python", "python3", "py", "ls", "mkdir"]
       // Mismas reglas para Bash y PowerShell: en modo -p en Windows, Claude Code solo ofrece PowerShell (comprobado 2026-12-15).
       .flatMap((c) => [`Bash(${c}:*)`, `PowerShell(${c}:*)`]).join(" "),
