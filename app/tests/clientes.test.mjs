@@ -1,0 +1,149 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFile, readdir } from 'node:fs/promises';
+import { PGlite } from '@electric-sql/pglite';
+const ids = {
+  propietario:'11111111-1111-4111-8111-111111111111', administrador:'22222222-2222-4222-8222-222222222222', editor:'33333333-3333-4333-8333-333333333333',
+  consulta:'44444444-4444-4444-8444-444444444444', ajeno:'66666666-6666-4666-8666-666666666666',
+  sol_admin:'77777777-7777-4777-8777-777777777777', sol_op:'88888888-8888-4888-8888-888888888888', sin_verificar:'99999999-9999-4999-8999-999999999999',
+};
+test('Cuentas, clientes, brief y onboarding con permisos reales', async t => {
+  const db = new PGlite(); t.after(()=>db.close());
+  await db.exec(`create role authenticated;create role anon;create role service_role bypassrls;
+    create schema auth;create table auth.users(id uuid primary key,email text,email_confirmed_at timestamptz);
+    create function auth.jwt() returns jsonb language sql stable as $$select coalesce(nullif(current_setting('request.jwt.claims',true),''),'{}')::jsonb$$;
+    create function auth.uid() returns uuid language sql stable as $$select (auth.jwt()->>'sub')::uuid$$;
+    create function auth.role() returns text language sql stable as $$select auth.jwt()->>'role'$$;
+    grant usage on schema auth to authenticated,anon,service_role;
+    create schema capital_morgan;grant usage on schema capital_morgan to authenticated,anon,service_role;
+    create publication supabase_realtime;set search_path=capital_morgan,public;`);
+  const folder=new URL('../supabase/migrations/',import.meta.url);
+  for(const file of (await readdir(folder)).filter(f=>/^000[1-6]_/.test(f)).sort()){
+    const sql=(await readFile(new URL(file,folder),'utf8')).replace(/create extension if not exists pgcrypto;/gi,'').replaceAll('set search_path = public','set search_path = capital_morgan');
+    await db.exec(sql);
+  }
+  const correo=n=>`${n.replace('_','-')}@example.com`;
+  for(const [name,id] of Object.entries(ids)) await db.query(`insert into auth.users values($1,$2,${name==='sin_verificar'?'null':'now()'})`,[id,correo(name)]);
+  await db.exec(`insert into capital_morgan.admins values('propietario@example.com');grant all on all tables in schema capital_morgan to authenticated,service_role;grant all on all sequences in schema capital_morgan to authenticated,service_role;`);
+  await db.exec(await readFile(new URL('0007_equipo_y_permisos.sql',folder),'utf8'));
+  await db.exec(`insert into capital_morgan.miembros(id,email,rol,nombre) values
+    ('${ids.administrador}','administrador@example.com','administrador','Admin'),('${ids.editor}','editor@example.com','editor','Edi'),('${ids.consulta}','consulta@example.com','consulta','')`);
+  await db.exec(`insert into capital_morgan.piezas(id,titulo) values('2026-12-18_pieza-cm','Pieza de Capital Morgan')`);
+  await db.exec(await readFile(new URL('0008_clientes_brief_onboarding.sql',folder),'utf8'));
+  async function como(rol) { await db.exec('reset role'); await db.query(`select set_config('request.jwt.claims',$1,false)`,[JSON.stringify(rol && rol!=='anon'?{sub:ids[rol],role:'authenticated',email:correo(rol)}:{role:'anon'})]); if(rol==='anon') await db.exec('set role anon'); else if(rol) await db.exec('set role authenticated'); }
+  const query=(sql,params=[])=>db.query(sql,params);
+  const scalar=async(sql,params=[])=>Object.values((await query(sql,params)).rows[0])[0];
+  const principal=await scalar(`select id from capital_morgan.cuentas where principal`);
+  let sol, clienteSol, clienteCm, token;
+
+  await t.test('Capital Morgan es la cuenta principal con su equipo actual',async()=>{
+    await como('administrador');
+    assert.deepEqual((await query(`select nombre,rol from capital_morgan.mis_cuentas()`)).rows,[{nombre:'Capital Morgan',rol:'admin'}]);
+    await como('editor');assert.equal(await scalar(`select rol from capital_morgan.mis_cuentas()`),'operador');
+    await como('consulta');assert.equal(await scalar(`select count(*)::int from capital_morgan.mis_cuentas()`),0);
+  });
+  await t.test('Solo el superadmin crea cuentas e invita a su primer admin',async()=>{
+    await como('administrador');await assert.rejects(query(`select capital_morgan.crear_cuenta('Agencia Sol')`),/Solo la administración/);
+    await como('propietario');sol=await scalar(`select capital_morgan.crear_cuenta('Agencia Sol','Plan 997')`);
+    await query(`select capital_morgan.preparar_invitacion_cuenta($1,'Sol-Admin@example.com','admin')`,[sol]);
+    await como('administrador');await assert.rejects(query(`select capital_morgan.preparar_invitacion_cuenta($1,'x@example.com','admin')`,[sol]),/Solo quien administra/);
+    await como('sol_admin');
+    assert.deepEqual(await scalar(`select capital_morgan.comprobar_invitaciones()`),{equipo:false,cuentas:1});
+    assert.equal(await scalar(`select capital_morgan.vincular_cuentas()`),1);
+    assert.deepEqual((await query(`select nombre,rol from capital_morgan.mis_cuentas()`)).rows,[{nombre:'Agencia Sol',rol:'admin'}]);
+  });
+  await t.test('El admin de la cuenta arma su equipo; un correo sin verificar no se vincula',async()=>{
+    await como('sol_admin');
+    await query(`select capital_morgan.preparar_invitacion_cuenta($1,'sol-op@example.com','operador')`,[sol]);
+    await query(`select capital_morgan.preparar_invitacion_cuenta($1,'sin-verificar@example.com','operador')`,[sol]);
+    await assert.rejects(query(`select capital_morgan.preparar_invitacion_cuenta($1,'sol-admin@example.com','operador')`,[sol]),/ya pertenece/);
+    await assert.rejects(query(`select capital_morgan.preparar_invitacion_cuenta($1,'x@example.com','admin')`,[principal]),/Solo quien administra/);
+    await como('sin_verificar');assert.equal(await scalar(`select capital_morgan.vincular_cuentas()`),0);
+    await como('sol_op');assert.equal(await scalar(`select capital_morgan.vincular_cuentas()`),1);
+    await assert.rejects(query(`select capital_morgan.preparar_invitacion_cuenta($1,'y@example.com','operador')`,[sol]),/Solo quien administra/);
+    await como('sol_admin');
+    const yo=await scalar(`select id from capital_morgan.miembros_cuenta where usuario_id=$1`,[ids.sol_admin]);
+    await assert.rejects(query(`select capital_morgan.gestionar_miembro_cuenta($1,'rol','operador')`,[yo]),/propio acceso/);
+    await como('propietario');await assert.rejects(query(`select capital_morgan.gestionar_miembro_cuenta($1,'rol','operador')`,[yo]),/al menos una persona administradora/);
+    await como('sol_admin');await assert.rejects(query(`select capital_morgan.actualizar_cuenta($1,'Agencia Sol','suspendida')`,[sol]),/Solo la administración/);
+    await query(`select capital_morgan.actualizar_cuenta($1,'Agencia Sol MX')`,[sol]);
+    assert.equal(await scalar(`select plan from capital_morgan.cuentas where id=$1`,[sol]),'Plan 997');
+  });
+  await t.test('Cada cuenta ve solo lo suyo; el superadmin ve todo',async()=>{
+    await como('sol_op');await assert.rejects(query(`insert into capital_morgan.clientes(cuenta_id,nombre,slug) values($1,'Café Norte','cafe-norte')`,[sol]),/row-level security/);
+    await como('sol_admin');clienteSol=await scalar(`insert into capital_morgan.clientes(cuenta_id,nombre,slug,tipo) values($1,'Café Norte','cafe-norte','empresa') returning id`,[sol]);
+    await assert.rejects(query(`insert into capital_morgan.clientes(cuenta_id,nombre,slug) values($1,'Intruso','intruso')`,[principal]),/row-level security/);
+    await como('administrador');clienteCm=await scalar(`insert into capital_morgan.clientes(cuenta_id,nombre,slug) values($1,'Café Norte CM','cafe-norte') returning id`,[principal]);
+    assert.equal(await scalar('select count(*)::int from capital_morgan.clientes'),1);
+    assert.equal(await scalar('select count(*)::int from capital_morgan.cuentas'),1);
+    assert.equal(await scalar(`select count(*)::int from capital_morgan.miembros_cuenta where cuenta_id=$1`,[sol]),0);
+    await assert.rejects(query(`select capital_morgan.marcar_paso_onboarding($1,'kickoff',true)`,[clienteSol]),/Sin permiso/);
+    await como('sol_admin');
+    assert.equal(await scalar('select count(*)::int from capital_morgan.clientes'),1);
+    assert.equal(await scalar('select count(*)::int from capital_morgan.piezas'),0);
+    await assert.rejects(query(`update capital_morgan.clientes set cuenta_id=$2 where id=$1`,[clienteSol,principal]),/row-level security|mover de cuenta/);
+    await assert.rejects(query(`update capital_morgan.clientes set slug='otro' where id=$1`,[clienteSol]),/no se puede cambiar/);
+    await assert.rejects(query(`update capital_morgan.clientes set onboarding='{"contrato":{"hecho":true}}' where id=$1`,[clienteSol]),/pasos de onboarding/);
+    await como('propietario');
+    assert.equal(await scalar('select count(*)::int from capital_morgan.clientes'),2);
+    assert.equal(await scalar('select count(*)::int from capital_morgan.mis_cuentas()'),2);
+  });
+  await t.test('El operador llena y marca; aprueba el admin de esa cuenta, no Capital Morgan',async()=>{
+    await como('sol_op');await query(`select capital_morgan.guardar_brief($1,'{"negocio_que":"Café de especialidad"}')`,[clienteSol]);
+    await assert.rejects(query(`update capital_morgan.briefs set estado='aprobado' where cliente_id=$1`,[clienteSol]),/permission denied|row-level/);
+    await assert.rejects(query(`select capital_morgan.guardar_brief($1,'{"Mala Clave":"x"}')`,[clienteSol]),/no válidas/);
+    await query(`select capital_morgan.marcar_paso_onboarding($1,'kickoff',true)`,[clienteSol]);
+    assert.equal(await scalar(`select onboarding->'kickoff'->>'por' from capital_morgan.clientes where id=$1`,[clienteSol]),'sol-op@example.com');
+    await assert.rejects(query(`select capital_morgan.cambiar_estado_brief($1,'aprobado')`,[clienteSol]),/Sin permiso/);
+    await assert.rejects(query(`select capital_morgan.crear_enlace_cliente($1)`,[clienteSol]),/Sin permiso/);
+    await como('administrador');await assert.rejects(query(`select capital_morgan.cambiar_estado_brief($1,'aprobado')`,[clienteSol]),/Sin permiso/);
+    await como('sol_admin');await query(`select capital_morgan.cambiar_estado_brief($1,'aprobado')`,[clienteSol]);
+    await como('sol_op');await assert.rejects(query(`select capital_morgan.guardar_brief($1,'{}')`,[clienteSol]),/ya está aprobado/);
+    await como('propietario');await query(`select capital_morgan.cambiar_estado_brief($1,'borrador')`,[clienteSol]);
+    await como('editor');await query(`select capital_morgan.guardar_brief($1,'{"negocio_que":"CM"}')`,[clienteCm]);
+    await como('consulta');await assert.rejects(query(`select capital_morgan.guardar_brief($1,'{}')`,[clienteCm]),/Sin permiso/);
+  });
+  await t.test('El enlace se entrega una vez y la app nunca ve su hash',async()=>{
+    await como('sol_admin');token=await scalar(`select capital_morgan.crear_enlace_cliente($1,30)`,[clienteSol]);
+    assert.match(token,/^[0-9a-f]{64}$/);
+    await assert.rejects(query('select token_hash from capital_morgan.enlaces_cliente'),/permission denied/);
+    assert.equal(await scalar(`select count(*)::int from capital_morgan.enlaces_cliente where estado='activo'`),1);
+    await como('sol_op');assert.equal(await scalar(`select count(*)::int from capital_morgan.enlaces_cliente`),0);
+  });
+  await t.test('El cliente final llena solo con enlace vigente, y enviar bloquea',async()=>{
+    await como('anon');
+    await assert.rejects(query('select * from capital_morgan.clientes'),/permission denied/);
+    await assert.rejects(query('select * from capital_morgan.cuentas'),/permission denied/);
+    await assert.rejects(query(`select capital_morgan.guardar_brief($1,'{}')`,[clienteSol]),/permission denied/);
+    await assert.rejects(query(`select capital_morgan.brief_publico($1)`,['0'.repeat(64)]),/no es válido/);
+    const brief=await scalar(`select capital_morgan.brief_publico($1)`,[token]);
+    assert.equal(brief.nombre,'Café Norte');assert.equal(brief.equipo,'Agencia Sol MX');assert.equal(brief.respuestas.negocio_que,'Café de especialidad');
+    await query(`select capital_morgan.guardar_brief_publico($1,'{"negocio_que":"Café y pan"}',false)`,[token]);
+    await assert.rejects(query(`select capital_morgan.guardar_brief_publico($1,$2,false)`,[token,JSON.stringify({x:'a'.repeat(100001)})]),/no válidas|check/);
+    assert.equal(await scalar(`select capital_morgan.guardar_brief_publico($1,'{"negocio_que":"Café y pan"}',true)`,[token]),'enviado');
+    await assert.rejects(query(`select capital_morgan.guardar_brief_publico($1,'{}',false)`,[token]),/ya fue enviado/);
+    await como('sol_admin');
+    assert.equal(await scalar(`select onboarding->'brief'->>'por' from capital_morgan.clientes where id=$1`,[clienteSol]),'Cliente');
+  });
+  await t.test('Nuevo enlace revoca el anterior; baja o cuenta suspendida cortan todo',async()=>{
+    await como('sol_admin');await query(`select capital_morgan.cambiar_estado_brief($1,'borrador')`,[clienteSol]);
+    const t1=await scalar(`select capital_morgan.crear_enlace_cliente($1,7)`,[clienteSol]);const t2=await scalar(`select capital_morgan.crear_enlace_cliente($1,7)`,[clienteSol]);
+    await como('anon');await assert.rejects(query(`select capital_morgan.brief_publico($1)`,[t1]),/no es válido/);
+    assert.equal((await scalar(`select capital_morgan.brief_publico($1)`,[t2])).estado,'borrador');
+    await como('propietario');
+    await assert.rejects(query(`select capital_morgan.actualizar_cuenta($1,'Capital Morgan','suspendida')`,[principal]),/principal no se puede suspender/);
+    await query(`select capital_morgan.actualizar_cuenta($1,'Agencia Sol MX','suspendida')`,[sol]);
+    await como('anon');await assert.rejects(query(`select capital_morgan.brief_publico($1)`,[t2]),/no es válido/);
+    await como('sol_admin');
+    assert.equal(await scalar('select count(*)::int from capital_morgan.clientes'),0);
+    assert.equal(await scalar('select count(*)::int from capital_morgan.mis_cuentas()'),0);
+    await como('propietario');await query(`select capital_morgan.actualizar_cuenta($1,'Agencia Sol MX','activa')`,[sol]);
+    await como('sol_admin');await query(`update capital_morgan.clientes set estado='baja' where id=$1`,[clienteSol]);
+    await como('anon');await assert.rejects(query(`select capital_morgan.brief_publico($1)`,[t2]),/no es válido/);
+  });
+  await t.test('Quien no es de ninguna cuenta no ve nada',async()=>{
+    await como('ajeno');
+    for(const tabla of ['clientes','cuentas','miembros_cuenta','briefs']) assert.equal(await scalar(`select count(*)::int from capital_morgan.${tabla}`),0);
+    await assert.rejects(query(`select capital_morgan.marcar_paso_onboarding($1,'kickoff',true)`,[clienteSol]),/Sin permiso/);
+  });
+});
