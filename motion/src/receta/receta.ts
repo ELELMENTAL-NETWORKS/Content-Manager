@@ -9,7 +9,7 @@
 //
 // Este archivo es puro (sin React ni Remotion): lo usan la composición ReelReceta y scripts/receta.mjs.
 import type { Caption } from "@remotion/captions";
-import { FORMATOS, SUBTITULO, ZONA_SEGURA } from "./medidas.ts";
+import { AIRE, FORMATOS, SUBTITULO, ZONA_SEGURA } from "./medidas.ts";
 
 // ───────────────────────── Tipos de la receta ─────────────────────────
 
@@ -35,7 +35,24 @@ export type OverlayReceta =
       /** si el b-roll trae texto quemado, dónde (y desde qué segundo del b-roll aparece): la revisión de choques lo cuenta como texto */
       textoPropio?: ZonaTexto | { zona: ZonaTexto; desde?: number; hasta?: number };
     })
-  | (Ventana & { tipo: "lista"; items: ItemLista[]; /** momento (en el original) en que entra cada ítem */ apariciones: Ancla[]; titulo?: string });
+  | (Ventana & { tipo: "lista"; items: ItemLista[]; /** momento (en el original) en que entra cada ítem */ apariciones: Ancla[]; titulo?: string })
+  /** Estilo aire: ventana de app (tarjeta de vidrio) con filas que entran una a una; `resaltar` = índice de la fila marcada */
+  | (Ventana & { tipo: "ventana"; titulo: string; ruta?: string; icono?: string; filas: FilaVentana[]; apariciones: Ancla[]; resaltar?: number })
+  /** Estilo aire: diagrama de equipo: tarjetas arriba → centro (chip escarlata) → tarjetas abajo; apariciones = [arriba, centro, abajo] */
+  | (Ventana & { tipo: "diagrama"; centro: string; rotulo?: string; arriba: string[]; abajo: string[]; apariciones: Ancla[]; pie?: string })
+  /** Estilo aire (v2): tarjeta grande con etiqueta, título (parte en cursiva) e ícono animado (Lottie) o miniatura */
+  | (Ventana & { tipo: "tarjeta" } & DatosTarjeta)
+  /** Estilo aire (v2): captura o grabación real dentro de un navegador/teléfono 3D. `inicio` = segundo de la grabación donde empieza */
+  | (Ventana & { tipo: "pantalla" } & DatosPantalla)
+  /** Estilo aire (v2): logo/ícono grande que entra con rebote y flota (p. ej. el símbolo de Claude al decir "Claude Code") */
+  | (Ventana & { tipo: "icono"; src: string; rotulo?: string });
+
+export type FilaVentana = { texto: string; etiqueta?: string };
+export type Estilo = "reticula" | "aire";
+export type DatosTarjeta = { etiqueta?: string; titulo: string; cursiva?: string; detalle?: string; lottie?: string; /** segundo de la animación donde arranca (salta el dibujado inicial) */ lottieInicio?: number; /** 1 = normal */ lottieVelocidad?: number; /** por defecto no se repite: se queda en el último cuadro */ lottieBucle?: boolean; imagen?: string; lado?: "izquierda" | "derecha" };
+export type DatosPantalla = { src: string; inicio?: number; url?: string; marco?: "navegador" | "telefono"; giro?: "izquierda" | "derecha"; /** ancho/alto de la fuente (por defecto 1350/630) */ proporcion?: number; enfoque?: { x: number; y: number; zoom: number } };
+/** Recursos globales del estilo aire: video de fondo de las páginas y textura de grano encima de todo */
+export type TexturasAire = { fondo?: string; grano?: string; granoOpacidad?: number; /** segundos del clip de grano (para repetirlo en bucle) */ granoDuracion?: number };
 
 export type Tramo = { desde: number; hasta: number; /** 1 = normal; 1.15 = 15 % más rápido (el audio conserva el tono) */ velocidad?: number };
 
@@ -52,6 +69,11 @@ export type Receta = {
   /** correcciones de palabras mal transcritas: { "Cloud": "Claude" } */
   correcciones?: Record<string, string>;
   palabrasClave?: string[];
+  /** estilo de plantillas; por defecto "reticula" (lo ya entregado no cambia) */
+  estilo?: Estilo;
+  /** estilo aire: palabras que van en cursiva serif en tinta (las palabrasClave van en cursiva escarlata) */
+  cursivas?: string[];
+  texturas?: TexturasAire;
   overlays: OverlayReceta[];
   zooms?: { desde: Ancla; hasta: Ancla; de: number; a: number }[];
   sfx?: { src: string; en: Ancla; volumen?: number }[];
@@ -73,7 +95,12 @@ export type Overlay =
   | (Base & { tipo: "dato"; valor: number; prefijo?: string; sufijo?: string; etiqueta: string; tono?: "acento" | "positivo" | "alerta"; fondoSolido?: boolean })
   | (Base & { tipo: "imagen"; src: string; pantallaCompleta?: boolean })
   | (Base & { tipo: "broll"; src: string; silenciar?: boolean; pantallaCompleta?: boolean; posicion?: "arriba-derecha" | "arriba-izquierda"; textoPropio?: ZonaTexto | { zona: ZonaTexto; desde?: number; hasta?: number } })
-  | (Base & { tipo: "lista"; items: ItemLista[]; apariciones: number[]; titulo?: string });
+  | (Base & { tipo: "lista"; items: ItemLista[]; apariciones: number[]; titulo?: string })
+  | (Base & { tipo: "ventana"; titulo: string; ruta?: string; icono?: string; filas: FilaVentana[]; apariciones: number[]; resaltar?: number })
+  | (Base & { tipo: "diagrama"; centro: string; rotulo?: string; arriba: string[]; abajo: string[]; apariciones: number[]; pie?: string })
+  | (Base & { tipo: "tarjeta" } & DatosTarjeta)
+  | (Base & { tipo: "pantalla" } & DatosPantalla)
+  | (Base & { tipo: "icono"; src: string; rotulo?: string });
 
 export type TramoCompilado = { fuenteDesde: number; fuenteHasta: number; salidaDesde: number; salidaHasta: number; velocidad: number };
 
@@ -85,6 +112,9 @@ export type Compilado = {
   duracionSegundos: number;
   captions: Caption[];
   palabrasClave?: string[];
+  estilo?: Estilo;
+  cursivas?: string[];
+  texturas?: TexturasAire;
   overlays: Overlay[];
   musica?: { src: string; volumen?: number } | null;
   sfx?: { src: string; desde: number; volumen?: number }[];
@@ -201,13 +231,13 @@ export function compilar(r: Receta): { props: Compilado; problemas: Problema[] }
     const w = ventana(o, donde);
     if (!w) return;
     const { desde: _d, hasta: _h, dura: _du, ...resto } = o as OverlayReceta & { dura?: number };
-    if (o.tipo === "lista") {
+    if ("apariciones" in o) {
       const apar = o.apariciones.map((a, k) => {
         const t0 = resolverOriginal(a, "ini", `${donde}, ítem ${k + 1}`);
         const t = t0 === null ? null : aFinal(t0, "entrada");
         return t === null ? 0 : Math.max(0, +(t - w.desde).toFixed(3));
       });
-      overlays.push({ ...(resto as Omit<Extract<OverlayReceta, { tipo: "lista" }>, "desde" | "hasta" | "dura">), ...w, apariciones: apar } as Overlay);
+      overlays.push({ ...resto, ...w, apariciones: apar } as Overlay);
     } else {
       overlays.push({ ...resto, ...w } as Overlay);
     }
@@ -250,6 +280,9 @@ export function compilar(r: Receta): { props: Compilado; problemas: Problema[] }
     duracionSegundos: inicioCierre,
     captions,
     palabrasClave: r.palabrasClave,
+    estilo: r.estilo ?? "reticula",
+    cursivas: r.cursivas,
+    texturas: r.texturas,
     overlays,
     musica: r.musica ?? null,
     sfx,
@@ -355,7 +388,8 @@ export function elementosEnPantalla(p: Compilado): Elemento[] {
 
   // Subtítulos: bloques de habla (huecos < 1 s se unen) + cola de 400 ms, menos las ventanas ocultas.
   const altoSub = SUBTITULO.tamano * SUBTITULO.interlineado * 2;
-  const cajaSub: Caja = { x: Z.lados, y: H * SUBTITULO.posicion - 70, w: util, h: altoSub };
+  const aireActivo = p.estilo === "aire";
+  const cajaSub: Caja = aireActivo ? { x: Z.lados, y: AIRE.tituloY - 10, w: util, h: AIRE.tituloAlto } : { x: Z.lados, y: H * SUBTITULO.posicion - 70, w: util, h: altoSub };
   const bloques: Base[] = [];
   for (const c of p.captions) {
     const a = c.startMs / 1000;
@@ -413,7 +447,21 @@ export function elementosEnPantalla(p: Compilado): Elemento[] {
         }
         break;
       }
+      case "ventana":
+      case "diagrama":
+      case "tarjeta":
+      case "pantalla":
+      case "icono":
+        // páginas del estilo aire: dejan libre la franja de títulos (arriba) y ponen su contenido debajo
+        els.push({ nombre: `${o.tipo} (fondo)`, ...t, caja: pantalla, clase: "tapa" });
+        els.push({ nombre: `${o.tipo} "${o.tipo === "ventana" || o.tipo === "tarjeta" ? o.titulo : o.tipo === "diagrama" ? o.centro : o.src.split("/").pop()}"`, ...t, caja: { x: Z.lados, y: AIRE.contenidoY, w: util, h: H - AIRE.contenidoY - Z.abajo }, clase: "texto" });
+        break;
       case "lista": {
+        if (aireActivo) {
+          els.push({ nombre: "lista (fondo)", ...t, caja: pantalla, clase: "tapa" });
+          els.push({ nombre: `lista "${o.items.map((x) => x.texto).join(", ")}"`, ...t, caja: { x: Z.lados, y: AIRE.contenidoY, w: util, h: H - AIRE.contenidoY - Z.abajo }, clase: "texto" });
+          break;
+        }
         const alto = ((o.titulo ? 60 : 0) + o.items.length * 96 + (o.items.length - 1) * 18) * 0.94; // medido en render 2026-12-16
         els.push({ nombre: "lista (fondo)", ...t, caja: pantalla, clase: "tapa" });
         els.push({ nombre: `lista "${o.items.map((x) => x.texto).join(", ")}"`, ...t, caja: { x: Z.lados, y: H / 2 - alto / 2, w: util, h: alto }, clase: "texto" });

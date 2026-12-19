@@ -20,8 +20,10 @@ import { marca, FORMATOS, FPS } from "../marca";
 import { Subtitulos } from "../components/Subtitulos";
 import { TituloGancho, LowerThird, DatoClave, CierreCTA, ListaPasos, type ItemLista } from "../components/Graficos";
 
-import type { Compilado, Overlay, TramoCompilado } from "../receta/receta";
+import type { Compilado, Overlay } from "../receta/receta";
 import { compilar, esReceta, type Receta } from "../receta/receta";
+import { VideoPorTramos } from "../components/VideoPorTramos";
+import { ReelAire } from "./ReelAire";
 
 export type { Overlay } from "../receta/receta";
 /** Un empujón de escala en una ventana de tiempo; antes de "desde" vale "de", después de "hasta" se queda en "a". */
@@ -59,33 +61,6 @@ const ZoomDirigido: React.FC<{ children: React.ReactNode; zooms: Zoom[] }> = ({ 
     }
   }
   return <AbsoluteFill style={{ transform: `scale(${z})` }}>{children}</AbsoluteFill>;
-};
-
-/** Video base armado por tramos del original: cada tramo es un <Sequence> que lee la copia ligera desde su punto.
- * Sin archivos intermedios: un cambio de corte es cambiar un número en la receta. Fundido corto de audio en cada costura. */
-const VideoPorTramos: React.FC<{ src: string; tramos: TramoCompilado[]; fundidoMs: number }> = ({ src, tramos, fundidoMs }) => {
-  const { fps } = useVideoConfig();
-  const fFade = Math.max(1, Math.round((fundidoMs / 1000) * fps));
-  return (
-    <AbsoluteFill>
-      {tramos.map((t, i) => {
-        const from = Math.round(t.salidaDesde * fps);
-        const to = Math.round(t.salidaHasta * fps);
-        const dur = Math.max(1, to - from);
-        return (
-          <Sequence key={i} from={from} durationInFrames={dur} layout="none">
-            <OffthreadVideo
-              src={staticFile(src)}
-              trimBefore={Math.round(t.fuenteDesde * fps)}
-              playbackRate={t.velocidad}
-              volume={(f) => interpolate(f, [0, fFade, dur - fFade, dur], [0, 1, 1, 0], { extrapolateLeft: "clamp", extrapolateRight: "clamp" })}
-              style={{ position: "absolute", width: "100%", height: "100%", objectFit: "cover" }}
-            />
-          </Sequence>
-        );
-      })}
-    </AbsoluteFill>
-  );
 };
 
 const RenderOverlay: React.FC<{ o: Overlay }> = ({ o }) => {
@@ -132,7 +107,10 @@ const RenderOverlay: React.FC<{ o: Overlay }> = ({ o }) => {
   }
 };
 
-export const ReelEditado: React.FC<ReelProps> = ({ video, tramos, fundidoCorteMs, captions, palabrasClave, overlays, musica, sfx, cta, zoomSuave = true, zooms, cortes, ocultarSubtitulo, fundidoFinal, duracionSegundos }) => {
+/** Elige el juego de plantillas según el estilo de la receta (lo ya entregado sigue en Retícula). */
+export const ReelEditado: React.FC<ReelProps> = (props) => (props.estilo === "aire" ? <ReelAire {...props} /> : <ReelReticula {...props} />);
+
+const ReelReticula: React.FC<ReelProps> = ({ video, tramos, fundidoCorteMs, captions, palabrasClave, overlays, musica, sfx, cta, zoomSuave = true, zooms, cortes, ocultarSubtitulo, fundidoFinal, duracionSegundos }) => {
   const { fps, durationInFrames } = useVideoConfig();
   const frame = useCurrentFrame();
   const finCta = cta ? duracionSegundos : 0;

@@ -83,6 +83,8 @@ Iconos (estilo): trazo fino, un solo color (Carbon o Floral White, según el fon
 - Intensidad habitual: empezar a la mitad
 
 ## Estilo de motion
+- **ESTILO POR DEFECTO: «aire» (aprobado por Eric el 2026-12-19: «es buenísimo»).** Toda receta nueva de Capital Morgan lleva `"estilo": "aire"`. Ficha completa: `marcas/capital-morgan/ESTILO.md` (manda sobre lo de abajo en todo lo visual). Video de referencia aprobado: `proyectos/2026-12-16_equipo-de-agentes-v2/muestra-aire-v2/muestra-aire-v2.mp4` (receta `muestra-aire-v2/edicion.json`: cópiala como punto de partida). Referencia de estilo: reel de **Alex M** (`referencias/_reels-eric-2026-12-18/ANALISIS.md`). Decisiones: dinámico y energético; **se abre la regla del 10 % de escarlata en video**; **cursiva serif** (Instrument Serif Italic) para la palabra clave; **recursos reales** (capturas y grabaciones de sus herramientas, logo de la herramienta que se menciona, fotos a color) en el segundo exacto en que se nombran; la cara vuelve entre tarjeta y tarjeta. Plantillas en `motion/src/plantillas/aire/`.
+- Retícula (abajo) queda para piezas ya entregadas y para la **marca en estático** (manual de marca). En video, solo si Eric lo pide para una pieza.
 - Estilo de motion: **propio, edición «Retícula»** (manual de marca dic 2026; adoptado 2026-12-08). No hay `references/estilos/propio.md`: las reglas son estas.
   - Lenguaje: **retícula visible** (líneas finas y punteadas, módulos), **punto escarlata** `.mark` al cierre de titulares, **rótulos en mono** espaciados, **partículas / halftone** (monolito «M» y orbe 3D del manual, solo en aperturas y cierres), **coordenadas** y **marcos modulares**
   - Contención: el gráfico explica, no decora. Proporción 60/30/10; **un solo acento escarlata por plano**

@@ -65,3 +65,7 @@ Meta estimada (no medida): de ~2 h a 30–45 min por video.
 - Fase 2: reproductor en la app con "Nota aquí" y controles rápidos.
 - Fase 3: normalización de volumen y generar el `.srt` desde la receta.
 - Video viejo `2026-12-08_equipo-agentes-ia`: correcciones pospuestas (Eric probablemente regraba).
+
+## ✅ Estilo de edición de Capital Morgan: «aire» (aprobado 2026-12-19)
+Eric aprobó la muestra 2 (`proyectos/2026-12-16_equipo-de-agentes-v2/muestra-aire-v2/muestra-aire-v2.mp4`): «es buenísimo». Queda como estilo por defecto (`perfil-creador.md`, ficha `marcas/capital-morgan/ESTILO.md`). Incluye recursos reales (capturas y grabaciones de la app y de IG, logo de Claude), Envato (fondo, grano, foto) y LottieFiles (íconos recoloreados), y el agente `director-creativo` (ficha de estilo por marca + hoja de producción antes de cada video).
+Pendiente para el servidor: los recursos multimedia no van en git (ver `recursos/CATALOGO.md`); hay que copiarlos al servidor. Render en la laptop: ~32 min por 84 s.

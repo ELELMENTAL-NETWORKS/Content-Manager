@@ -156,7 +156,7 @@ if (cmd === "nueva") {
   mkdirSync(path.dirname(propsTmp), { recursive: true });
   writeFileSync(propsTmp, JSON.stringify(props));
   const t0 = Date.now();
-  const r = spawnSync(npx, ["remotion", "render", "ReelEditado", rel(salida), `--props=${rel(propsTmp)}`, "--log=error"], { cwd: motion, stdio: "inherit", shell: process.platform === "win32" });
+  const r = spawnSync(npx, ["remotion", "render", "ReelEditado", rel(salida), `--props=${rel(propsTmp)}`, "--log=error", "--timeout=120000"], { cwd: motion, stdio: "inherit", shell: process.platform === "win32" });
   if (r.status !== 0) process.exit(r.status ?? 1);
   console.log(`Render listo en ${Math.round((Date.now() - t0) / 1000)} s: ${salida}`);
   if (!process.argv.includes("--sin-normalizar")) normalizarVolumen(salida);

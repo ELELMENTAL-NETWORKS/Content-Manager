@@ -4,12 +4,15 @@
 // Para cambiar de estilo: nuevo juego de plantillas + tokens nuevos; no se restyla lo ya entregado (references/motor-graficos.md).
 import { loadFont as loadInter } from "@remotion/google-fonts/Inter";
 import { loadFont as loadSpace } from "@remotion/google-fonts/SpaceGrotesk";
+import { loadFont as loadSerif } from "@remotion/google-fonts/InstrumentSerif";
 
 
 import { ZONA_SEGURA } from "./receta/medidas";
 
 const inter = loadInter("normal", { weights: ["400", "600", "700"], subsets: ["latin"] });
 const space = loadSpace("normal", { weights: ["500", "600", "700"], subsets: ["latin"] });
+// Cursiva serif del estilo "aire" (Eric, 2026-12-18: referencia Alex M; se agrega una cursiva a la marca).
+const serif = loadSerif("italic", { weights: ["400"], subsets: ["latin"] });
 // Mono: el manual usa la mono del sistema (en Windows, Cascadia Mono / Consolas), no una Google Font.
 const monoStack = `ui-monospace, "Cascadia Mono", "SF Mono", Consolas, "Liberation Mono", monospace`;
 
@@ -51,6 +54,29 @@ export const marca = {
   radio: 0, // Retícula: esquinas rectas, líneas finas, retícula visible
   // Zona segura 9:16 (Reels/TikTok/Shorts): evitar UI de la app arriba y abajo
   zonaSegura: ZONA_SEGURA,
+} as const;
+
+/**
+ * Estilo "aire" (Eric, 2026-12-18, referencia: reel de Alex M). Mismos colores Retícula, pero en video:
+ * páginas CLARAS (Floral White) con manchas de color difuminadas, tarjetas tipo vidrio con sombra y esquinas
+ * redondeadas, títulos arriba palabra por palabra (desenfoque → nítido) y la palabra clave en cursiva serif.
+ * Se abre la regla del 10 %: el escarlata puede ir en bloques, chips, manchas y barridos grandes.
+ */
+export const aire = {
+  fondo: "#FFF7EC",
+  tinta: "#1E1E1E",
+  tintaSuave: "rgba(30,30,30,0.55)",
+  acento: "#DD1515", // escarlata: en grande ya se lee como texto (cursivas clave, chips)
+  coral: "#FF6B6B",
+  durazno: "#FFB59A",
+  papel2: "#F3E9DA",
+  vidrio: "rgba(255,255,255,0.72)",
+  borde: "rgba(30,30,30,0.08)",
+  sombra: "0 30px 80px rgba(120,40,20,0.16), 0 6px 18px rgba(30,30,30,0.08)",
+  radio: 28,
+  fuentes: { texto: inter.fontFamily, cursiva: serif.fontFamily, display: space.fontFamily, mono: monoStack },
+  // curvas del manual (entrar, asentarse, quedarse quieto)
+  curva: [0.23, 1, 0.32, 1] as const,
 } as const;
 
 export { FORMATOS, FPS } from "./receta/medidas";

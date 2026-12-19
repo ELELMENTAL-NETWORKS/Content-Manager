@@ -19,6 +19,7 @@ trend-scout    guionista     assets-visuales     editor-video      copy-publicac
 | Orquestación | `/content-manager` (skill) | Mueve cada pieza, actualiza `TABLERO.md`, lleva las decisiones a Eric |
 | Ideación | `trend-scout` | `tendencias/AAAA-MM-DD_reporte.md` con propuestas de video |
 | Guion (antes de grabar) | `guionista` | `proyectos/<id>/guion.md` |
+| Dirección creativa (2026-12-18) | `director-creativo` | `marcas/<marca>/ESTILO.md` (una vez, en el brief) · `proyectos/<id>/produccion.md` (tomas, ángulos, recursos a reunir, recurso por momento) · `qa/ESTILO.md` tras el render |
 | Imágenes y B-roll | `assets-visuales` | `proyectos/<id>/assets/` + `assets.md` |
 | Producción y postproducción | `editor-video` | `ESTADO.md`, `PLAN.md`, `trabajo/`, `entrega/` (según la skill) |
 | Copy de publicación | `copy-publicacion` | `proyectos/<id>/copy.md` |
@@ -50,7 +51,9 @@ content-manager/
 
 **Ruta A: de la idea al video (todavía no grabas)**
 ```
-trend-scout → [IDEA_OK] → guionista → [GUION_OK] → Eric graba → sube a brutos/ → Ruta B
+trend-scout → [IDEA_OK] → guionista → director-creativo (produccion.md) → [GUION_OK: guion + hoja de producción]
+  → Eric graba con las tomas indicadas y junta los recursos del checklist → sube a brutos/ → Ruta B
+(Marca nueva: antes de todo, director-creativo hace el onboarding de estilo → marcas/<marca>/ESTILO.md aprobado)
 ```
 
 **Ruta B: ya tienes el video crudo (flujo de la skill editor-video)**
