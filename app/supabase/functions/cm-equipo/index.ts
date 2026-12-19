@@ -12,12 +12,36 @@ Deno.serve(async req => {
   const caller = createClient(url, anon, { global: { headers: { Authorization: authorization } }, db: { schema: "capital_morgan" }, auth: { persistSession: false } });
   const { data: { user }, error: authError } = await caller.auth.getUser();
   if (authError || !user) return responder({ error: "La sesión venció." }, 401);
-  const cap = await caller.rpc("tiene_capacidad", { p_capacidad: "equipo" });
-  if (cap.error || !cap.data) return responder({ error: "No tienes permiso para administrar el equipo." }, 403);
   const body = await req.json().catch(() => null);
   if (!body || !allowed.has(body.origen)) return responder({ error: "Solicitud no válida." }, 400);
   const admin = createClient(url, service, { db: { schema: "capital_morgan" }, auth: { persistSession: false, autoRefreshToken: false } });
+  // Manda el correo de invitación sin tocar la contraseña ni la metadata de una cuenta Auth que ya exista.
+  async function enviarInvitacion(email: string) {
+    const { error } = await admin.auth.admin.inviteUserByEmail(email, { redirectTo: `${body.origen}/auth/callback?next=/auth/invitacion`, data: { cm_primera_clave: true } });
+    if (error && (error.code === "email_exists" || error.code === "user_already_exists" || /already.*registered|already.*exists/i.test(error.message))) {
+      const authClient = createClient(url, anon, { auth: { persistSession: false } });
+      const r = await authClient.auth.signInWithOtp({ email, options: { shouldCreateUser: false, emailRedirectTo: `${body.origen}/auth/callback?next=/auth/invitacion` } });
+      return r.error;
+    }
+    return error;
+  }
   try {
+    // Equipos de cada cuenta: el permiso (admin de esa cuenta o superadmin) lo decide la base con el JWT de quien invita.
+    if (["invitar_cuenta", "reenviar_cuenta"].includes(body.accion)) {
+      let cuenta: string, email: string, rol: string;
+      if (body.accion === "reenviar_cuenta") {
+        const m = await caller.from("miembros_cuenta").select("cuenta_id,email,rol,estado").eq("id", body.id).single();
+        if (m.error || m.data.estado !== "pendiente") return responder({ error: "La invitación ya no está pendiente." }, 400);
+        cuenta = m.data.cuenta_id; email = m.data.email; rol = m.data.rol;
+      } else { cuenta = String(body.cuenta || ""); email = String(body.email || "").trim().toLowerCase(); rol = String(body.rol || ""); }
+      const preparar = await caller.rpc("preparar_invitacion_cuenta", { p_cuenta: cuenta, p_email: email, p_rol: rol }); if (preparar.error) throw preparar.error;
+      const envioError = await enviarInvitacion(email);
+      const guardar = await admin.from("miembros_cuenta").update({ envio_estado: envioError ? "error" : "solicitado", enviada_at: envioError ? null : new Date().toISOString() }).eq("id", preparar.data).eq("estado", "pendiente");
+      if (envioError || guardar.error) return responder({ error: "La invitación quedó registrada, pero no se pudo confirmar el envío del correo. Revisa su estado antes de reenviar." }, 502);
+      return responder({ mensaje: "Invitación enviada. La persona entra a la cuenta al aceptar el correo." });
+    }
+    const cap = await caller.rpc("tiene_capacidad", { p_capacidad: "equipo" });
+    if (cap.error || !cap.data) return responder({ error: "No tienes permiso para administrar el equipo." }, 403);
     if (["rol", "suspender", "reactivar"].includes(body.accion)) {
       const r = await caller.rpc("gestionar_miembro", { p_id: body.id, p_accion: body.accion, p_rol: body.rol ?? null }); if (r.error) throw r.error;
       return responder({ mensaje: "Acceso actualizado en Content Manager." });
@@ -45,14 +69,7 @@ Deno.serve(async req => {
     } else { email = String(body.email || "").trim().toLowerCase(); rol = String(body.rol || ""); }
     const preparar = await caller.rpc("preparar_invitacion", { p_email: email, p_rol: rol }); if (preparar.error) throw preparar.error;
     const id = preparar.data;
-    const { error } = await admin.auth.admin.inviteUserByEmail(email, { redirectTo: `${body.origen}/auth/callback?next=/auth/invitacion`, data: { cm_primera_clave: true } });
-    let envioError = error;
-    if (error && (error.code === "email_exists" || error.code === "user_already_exists" || /already.*registered|already.*exists/i.test(error.message))) {
-      // Cuenta compartida existente: no cambiar su contraseña ni metadata.
-      const authClient = createClient(url, anon, { auth: { persistSession: false } });
-      const r = await authClient.auth.signInWithOtp({ email, options: { shouldCreateUser: false, emailRedirectTo: `${body.origen}/auth/callback?next=/auth/invitacion` } });
-      envioError = r.error;
-    }
+    const envioError = await enviarInvitacion(email);
     const guardar = await admin.from("invitaciones").update({ envio_estado: envioError ? "error" : "solicitado", enviada_at: envioError ? null : new Date().toISOString() }).eq("id", id).eq("estado", "pendiente");
     if (envioError || guardar.error) return responder({ error: "La invitación quedó registrada, pero no se pudo confirmar la solicitud de correo. Revisa su estado antes de reenviar." }, 502);
     return responder({ mensaje: "Invitación registrada. Se solicitó el envío; aparecerá activa cuando la persona la acepte." });

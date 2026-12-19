@@ -8,7 +8,18 @@ export function permite(rol: Rol | null, capacidad: Capacidad) {
   if (capacidad === "aprobar") return rol === "propietario";
   return rol === "propietario" || rol === "administrador";
 }
-export type Acceso = { id: string; correo: string; nombre: string; rol: Rol | null; migrado: boolean };
+// Cuentas (0008): cada empresa/persona usa la herramienta con su propio equipo. El superadmin es admin en todas.
+export type RolCuenta = "admin" | "operador";
+export type CapacidadCuenta = "leer" | "editar" | "admin";
+export type CuentaAcceso = { id: string; nombre: string; rol: RolCuenta; estado: string; principal: boolean };
+export const ROLES_CUENTA: Record<RolCuenta, string> = { admin: "Admin", operador: "Operador" };
+export function puedeCuenta(rol: RolCuenta | null | undefined, capacidad: CapacidadCuenta) {
+  if (!rol) return false;
+  return capacidad === "admin" ? rol === "admin" : true;
+}
+export type Acceso = { id: string; correo: string; nombre: string; rol: Rol | null; migrado: boolean; cuentas: CuentaAcceso[]; superadmin: boolean };
+/** Rutas que puede abrir quien solo pertenece a cuentas (no al equipo de Capital Morgan). */
+export const RUTAS_CUENTA = ["/clientes", "/cuentas"];
 export function destinoAuth(valor: string | null) { return valor === "/auth/clave" || valor === "/auth/invitacion" ? valor : "/"; }
 export function errorAuth(mensaje: string) {
   if (/rate limit|too many/i.test(mensaje)) return "Se alcanzó el límite de solicitudes. Espera unos minutos antes de volver a intentar.";

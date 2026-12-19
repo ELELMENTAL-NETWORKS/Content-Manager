@@ -2,6 +2,15 @@
 
 > Última actualización: 2026-12-17 (corrección de regresión del despliegue y sincronización del UX/UI con GitHub). Léelo al retomar.
 
+## Cuentas, clientes, brief y onboarding (2026-12-18) · código en main, base PENDIENTE
+
+- **Modelo (decisión de Eric):** Content Manager es multi-cuenta. Cada **cuenta** (persona que hace su propio contenido, que se lo hace a otros, o empresa/agencia con equipo) tiene su equipo: **admin** (alta de clientes, aprueba SUS briefs, crea enlaces, invita gente) y **operador** (llena briefs, marca onboarding). Cada cuenta ve **solo lo suyo**. **Eric = superadmin** (rol `propietario` de `miembros`): ve y administra todas las cuentas y crea cuentas nuevas. Capital Morgan es la **cuenta principal** (su equipo actual pasa a ella: propietario/administrador → admin, editor → operador; consulta no entra).
+- Las cuentas externas **solo** ven Clientes y Cuentas; piezas/ideas/publicaciones/worker siguen siendo de Capital Morgan (tabla `miembros`, 0007). Hacer multi-cuenta el resto requiere cambiar el worker.
+- **Código:** `/clientes` (selector de cuenta), `/clientes/[id]` (permisos por cuenta), `/cuentas` (lista; superadmin crea cuenta + invita a su admin), `/cuentas/[id]` (equipo, invitaciones, roles, suspender/quitar; superadmin: estado y plan), `/brief#<token>` (público), `/api/cuentas` → Edge Function `cm-equipo` (acciones `invitar_cuenta`/`reenviar_cuenta`). Al entrar, las invitaciones a su correo verificado se activan (`vincular_cuentas`).
+- **Base:** `supabase/migrations/0008_clientes_brief_onboarding.sql` (cuentas, miembros_cuenta, auditoria_cuentas, clientes, briefs, enlaces_cliente; RLS por cuenta). Pruebas `tests/clientes.test.mjs` (aislamiento entre cuentas, roles, superadmin, enlaces) + previas: 23/23. Build OK.
+- **Pendiente para activarlo:** ① respaldo ✅ (2026-12-18, `worker/respaldos/2026-12-18.json.gz` + R2); ② correr 0008 en **Korsego → SQL Editor** (esquema capital_morgan); ③ desplegar `supabase/functions/cm-equipo/index.ts` actualizado (sin él, las invitaciones por cuenta no mandan correo). Antes de ②, la app sigue igual para el equipo y Clientes muestra «pendiente de activar».
+- Siguiente: ligar piezas a un cliente/cuenta (worker), estilos por marca editables en la app, director creativo leyendo el brief de la base.
+
 ## Regresión de publicación corregida (2026-12-17)
 
 - El despliegue automático `dpl_GqaKCUPnZdUqbjgsPpaDMugHL3qM`, originado por el commit GitHub `e024873df51871a446e71e0df6534599b0537985`, publicó el login antiguo. El commit incluía las mejoras recientes de edición de video, pero el UX/UI de ayer seguía sin versionar en la carpeta local.
