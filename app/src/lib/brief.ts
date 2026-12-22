@@ -7,7 +7,7 @@ export type Campo = { clave: string; etiqueta: string; tipo: TipoCampo; ayuda?: 
 export type Seccion = { id: string; titulo: string; intro: string; campos: Campo[]; estilo?: string };
 export type Respuestas = Record<string, string | string[]>;
 
-export type TipoCliente = "empresa" | "marca_personal" | "creador";
+export type TipoCliente = "empresa" | "marca_personal" | "freelancer" | "creador";
 export type EstadoCliente = "prospecto" | "onboarding" | "activo" | "pausado" | "baja";
 export type EstadoBrief = "borrador" | "enviado" | "aprobado";
 export type PasoHecho = { hecho: boolean; at: string; por: string };
@@ -22,7 +22,15 @@ export type Brief = {
 };
 export type EnlaceCliente = { id: string; cliente_id: string; estado: "activo" | "revocado"; vence_at: string; usos: number; ultimo_uso_at: string | null; creado_at: string };
 
-export const TIPOS_CLIENTE: Record<TipoCliente, string> = { empresa: "Empresa", marca_personal: "Marca personal", creador: "Creador de contenido" };
+export const TIPOS_CLIENTE: Record<TipoCliente, string> = { empresa: "Empresa", marca_personal: "Marca personal", freelancer: "Freelancer", creador: "Creador de contenido" };
+
+// Paquetes que vende Capital Morgan (cuenta principal). Precios por definir: aquí solo nombre y alcance.
+// Las demás cuentas escriben el plan que ellas le venden a su cliente.
+export const PLANES_CAPITAL: { valor: string; detalle: string }[] = [
+  { valor: "Content Manager", detalle: "Edición de video: videos editados con el estilo de la marca, listos para publicar." },
+  { valor: "Content Strategy", detalle: "Estrategia de contenido orgánico para vender, además de la edición." },
+  { valor: "Interno · marca propia", detalle: "Contenido de la propia cuenta; no compra un paquete." },
+];
 export const ESTADOS_CLIENTE: Record<EstadoCliente, string> = { prospecto: "Prospecto", onboarding: "En onboarding", activo: "Activo", pausado: "Pausado", baja: "Baja" };
 export const ESTADOS_BRIEF: Record<EstadoBrief, string> = { borrador: "Borrador", enviado: "Enviado por el cliente", aprobado: "Aprobado" };
 

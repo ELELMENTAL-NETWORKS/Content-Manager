@@ -106,3 +106,26 @@ html[data-motion=off] *,html[data-motion=off] *::before,html[data-motion=off] *:
 .pasos-onboarding{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}.pasos-onboarding li{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:12px;align-items:start;padding:14px 0;border-bottom:1px dashed var(--dash)}.pasos-onboarding li:last-child{border-bottom:0}.pasos-onboarding input{width:20px;height:20px;margin-top:2px}.paso-siguiente{box-shadow:inset 2px 0 var(--accent);padding-left:10px!important}
 .enlace-copiar{display:flex;gap:8px;flex-wrap:wrap}.enlace-copiar input{flex:1 1 260px;min-width:0;font-family:var(--mono);font-size:12px;padding:10px 12px;border:1px solid var(--dash);background:var(--paper)}
 .brief-publico{max-width:880px}
+
+/* Alta de cliente en pasos y teléfono con lada (2026-12-22) */
+.pasos-alta{list-style:none;margin:4px 0 20px;padding:0;display:flex;gap:8px;flex-wrap:wrap;font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase}
+.pasos-alta li{display:flex;align-items:center;gap:8px;padding:6px 10px 6px 6px;border:1px dashed var(--dash);color:var(--ink);opacity:.6}
+.pasos-alta li.actual{border:1px solid var(--ink);opacity:1;font-weight:700}
+.pasos-alta li.hecho{opacity:1}
+.pasos-alta-num{display:inline-grid;place-items:center;width:22px;height:22px;border:1px solid var(--ink);font-size:11px}
+.pasos-alta li.actual .pasos-alta-num{background:var(--accent);border-color:var(--accent);color:var(--blanco)}
+.pasos-alta li.hecho .pasos-alta-num{background:var(--ink);color:var(--paper)}
+.pasos-alta-cuerpo{display:flex;flex-direction:column;gap:14px;margin-bottom:16px}
+.telefono{position:relative;display:flex;align-items:stretch}
+.telefono > input{flex:1;min-width:0;padding:10px 12px;border:1px solid var(--dash);border-left:0;background:var(--paper);min-height:44px}
+.telefono-pais{display:flex;align-items:center;gap:8px;padding:0 10px;border:1px solid var(--dash);background:var(--paper-2);min-height:44px;font:inherit;cursor:pointer;white-space:nowrap}
+.telefono-pais:disabled{cursor:default}
+.telefono-flecha{font-size:10px;opacity:.7}
+.bandera{width:24px;height:16px;flex:none;box-shadow:0 0 0 1px rgba(0,0,0,.12)}
+.telefono-menu{position:absolute;top:calc(100% + 4px);left:0;z-index:20;width:min(320px,100%);background:var(--paper);border:1px solid var(--ink);box-shadow:0 12px 32px rgba(0,0,0,.14);padding:8px;display:flex;flex-direction:column;gap:6px}
+.telefono-menu input{padding:8px 10px;border:1px solid var(--dash);background:var(--paper);min-height:40px}
+.telefono-menu ul{list-style:none;margin:0;padding:0;max-height:240px;overflow-y:auto}
+.telefono-menu li[role=option]{display:flex;align-items:center;gap:10px;padding:8px;cursor:pointer}
+.telefono-menu li[role=option].activo{background:var(--paper-2)}
+.telefono-menu li[aria-selected=true]{font-weight:700}
+.telefono-lada{margin-left:auto;font-family:var(--mono);font-size:12px;opacity:.75}

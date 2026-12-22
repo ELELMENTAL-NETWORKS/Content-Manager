@@ -2,13 +2,24 @@
 
 > Última actualización: 2026-12-17 (corrección de regresión del despliegue y sincronización del UX/UI con GitHub). Léelo al retomar.
 
-## Cuentas, clientes, brief y onboarding (2026-12-18) · código en main, base PENDIENTE
+## Paquete local pendiente de mandar (2026-12-22) · NO publicado
+Pedido de Eric al dar de alta a Capital Morgan: dejarlo listo en local y mandarlo todo junto al terminar la prueba.
+- **Alta de cliente en 3 pasos:** Empresa → Datos personales → Plan (`src/app/clientes/page.tsx`).
+- **Tipo «Freelancer»** (`src/lib/brief.ts`) + migración `supabase/migrations/0009_tipo_freelancer.sql` (solo amplía el check de `clientes.tipo`).
+- **Teléfono con lada y bandera** (`src/components/CampoTelefono.tsx`, `src/lib/telefono.ts`, dependencia `country-flag-icons` 1.6.20, SVG porque Windows no pinta emojis de bandera). Se guarda «+52 9517758120»; lo viejo sin «+» se lee como México.
+- **Plan como lista** en la cuenta principal: Content Manager, Content Strategy, Interno · marca propia, Otro… (`src/components/CampoPlan.tsx`). Otras cuentas lo escriben libre. **Sin precios**: siguen por decidir (ver `negocio/`).
+- «Contacto» → «Nombre de contacto» con ayuda (con ese nombre se saluda por WhatsApp). Ficha del cliente usa los mismos campos.
+- **Respaldo de la base** (`worker/respaldo-db.mjs`): no incluía las tablas de 0008 (cuentas, miembros_cuenta, auditoria_cuentas, clientes, briefs, enlaces_cliente); agregadas y probado (respaldo 2026-12-22 con el brief de Capital Morgan, 1828 filas).
+- Verificado: 24/24 pruebas (incluye freelancer/tipo inválido), `tsc` y `next build` OK.
+- **Orden para mandar:** ① respaldo; ② correr 0009 en Korsego (SQL Editor, sin traductor); ③ commit + `git subtree push --prefix=content-manager github main`. Si se publica la app antes de 0009, elegir «Freelancer» falla.
+
+## Cuentas, clientes, brief y onboarding (2026-12-18) · ACTIVO desde 2026-12-22
 
 - **Modelo (decisión de Eric):** Content Manager es multi-cuenta. Cada **cuenta** (persona que hace su propio contenido, que se lo hace a otros, o empresa/agencia con equipo) tiene su equipo: **admin** (alta de clientes, aprueba SUS briefs, crea enlaces, invita gente) y **operador** (llena briefs, marca onboarding). Cada cuenta ve **solo lo suyo**. **Eric = superadmin** (rol `propietario` de `miembros`): ve y administra todas las cuentas y crea cuentas nuevas. Capital Morgan es la **cuenta principal** (su equipo actual pasa a ella: propietario/administrador → admin, editor → operador; consulta no entra).
 - Las cuentas externas **solo** ven Clientes y Cuentas; piezas/ideas/publicaciones/worker siguen siendo de Capital Morgan (tabla `miembros`, 0007). Hacer multi-cuenta el resto requiere cambiar el worker.
 - **Código:** `/clientes` (selector de cuenta), `/clientes/[id]` (permisos por cuenta), `/cuentas` (lista; superadmin crea cuenta + invita a su admin), `/cuentas/[id]` (equipo, invitaciones, roles, suspender/quitar; superadmin: estado y plan), `/brief#<token>` (público), `/api/cuentas` → Edge Function `cm-equipo` (acciones `invitar_cuenta`/`reenviar_cuenta`). Al entrar, las invitaciones a su correo verificado se activan (`vincular_cuentas`).
 - **Base:** `supabase/migrations/0008_clientes_brief_onboarding.sql` (cuentas, miembros_cuenta, auditoria_cuentas, clientes, briefs, enlaces_cliente; RLS por cuenta). Pruebas `tests/clientes.test.mjs` (aislamiento entre cuentas, roles, superadmin, enlaces) + previas: 23/23. Build OK.
-- **Pendiente para activarlo:** ① respaldo ✅ (2026-12-18, `worker/respaldos/2026-12-18.json.gz` + R2); ② correr 0008 en **Korsego → SQL Editor** (esquema capital_morgan); ③ desplegar `supabase/functions/cm-equipo/index.ts` actualizado (sin él, las invitaciones por cuenta no mandan correo). Antes de ②, la app sigue igual para el equipo y Clientes muestra «pendiente de activar».
+- **Activado 2026-12-22:** ① respaldo nuevo `worker/respaldos/2026-12-22.json.gz` (1821 filas, PC + R2); ② 0008 corrida en **Korsego → SQL Editor** (verificado: cuenta «Capital Morgan» principal y activa, Eric como admin; clientes/briefs/enlaces vacíos). **No volver a ejecutarla.** ③ `cm-equipo` desplegada desde el panel (versión de 899a032), «Verify JWT» sigue encendido. Ojo: al pegar SQL en el panel, apagar el traductor del navegador (traduce `begin`→`inicio`, etc.). Falta probar una invitación real a otra cuenta.
 - Siguiente: ligar piezas a un cliente/cuenta (worker), estilos por marca editables en la app, director creativo leyendo el brief de la base.
 
 ## Regresión de publicación corregida (2026-12-17)

@@ -1,5 +1,7 @@
 "use client";
 import Link from "next/link";
+import { CampoPlan } from "@/components/CampoPlan";
+import { CampoTelefono } from "@/components/CampoTelefono";
 import { useParams } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { useAcceso } from "@/components/Acceso";
@@ -124,7 +126,7 @@ function EnlaceDelCliente({ c, b }: { c: Cliente; b: Brief | null }) {
   </div>;
 }
 
-function Datos({ c, puede }: { c: Cliente; puede: boolean }) {
+function Datos({ c, puede, principal }: { c: Cliente; puede: boolean; principal: boolean }) {
   const [f, setF] = useState({ nombre: c.nombre, tipo: c.tipo, estado: c.estado, contacto_nombre: c.contacto_nombre ?? "", contacto_correo: c.contacto_correo ?? "", contacto_telefono: c.contacto_telefono ?? "", plan: c.plan ?? "", notas: c.notas ?? "" });
   const [mensaje, setMensaje] = useState(""), [ocupado, setOcupado] = useState(false);
   async function guardar(e: React.FormEvent) {
@@ -140,10 +142,10 @@ function Datos({ c, puede }: { c: Cliente; puede: boolean }) {
         <label className="campo"><span className="rotulo">Identificador</span><input readOnly value={c.slug} style={{ fontFamily: "var(--mono)" }} /></label>
         <label className="campo"><span className="rotulo">Tipo</span><select value={f.tipo} onChange={e => setF({ ...f, tipo: e.target.value as TipoCliente })}>{Object.entries(TIPOS_CLIENTE).map(([v, n]) => <option key={v} value={v}>{n}</option>)}</select></label>
         <label className="campo"><span className="rotulo">Estado</span><select value={f.estado} onChange={e => setF({ ...f, estado: e.target.value as EstadoCliente })}>{Object.entries(ESTADOS_CLIENTE).map(([v, n]) => <option key={v} value={v}>{n}</option>)}</select></label>
-        <label className="campo"><span className="rotulo">Contacto</span><input maxLength={120} value={f.contacto_nombre} onChange={e => setF({ ...f, contacto_nombre: e.target.value })} /></label>
+        <label className="campo"><span className="rotulo">Nombre de contacto</span><input maxLength={120} value={f.contacto_nombre} onChange={e => setF({ ...f, contacto_nombre: e.target.value })} /></label>
         <label className="campo"><span className="rotulo">Correo</span><input type="email" maxLength={254} value={f.contacto_correo} onChange={e => setF({ ...f, contacto_correo: e.target.value })} /></label>
-        <label className="campo"><span className="rotulo">WhatsApp o teléfono</span><input type="tel" maxLength={40} value={f.contacto_telefono} onChange={e => setF({ ...f, contacto_telefono: e.target.value })} /></label>
-        <label className="campo"><span className="rotulo">Plan</span><input maxLength={120} value={f.plan} onChange={e => setF({ ...f, plan: e.target.value })} /></label>
+        <CampoTelefono rotulo etiqueta="WhatsApp o teléfono" valor={f.contacto_telefono} onChange={v => setF({ ...f, contacto_telefono: v })} />
+        <CampoPlan rotulo principal={principal} valor={f.plan} onChange={v => setF({ ...f, plan: v })} />
       </div>
       <label className="campo"><span className="rotulo">Notas internas (el cliente no las ve)</span><textarea rows={4} maxLength={5000} value={f.notas} onChange={e => setF({ ...f, notas: e.target.value })} /></label>
       {puede && <div className="fila"><button className="btn btn-primario" disabled={ocupado}>Guardar datos</button></div>}
@@ -175,7 +177,7 @@ export default function FichaCliente() {
         {vista === "onboarding" && <Onboarding c={c} puede={editar} />}
         {vista === "brief" && <EstadoConsulta consulta={brief} vacio={!b && "Este cliente aún no tiene brief."}>{b && <BriefCliente c={c} b={b} puedeEditar={editar} puedeAprobar={admin} />}</EstadoConsulta>}
         {vista === "enlace" && admin && <EnlaceDelCliente c={c} b={b} />}
-        {vista === "datos" && <Datos key={c.actualizado_at} c={c} puede={admin} />}
+        {vista === "datos" && <Datos key={c.actualizado_at} c={c} puede={admin} principal={!!cuenta?.principal} />}
       </div>
     </>}</EstadoConsulta>
   </main>;

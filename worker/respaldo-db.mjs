@@ -14,7 +14,11 @@ export const TABLAS = [
   "admins", "ajustes", "conexiones", "worker_estado", "piezas", "ideas", "aprobaciones", "notas_tramo",
   "hilos", "mensajes", "trabajos", "eventos", "publicaciones", "metricas", "campanas_dm", "interacciones_dm", "subidas",
   "miembros", "invitaciones", "auditoria_equipo",
+  // 0008 (cuentas, clientes y brief):
+  "cuentas", "miembros_cuenta", "auditoria_cuentas", "clientes", "briefs", "enlaces_cliente",
 ];
+// Tablas de migraciones posteriores a 0006: si la base aún no las tiene, el respaldo sigue sin ellas.
+const OPCIONALES = ["miembros", "invitaciones", "auditoria_equipo", "cuentas", "miembros_cuenta", "auditoria_cuentas", "clientes", "briefs", "enlaces_cliente"];
 export const PREFIJO = "respaldo-db/";
 export const DIR_LOCAL = path.join(path.dirname(fileURLToPath(import.meta.url)), "respaldos");
 const DIAS_R2 = 30, DIAS_PC = 7, CADA_HORAS = 20;
@@ -27,7 +31,7 @@ async function leerTabla(db, tabla) {
   const filas = [];
   for (let desde = 0; ; desde += LOTE) {
     const { data, error } = await db.from(tabla).select("*").range(desde, desde + LOTE - 1);
-    if (error && ["miembros", "invitaciones", "auditoria_equipo"].includes(tabla) && ["PGRST205", "42P01"].includes(error.code)) return [];
+    if (error && OPCIONALES.includes(tabla) && ["PGRST205", "42P01"].includes(error.code)) return [];
     if (error) throw new Error(`${tabla}: ${error.message}`);
     filas.push(...data);
     if (data.length < LOTE) return filas;

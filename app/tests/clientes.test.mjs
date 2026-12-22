@@ -30,6 +30,7 @@ test('Cuentas, clientes, brief y onboarding con permisos reales', async t => {
     ('${ids.administrador}','administrador@example.com','administrador','Admin'),('${ids.editor}','editor@example.com','editor','Edi'),('${ids.consulta}','consulta@example.com','consulta','')`);
   await db.exec(`insert into capital_morgan.piezas(id,titulo) values('2026-12-18_pieza-cm','Pieza de Capital Morgan')`);
   await db.exec(await readFile(new URL('0008_clientes_brief_onboarding.sql',folder),'utf8'));
+  await db.exec(await readFile(new URL('0009_tipo_freelancer.sql',folder),'utf8'));
   async function como(rol) { await db.exec('reset role'); await db.query(`select set_config('request.jwt.claims',$1,false)`,[JSON.stringify(rol && rol!=='anon'?{sub:ids[rol],role:'authenticated',email:correo(rol)}:{role:'anon'})]); if(rol==='anon') await db.exec('set role anon'); else if(rol) await db.exec('set role authenticated'); }
   const query=(sql,params=[])=>db.query(sql,params);
   const scalar=async(sql,params=[])=>Object.values((await query(sql,params)).rows[0])[0];
@@ -145,5 +146,10 @@ test('Cuentas, clientes, brief y onboarding con permisos reales', async t => {
     await como('ajeno');
     for(const tabla of ['clientes','cuentas','miembros_cuenta','briefs']) assert.equal(await scalar(`select count(*)::int from capital_morgan.${tabla}`),0);
     await assert.rejects(query(`select capital_morgan.marcar_paso_onboarding($1,'kickoff',true)`,[clienteSol]),/Sin permiso/);
+  });
+  await t.test('El tipo freelancer se acepta y un tipo desconocido no (0009)',async()=>{
+    await como('sol_admin');
+    assert.ok(await scalar(`insert into capital_morgan.clientes(cuenta_id,nombre,slug,tipo) values($1,'Ana Freelance','ana-freelance','freelancer') returning id`,[sol]));
+    await assert.rejects(query(`insert into capital_morgan.clientes(cuenta_id,nombre,slug,tipo) values($1,'Tipo raro','tipo-raro','agencia')`,[sol]),/clientes_tipo_check/);
   });
 });
