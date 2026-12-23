@@ -8,6 +8,7 @@ import { ROLES, ROLES_CUENTA } from "@/lib/permisos";
 const GRUPOS = [
   { nombre: "Tu día", items: [["/", "Hoy", "◫"]] },
   { nombre: "Clientes", items: [["/clientes", "Clientes", "◎"], ["/cuentas", "Cuentas y equipos", "◇"]] },
+  { nombre: "Estrategia", items: [["/biblioteca", "Formatos y ganchos", "❖"]] },
   { nombre: "Contenido", items: [["/ideas", "Ideas", "✧"], ["/piezas", "Piezas", "▤"], ["/subir", "Subir archivos", "↑"]] },
   { nombre: "Distribución", items: [["/calendario", "Calendario", "▦"], ["/publicaciones", "Publicaciones", "↗"], ["/automatizaciones", "Automatizaciones", "⇄"]] },
   { nombre: "Análisis", items: [["/metricas", "Métricas", "▥"]] },
@@ -19,9 +20,9 @@ export function Nav({ children }: { children: ReactNode }) {
   const [movil, setMovil] = useState(false);
   const menu = useRef<HTMLElement>(null), boton = useRef<HTMLButtonElement>(null), contenido = useRef<HTMLDivElement>(null);
   const activa = (href: string) => href === "/" ? ruta === "/" : ruta === href || ruta.startsWith(href + "/");
-  // Las cuentas externas solo ven Clientes; el equipo de Capital Morgan ve todo.
+  // Las cuentas externas solo ven Clientes y la biblioteca (patrones globales y los suyos); el equipo de Capital Morgan ve todo.
   const soloCuentas = !acceso?.rol;
-  const grupos = soloCuentas ? GRUPOS.filter(g => g.nombre === "Clientes") : GRUPOS.map(g => ({ ...g, items: g.items.filter(([href]) => href !== "/cuentas" || !!acceso?.cuentas?.length) }));
+  const grupos = soloCuentas ? GRUPOS.filter(g => g.nombre === "Clientes" || g.nombre === "Estrategia") : GRUPOS.map(g => ({ ...g, items: g.items.filter(([href]) => href !== "/cuentas" || !!acceso?.cuentas?.length) }));
   const rolVisible = acceso?.rol ? ROLES[acceso.rol] : acceso?.cuentas?.length === 1 ? `${ROLES_CUENTA[acceso.cuentas[0].rol]} · ${acceso.cuentas[0].nombre}` : acceso?.cuentas?.length ? "Varias cuentas" : "";
   const grupo = GRUPOS.find(g => g.items.some(([href]) => activa(href)));
   const seccion = grupo?.items.find(([href]) => activa(href))?.[1] ?? "Content Manager";

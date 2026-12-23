@@ -19,7 +19,7 @@ export function puedeCuenta(rol: RolCuenta | null | undefined, capacidad: Capaci
 }
 export type Acceso = { id: string; correo: string; nombre: string; rol: Rol | null; migrado: boolean; cuentas: CuentaAcceso[]; superadmin: boolean };
 /** Rutas que puede abrir quien solo pertenece a cuentas (no al equipo de Capital Morgan). */
-export const RUTAS_CUENTA = ["/clientes", "/cuentas"];
+export const RUTAS_CUENTA = ["/clientes", "/cuentas", "/biblioteca"];
 export function destinoAuth(valor: string | null) { return valor === "/auth/clave" || valor === "/auth/invitacion" ? valor : "/"; }
 export function errorAuth(mensaje: string) {
   if (/rate limit|too many/i.test(mensaje)) return "Se alcanzó el límite de solicitudes. Espera unos minutos antes de volver a intentar.";

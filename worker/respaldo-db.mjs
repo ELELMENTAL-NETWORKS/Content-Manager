@@ -16,9 +16,11 @@ export const TABLAS = [
   "miembros", "invitaciones", "auditoria_equipo",
   // 0008 (cuentas, clientes y brief):
   "cuentas", "miembros_cuenta", "auditoria_cuentas", "clientes", "briefs", "enlaces_cliente",
+  // 0013 (biblioteca):
+  "formatos", "ganchos",
 ];
 // Tablas de migraciones posteriores a 0006: si la base aún no las tiene, el respaldo sigue sin ellas.
-const OPCIONALES = ["miembros", "invitaciones", "auditoria_equipo", "cuentas", "miembros_cuenta", "auditoria_cuentas", "clientes", "briefs", "enlaces_cliente"];
+const OPCIONALES = ["miembros", "invitaciones", "auditoria_equipo", "cuentas", "miembros_cuenta", "auditoria_cuentas", "clientes", "briefs", "enlaces_cliente", "formatos", "ganchos"];
 export const PREFIJO = "respaldo-db/";
 export const DIR_LOCAL = path.join(path.dirname(fileURLToPath(import.meta.url)), "respaldos");
 const DIAS_R2 = 30, DIAS_PC = 7, CADA_HORAS = 20;

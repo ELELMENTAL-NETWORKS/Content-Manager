@@ -33,6 +33,7 @@ test('Cuentas, clientes, brief y onboarding con permisos reales', async t => {
   await db.exec(await readFile(new URL('0009_tipo_freelancer.sql',folder),'utf8'));
   await db.exec(await readFile(new URL('0010_roadmap_cliente.sql',folder),'utf8'));
   await db.exec(await readFile(new URL('0012_onboarding_mensaje.sql',folder),'utf8'));
+  await db.exec(await readFile(new URL('0013_biblioteca_formatos_ganchos.sql',folder),'utf8'));
   async function como(rol) { await db.exec('reset role'); await db.query(`select set_config('request.jwt.claims',$1,false)`,[JSON.stringify(rol && rol!=='anon'?{sub:ids[rol],role:'authenticated',email:correo(rol)}:{role:'anon'})]); if(rol==='anon') await db.exec('set role anon'); else if(rol) await db.exec('set role authenticated'); }
   const query=(sql,params=[])=>db.query(sql,params);
   const scalar=async(sql,params=[])=>Object.values((await query(sql,params)).rows[0])[0];
@@ -162,5 +163,46 @@ test('Cuentas, clientes, brief y onboarding con permisos reales', async t => {
     await como('sol_admin');
     assert.ok(await scalar(`insert into capital_morgan.clientes(cuenta_id,nombre,slug,tipo) values($1,'Ana Freelance','ana-freelance','freelancer') returning id`,[sol]));
     await assert.rejects(query(`insert into capital_morgan.clientes(cuenta_id,nombre,slug,tipo) values($1,'Tipo raro','tipo-raro','agencia')`,[sol]),/clientes_tipo_check/);
+  });
+
+  await t.test('Biblioteca: lo global lo ven todas las cuentas y lo cura Capital Morgan; lo privado, solo su cuenta (0013)',async()=>{
+    await como('sol_op');
+    assert.equal(await scalar(`select count(*)::int from capital_morgan.formatos where cuenta_id is null`),18);
+    const aCamara=await scalar(`select id from capital_morgan.formatos where slug='a-camara' and cuenta_id is null`);
+    await assert.rejects(query(`insert into capital_morgan.ganchos(patron,tipo) values('Nadie te dice que [X]','curiosidad')`),/row-level security/);
+    await assert.rejects(query(`insert into capital_morgan.formatos(slug,nombre,que_es) values('nuevo','Nuevo','x')`),/row-level security/);
+    const privado=await scalar(`insert into capital_morgan.ganchos(cuenta_id,patron,tipo,formato_id,verticales) values($1,'El error de [X] que frena [Y]','error',$2,'{Servicios}') returning id`,[sol,aCamara]);
+    await assert.rejects(query(`update capital_morgan.ganchos set cuenta_id=null where id=$1`,[privado]),/row-level security|no se puede mover/);
+    await assert.rejects(query(`insert into capital_morgan.ganchos(cuenta_id,patron,tipo,verticales) values($1,'Patrón raro','error','{Abogados}')`,[sol]),/check/);
+    await assert.rejects(query(`insert into capital_morgan.ganchos(cuenta_id,patron,tipo) values($1,'Patrón raro','chisme')`,[sol]),/check/);
+    await query(`delete from capital_morgan.ganchos where id=$1`,[privado]); // el operador no borra: lo privado lo borra el admin
+    assert.equal(await scalar(`select count(*)::int from capital_morgan.ganchos where id=$1`,[privado]),1);
+    await como('sol_admin');
+    const camaraSol=await scalar(`insert into capital_morgan.formatos(cuenta_id,slug,nombre,que_es) values($1,'a-camara','A cámara (Sol)','Nuestra versión') returning id`,[sol]);
+    await como('editor'); // operador de la cuenta principal: cura lo global
+    assert.equal(await scalar(`select count(*)::int from capital_morgan.ganchos where id=$1`,[privado]),0);
+    assert.equal(await scalar(`select count(*)::int from capital_morgan.formatos where id=$1`,[camaraSol]),0);
+    const global=await scalar(`insert into capital_morgan.ganchos(patron,tipo,etapa,formato_id) values('Nadie te dice que [X] hasta que [Y]','curiosidad','TOFU',$1) returning id`,[aCamara]);
+    await assert.rejects(query(`insert into capital_morgan.ganchos(patron,tipo,formato_id) values('Global con formato ajeno','error',$1)`,[camaraSol]),/formatos globales o de su misma cuenta/);
+    await query(`update capital_morgan.formatos set reglas='Probado' where id=$1`,[aCamara]);
+    await como('sol_op');
+    assert.equal(await scalar(`select count(*)::int from capital_morgan.ganchos`),2);
+    await query(`update capital_morgan.ganchos set patron='Hackeado' where id=$1`,[global]);
+    assert.equal(await scalar(`select patron from capital_morgan.ganchos where id=$1`,[global]),'Nadie te dice que [X] hasta que [Y]');
+    await como('sol_admin');await query(`delete from capital_morgan.ganchos where id=$1`,[privado]);
+    assert.equal(await scalar(`select count(*)::int from capital_morgan.ganchos where id=$1`,[privado]),0);
+    await como('ajeno');assert.equal(await scalar(`select count(*)::int from capital_morgan.formatos`),0);
+    await como('consulta');assert.equal(await scalar(`select count(*)::int from capital_morgan.ganchos`),0);
+    await como('anon');await assert.rejects(query('select * from capital_morgan.formatos'),/permission denied/);
+    await como('propietario');assert.equal(await scalar(`select count(*)::int from capital_morgan.formatos`),19);
+  });
+
+  await t.test('Semilla del banco de ganchos: entra completa, con formato y fuente, y no se duplica',async()=>{
+    await como(null);
+    const semilla=await readFile(new URL('../supabase/semillas/ganchos_lote1.sql',import.meta.url),'utf8');
+    const antes=await scalar(`select count(*)::int from capital_morgan.ganchos where cuenta_id is null`);
+    await db.exec(semilla); await db.exec(semilla);
+    assert.equal(await scalar(`select count(*)::int from capital_morgan.ganchos where cuenta_id is null`),antes+15);
+    assert.equal(await scalar(`select count(*)::int from capital_morgan.ganchos where cuenta_id is null and fuente_url like 'https://www.hooked.so/%' and (formato_id is null or estado<>'observado')`),0);
   });
 });

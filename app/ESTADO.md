@@ -3,6 +3,13 @@
 > Última actualización: 2026-12-17 (corrección de regresión del despliegue y sincronización del UX/UI con GitHub). Léelo al retomar.
 
 
+## Biblioteca: formatos y ganchos (2026-12-23) · PUBLICADO (respaldo pre-0013 y 0013 corrida por Eric en Korsego el 2026-12-23)
+Etapa 3 de [`PLAN_ONBOARDING_MARCA.md`](PLAN_ONBOARDING_MARCA.md) §9.
+- **Migración `0013_biblioteca_formatos_ganchos.sql`** (corrida; verificado por REST: 18 formatos, 0 ganchos): tablas `formatos` y `ganchos`. `cuenta_id null` = global: lo leen todas las cuentas activas (`en_alguna_cuenta()`) y lo crean o editan solo admin u operador de la cuenta principal o el superadmin (`es_curador()`). Con `cuenta_id` = privado de esa cuenta. El trigger `proteger_biblioteca` (security definer) impide mover un patrón entre global y cuenta, y que un gancho apunte a un formato de otra cuenta. Los ganchos privados solo los borra el admin; los formatos se retiran con `activo=false`. Semilla: los 18 formatos globales con la matriz por vertical.
+- **App:** `/biblioteca` (menú «Estrategia → Formatos y ganchos», también para cuentas externas vía `RUTAS_CUENTA`). Pestañas Formatos / Banco de ganchos con filtros; ficha con edición y alta según el destino (global o «solo mi cuenta»). `src/lib/biblioteca.ts`.
+- **Ganchos lote 1** (`supabase/semillas/ganchos_lote1.sql`): 15 patrones globales «observado», fuente hooked.so (finance y business; vistas según el sitio, sin verificar; sin fecha ni enlace al video; cuentas de marca en inglés: adaptar a México). No duplica si se corre dos veces. Lote 2 pendiente: creadores hispanos del nicho.
+- Respaldo `worker/respaldo-db.mjs` ya incluye `formatos` y `ganchos`. Pruebas con subprueba de 0013 y de la semilla, `tsc` y `next build` OK. Respaldo previo: `worker/respaldos/pre-0013-2026-12-23T21-05-44.318Z.json.gz` (1855 filas).
+
 ## Roadmap de 5 etapas + brief esencial (2026-12-23) · PUBLICADO tras respaldo pre-0012 y 0012 en Korsego
 Pedido y aprobado por Eric (2026-12-23): onboarding que asiente el **mensaje** de la marca y un brief corto que no sesgue el contenido.
 - **Roadmap:** nueva etapa «Tu mensaje» y 2 pasos nuevos: `auditoria` («Punto de partida», en Conocerte) y `plataforma` («Plataforma de marca»). Son 11 pasos. Los textos de muestra, calendario y primer video ya hablan de mensaje, stories y piloto de 30 días (reportes los días 7, 15, 21 y 30). El CSS pasa a 5 columnas con consultas de contenedor (3, 2 y 1 columna según el ancho de la caja).
