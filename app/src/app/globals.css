@@ -164,6 +164,28 @@ html[data-motion=off] *,html[data-motion=off] *::before,html[data-motion=off] *:
 @container(max-width:960px){.roadmap{grid-template-columns:repeat(3,minmax(0,1fr))}.roadmap-etapa:nth-child(3n+1){border-left:0}.roadmap-etapa:nth-child(n+4){border-top:1px dashed var(--dash)}}
 @container(max-width:640px){.roadmap{grid-template-columns:repeat(2,minmax(0,1fr))}.roadmap-etapa:nth-child(3n+1){border-left:1px dashed var(--dash)}.roadmap-etapa:nth-child(odd){border-left:0}.roadmap-etapa:nth-child(n+3){border-top:1px dashed var(--dash)}}
 @container(max-width:520px){.roadmap{grid-template-columns:1fr}.roadmap-etapa:nth-child(n){border-left:0}.roadmap-etapa+.roadmap-etapa{border-top:1px dashed var(--dash)}.roadmap-pasos{flex-direction:column;gap:12px}.roadmap-paso:not(:last-child)::after{left:14px;top:15px;width:0;height:calc(100% + 12px);border-top:0;border-left:2px dashed var(--dash)}.roadmap-paso-hecho:not(:last-child)::after{border-left-style:solid;border-left-color:var(--ink)}.roadmap-boton{flex-direction:row;align-items:center;gap:12px}}
+/* Chat del brief (componente ChatBrief, página /brief) */
+.brief-vistas{display:none;gap:0;border:1px solid var(--ink)}
+.brief-vistas button{all:unset;box-sizing:border-box;flex:1;text-align:center;cursor:pointer;padding:10px 12px;font-family:var(--mono);font-size:12px;letter-spacing:.12em;text-transform:uppercase}
+.brief-vistas button[aria-selected=true]{background:var(--ink);color:var(--paper)}
+.brief-vistas button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.brief-con-chat{display:grid;grid-template-columns:minmax(340px,440px) minmax(0,1fr);gap:28px;align-items:start}
+.brief-col-chat{position:sticky;top:16px}
+.brief-col-form{display:flex;flex-direction:column;gap:22px;min-width:0}
+.chat-brief{display:flex;flex-direction:column;gap:10px;height:calc(100vh - 32px);max-height:860px;min-height:460px;padding:16px;border:1px solid var(--ink);background:var(--blanco)}
+.chat-brief-cab{display:flex;align-items:center;justify-content:space-between;gap:8px;padding-bottom:10px;border-bottom:1px dashed var(--dash)}
+.chat-brief-lista{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:12px;padding:4px 2px;overscroll-behavior:contain}
+.burbuja{max-width:88%;padding:10px 14px;line-height:1.5;font-size:14.5px;overflow-wrap:anywhere}
+.burbuja-ia{align-self:flex-start;background:var(--paper-2);border-left:3px solid var(--accent)}
+.burbuja-cliente{align-self:flex-end;background:var(--ink);color:var(--paper)}
+.burbuja-escribiendo{display:flex;gap:5px;align-items:center;padding:14px}
+.burbuja-escribiendo span{width:7px;height:7px;border-radius:50%;background:var(--muted);animation:latido 1.2s infinite}
+.burbuja-escribiendo span:nth-child(2){animation-delay:.2s}.burbuja-escribiendo span:nth-child(3){animation-delay:.4s}
+.chat-brief-error{margin:0;color:var(--accent);font-size:13px}
+.chat-brief-entrada{display:flex;gap:8px;align-items:flex-end}
+.chat-brief-entrada textarea{flex:1;resize:none;min-height:46px;max-height:160px;padding:10px 12px;border:1px solid var(--dash);background:var(--paper);font-size:14.5px;line-height:1.4}
+.chat-brief-entrada textarea:focus{outline:2px solid var(--accent);outline-offset:0;border-color:transparent}
+@media(max-width:900px){.brief-vistas{display:flex}.brief-con-chat{grid-template-columns:1fr}.brief-con-chat[data-vista=chat] .brief-col-form,.brief-con-chat[data-vista=brief] .brief-col-chat{display:none}.brief-col-chat{position:static}.chat-brief{height:calc(100dvh - 140px);min-height:420px}}
 /* Brief: bloque opcional «Si quieres contarnos más» */
 .brief-extra{border:1px dashed var(--dash);padding:16px 20px;background:var(--paper)}
 .brief-extra>summary{cursor:pointer;list-style:none}.brief-extra>summary::-webkit-details-marker{display:none}

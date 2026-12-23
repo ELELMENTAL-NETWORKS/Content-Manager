@@ -32,7 +32,7 @@ export async function proxy(request: NextRequest) {
     return NextResponse.redirect(url);
   }
   const { data } = await sb.auth.getUser();
-  const publica = ruta.startsWith("/login") || ruta.startsWith("/auth") || ruta.startsWith("/privacidad") || ruta.startsWith("/terminos") || ruta.startsWith("/tiktok/callback") || ruta === "/brief";
+  const publica = ruta.startsWith("/login") || ruta.startsWith("/auth") || ruta.startsWith("/privacidad") || ruta.startsWith("/terminos") || ruta.startsWith("/tiktok/callback") || ruta === "/brief" || ruta === "/api/brief-chat";
   if (!data.user && !publica) {
     if (ruta.startsWith("/api/")) return NextResponse.json({ error: "Tu sesión venció. Vuelve a entrar." }, { status: 401 });
     const url = request.nextUrl.clone();

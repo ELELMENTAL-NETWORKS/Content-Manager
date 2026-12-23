@@ -32,6 +32,7 @@ test('Cuentas, clientes, brief y onboarding con permisos reales', async t => {
   await db.exec(await readFile(new URL('0008_clientes_brief_onboarding.sql',folder),'utf8'));
   await db.exec(await readFile(new URL('0009_tipo_freelancer.sql',folder),'utf8'));
   await db.exec(await readFile(new URL('0010_roadmap_cliente.sql',folder),'utf8'));
+  await db.exec(await readFile(new URL('0011_brief_chat.sql',folder),'utf8'));
   await db.exec(await readFile(new URL('0012_onboarding_mensaje.sql',folder),'utf8'));
   await db.exec(await readFile(new URL('0013_biblioteca_formatos_ganchos.sql',folder),'utf8'));
   async function como(rol) { await db.exec('reset role'); await db.query(`select set_config('request.jwt.claims',$1,false)`,[JSON.stringify(rol && rol!=='anon'?{sub:ids[rol],role:'authenticated',email:correo(rol)}:{role:'anon'})]); if(rol==='anon') await db.exec('set role anon'); else if(rol) await db.exec('set role authenticated'); }
@@ -164,7 +165,27 @@ test('Cuentas, clientes, brief y onboarding con permisos reales', async t => {
     assert.ok(await scalar(`insert into capital_morgan.clientes(cuenta_id,nombre,slug,tipo) values($1,'Ana Freelance','ana-freelance','freelancer') returning id`,[sol]));
     await assert.rejects(query(`insert into capital_morgan.clientes(cuenta_id,nombre,slug,tipo) values($1,'Tipo raro','tipo-raro','agencia')`,[sol]),/clientes_tipo_check/);
   });
-
+  await t.test('Chat del brief: solo con enlace vigente, con freno y sin editar tras enviar (0011)',async()=>{
+    await como('sol_admin');
+    const ana=await scalar(`select id from capital_morgan.clientes where slug='ana-freelance'`);
+    const tk=await scalar(`select capital_morgan.crear_enlace_cliente($1,30)`,[ana]);
+    await como('anon');
+    await assert.rejects(query('select * from capital_morgan.brief_mensajes'),/permission denied/);
+    await assert.rejects(query(`select capital_morgan.brief_chat_publico($1)`,['0'.repeat(64)]),/no es válido/);
+    const vacio=await scalar(`select capital_morgan.brief_chat_publico($1)`,[tk]);
+    assert.deepEqual(vacio.mensajes,[]);assert.equal(Number(vacio.gasto_usd),0);
+    await query(`select capital_morgan.brief_chat_registrar($1,'Hola, vendo diseño','¡Qué bien! ¿Para quién diseñas?','anthropic/claude-sonnet-5.6',1200,80,0.0032)`,[tk]);
+    await assert.rejects(query(`select capital_morgan.brief_chat_registrar($1,'otra','resp','m',1,1,0.001)`,[tk]),/muy rápido/);
+    await assert.rejects(query(`select capital_morgan.brief_chat_registrar($1,'   ','resp','m',1,1,0)`,[tk]),/no válido/);
+    const lleno=await scalar(`select capital_morgan.brief_chat_publico($1)`,[tk]);
+    assert.deepEqual(lleno.mensajes.map(m=>m.rol),['cliente','ia']);assert.equal(Number(lleno.gasto_usd),0.0032);assert.equal(Number(lleno.mensajes_cliente),1);
+    await como('sol_op');assert.equal(await scalar(`select count(*)::int from capital_morgan.brief_mensajes where cliente_id=$1`,[ana]),2);
+    await assert.rejects(query(`insert into capital_morgan.brief_mensajes(cliente_id,rol,contenido) values($1,'ia','x')`,[ana]),/permission denied/);
+    await como('ajeno');assert.equal(await scalar('select count(*)::int from capital_morgan.brief_mensajes'),0);
+    await como('anon');await query(`select capital_morgan.guardar_brief_publico($1,'{"negocio_nombre":"Ana"}',true)`,[tk]);
+    await query("select pg_sleep(2.1)");
+    await assert.rejects(query(`select capital_morgan.brief_chat_registrar($1,'hola','resp','m',1,1,0)`,[tk]),/ya fue enviado/);
+  });
   await t.test('Biblioteca: lo global lo ven todas las cuentas y lo cura Capital Morgan; lo privado, solo su cuenta (0013)',async()=>{
     await como('sol_op');
     assert.equal(await scalar(`select count(*)::int from capital_morgan.formatos where cuenta_id is null`),18);
