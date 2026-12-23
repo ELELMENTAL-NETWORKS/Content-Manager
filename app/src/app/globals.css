@@ -103,7 +103,7 @@ html[data-motion=off] *,html[data-motion=off] *::before,html[data-motion=off] *:
 .opciones-brief{display:flex;flex-wrap:wrap;gap:8px}.opcion-brief{min-height:40px;padding:8px 14px;border:1px dashed var(--dash);background:var(--paper);cursor:pointer;font-size:14px;text-align:left}.opcion-brief[aria-checked=true]{border:2px solid var(--accent);background:var(--blanco);font-weight:600}.opcion-brief:disabled{cursor:default}
 .progreso-brief{height:6px;background:var(--paper-2);overflow:hidden}.progreso-brief span{display:block;height:100%;background:var(--accent);transition:width .3s var(--ease-out)}
 .rejilla-clientes{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:16px}.tarjeta-cliente{text-decoration:none;color:inherit;display:block}.tarjeta-cliente:hover .caja,.tarjeta-cliente:focus-visible .caja{border-color:var(--ink)}
-.pasos-onboarding{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}.pasos-onboarding li{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:12px;align-items:start;padding:14px 0;border-bottom:1px dashed var(--dash)}.pasos-onboarding li:last-child{border-bottom:0}.pasos-onboarding input{width:20px;height:20px;margin-top:2px}.paso-siguiente{box-shadow:inset 2px 0 var(--accent);padding-left:10px!important}
+
 .enlace-copiar{display:flex;gap:8px;flex-wrap:wrap}.enlace-copiar input{flex:1 1 260px;min-width:0;font-family:var(--mono);font-size:12px;padding:10px 12px;border:1px solid var(--dash);background:var(--paper)}
 .brief-publico{max-width:880px}
 
@@ -129,3 +129,37 @@ html[data-motion=off] *,html[data-motion=off] *::before,html[data-motion=off] *:
 .telefono-menu li[role=option].activo{background:var(--paper-2)}
 .telefono-menu li[aria-selected=true]{font-weight:700}
 .telefono-lada{margin-left:auto;font-family:var(--mono);font-size:12px;opacity:.75}
+/* Roadmap de onboarding (componente Roadmap) */
+.roadmap-marco{display:flex;flex-direction:column;gap:22px}
+.roadmap-resumen{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:16px}
+.roadmap-titulo{font-family:var(--display);font-weight:600;font-size:26px;line-height:1.15;letter-spacing:-.02em;margin:6px 0 4px}
+.roadmap-cuenta{display:flex;flex-direction:column;gap:8px;min-width:180px;flex:0 1 240px}
+.roadmap-cifra{font-family:var(--display);font-weight:600;font-size:34px;line-height:1;letter-spacing:-.03em}.roadmap-cifra span{font-size:18px;color:var(--muted)}
+.roadmap{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border:1px dashed var(--dash)}
+.roadmap-etapa{display:flex;flex-direction:column;gap:16px;padding:16px;min-width:0;border-left:1px dashed var(--dash)}.roadmap-etapa:first-child{border-left:0}
+.roadmap-en-curso{background:var(--paper-2);box-shadow:inset 0 3px var(--accent)}.roadmap-completa{box-shadow:inset 0 3px var(--ink)}
+.roadmap-por-venir .roadmap-etapa-cab{opacity:.72}
+.roadmap-etapa-cab{display:flex;flex-direction:column;gap:4px}
+.roadmap-etapa-nombre{font-family:var(--display);font-weight:600;font-size:18px;letter-spacing:-.01em;margin:0}
+.roadmap-pasos{list-style:none;margin:0;padding:0;display:flex;gap:4px;position:relative}
+.roadmap-paso:not(:last-child)::after{content:"";position:absolute;left:15px;top:14px;width:calc(100% + 4px);border-top:2px dashed var(--dash)}
+.roadmap-paso-hecho:not(:last-child)::after{border-top-style:solid;border-top-color:var(--ink)}
+.roadmap-paso{flex:1 1 0;min-width:0;position:relative}
+.roadmap-boton{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;align-items:flex-start;gap:8px;width:100%;padding:0 4px 4px 0}
+.roadmap-boton:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.roadmap-nodo{position:relative;z-index:1;display:grid;place-items:center;width:30px;height:30px;border-radius:50%;border:2px dashed var(--dash);background:var(--paper);font-family:var(--mono);font-size:12px;font-weight:700;color:var(--muted);transition:transform .2s var(--ease-out),background .2s var(--ease-out)}
+.roadmap-en-curso .roadmap-nodo{background:var(--paper-2)}
+.roadmap-paso-hecho .roadmap-nodo{border:2px solid var(--ink);background:var(--ink);color:var(--paper)}
+.roadmap-paso-actual .roadmap-nodo{border:2px solid var(--accent);background:var(--accent);color:var(--blanco);animation:roadmap-pulso 2.4s var(--ease-out) infinite}
+@keyframes roadmap-pulso{0%{box-shadow:0 0 0 0 rgb(221 21 21/.45)}70%{box-shadow:0 0 0 10px rgb(221 21 21/0)}100%{box-shadow:0 0 0 0 rgb(221 21 21/0)}}
+.roadmap-paso-nombre{font-size:13px;line-height:1.3;color:var(--muted)}.roadmap-paso-hecho .roadmap-paso-nombre,.roadmap-paso-actual .roadmap-paso-nombre{color:var(--ink)}
+.roadmap-paso-actual .roadmap-paso-nombre{font-weight:600}
+.roadmap-boton:hover .roadmap-nodo{transform:scale(1.08)}
+.roadmap-boton[aria-pressed=true] .roadmap-nodo{outline:2px solid var(--ink);outline-offset:3px}
+.roadmap-boton[aria-pressed=true] .roadmap-paso-nombre{text-decoration:underline;text-decoration-color:var(--accent);text-decoration-thickness:2px;text-underline-offset:4px}
+.roadmap-detalle{display:flex;flex-direction:column;gap:10px;padding:18px 20px;border:1px solid var(--ink);background:var(--blanco)}
+.roadmap-detalle-cab{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}
+.roadmap-chip{font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;padding:4px 8px;border:1px dashed var(--dash);color:var(--muted)}
+.roadmap-chip-hecho{border:1px solid var(--ink);background:var(--ink);color:var(--paper)}.roadmap-chip-actual{border:1px solid var(--accent);color:var(--accent)}
+@media(max-width:900px){.roadmap{grid-template-columns:repeat(2,minmax(0,1fr))}.roadmap-etapa:nth-child(3){border-left:0}.roadmap-etapa:nth-child(n+3){border-top:1px dashed var(--dash)}}
+@media(max-width:560px){.roadmap{grid-template-columns:1fr}.roadmap-etapa{border-left:0}.roadmap-etapa+.roadmap-etapa{border-top:1px dashed var(--dash)}.roadmap-pasos{flex-direction:column;gap:12px}.roadmap-paso:not(:last-child)::after{left:14px;top:15px;width:0;height:calc(100% + 12px);border-top:0;border-left:2px dashed var(--dash)}.roadmap-paso-hecho:not(:last-child)::after{border-left-style:solid;border-left-color:var(--ink)}.roadmap-boton{flex-direction:row;align-items:center;gap:12px}}

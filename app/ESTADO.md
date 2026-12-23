@@ -2,8 +2,18 @@
 
 > Última actualización: 2026-12-17 (corrección de regresión del despliegue y sincronización del UX/UI con GitHub). Léelo al retomar.
 
-## Paquete local pendiente de mandar (2026-12-22) · NO publicado
-Pedido de Eric al dar de alta a Capital Morgan: dejarlo listo en local y mandarlo todo junto al terminar la prueba.
+## Roadmap visual de onboarding (2026-12-23) · PUBLICADO (0010 corrida en Korsego tras respaldo 2026-12-23)
+Etapa 1 del plan aprobado [`PLAN_BRIEF_CHAT.md`](PLAN_BRIEF_CHAT.md) (brief con chat, biblioteca, memoria que aprende…).
+- **Componente** `src/components/Roadmap.tsx`: 4 etapas (Arranque, Conocerte, Tu estilo, A producir) y los mismos 9 pasos como camino con nodos (hecho / siguiente con pulso / pendiente). Al hacer clic en un paso se abre la tarjeta de detalle. Pantallas medianas: 2 columnas; celular: camino vertical, y al tocar un paso baja al detalle.
+- **Equipo** (`clientes/[id]` → pestaña Onboarding): el roadmap reemplaza la lista de casillas. Se marca o desmarca desde la tarjeta con la misma RPC `marcar_paso_onboarding`.
+- **Cliente** (`/brief#token`): sección «Tu arranque con nosotros», en solo lectura y con textos para el cliente (`cliente` en `PASOS_ONBOARDING`). Solo aparece si la base ya devuelve `onboarding`, así que publicar la app antes que la migración no rompe nada.
+- **Pasos** (`src/lib/brief.ts`): ahora llevan `etapa`, `quien` y `cliente`. Nuevo `ETAPAS_ONBOARDING`. Los ids no cambiaron.
+- **Migración `0010_roadmap_cliente.sql`:** solo reemplaza `brief_publico` para que también devuelva `onboarding` ({hecho, at} por paso), **sin `por`**, es decir, sin nombres del equipo. Sin tablas ni datos nuevos. **No corrida en Korsego.**
+- Pruebas: `npm test` 24/24 (incluye la verificación de 0010: el cliente ve el avance sin `por`), `tsc` 0 y `next build` OK. Capturas a 1300 px y 540 px revisadas con un render aislado en Chromium.
+- **Para publicar:** respaldo → 0010 en el SQL Editor (con el traductor apagado) → copiar los archivos a la copia temporal de github/main → push a main → revisar que Vercel quede Ready.
+
+## Alta en 3 pasos, Freelancer, lada y planes (2026-12-22) · PUBLICADO (GitHub d6bbc23, Vercel Ready)
+Pedido de Eric al dar de alta a Capital Morgan. 0009 corrida en Korsego tras respaldo; subido desde una copia temporal de github/main (historias separadas: `git subtree push` sería rechazado).  
 - **Alta de cliente en 3 pasos:** Empresa → Datos personales → Plan (`src/app/clientes/page.tsx`).
 - **Tipo «Freelancer»** (`src/lib/brief.ts`) + migración `supabase/migrations/0009_tipo_freelancer.sql` (solo amplía el check de `clientes.tipo`).
 - **Teléfono con lada y bandera** (`src/components/CampoTelefono.tsx`, `src/lib/telefono.ts`, dependencia `country-flag-icons` 1.6.20, SVG porque Windows no pinta emojis de bandera). Se guarda «+52 9517758120»; lo viejo sin «+» se lee como México.

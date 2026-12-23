@@ -8,6 +8,7 @@ import { useAcceso } from "@/components/Acceso";
 import { EstadoConsulta } from "@/components/EstadoConsulta";
 import { FormularioBrief } from "@/components/FormularioBrief";
 import { Pestanas } from "@/components/Pestanas";
+import { Roadmap } from "@/components/Roadmap";
 import { fecha, useConsulta } from "@/lib/datos";
 import { puedeCuenta } from "@/lib/permisos";
 import { supabase } from "@/lib/supabase/client";
@@ -19,24 +20,17 @@ const errorRpc = (e: { message: string; code?: string }) => ["PGRST202", "42883"
 
 function Onboarding({ c, puede }: { c: Cliente; puede: boolean }) {
   const [ocupado, setOcupado] = useState(""), [error, setError] = useState("");
-  const siguiente = PASOS_ONBOARDING.find(p => !c.onboarding?.[p.id]?.hecho);
   async function marcar(paso: string, hecho: boolean) {
     setOcupado(paso); setError("");
     const r = await supabase().rpc("marcar_paso_onboarding", { p_cliente: c.id, p_paso: paso, p_hecho: hecho });
     setOcupado(""); if (r.error) setError(errorRpc(r.error));
   }
   return <div className="lado">
-    <section className="principal"><div className="caja"><div className="caja-cab"><h2 className="rotulo-fuerte">Pasos de onboarding</h2><span className="rotulo">{PASOS_ONBOARDING.filter(p => c.onboarding?.[p.id]?.hecho).length}/{PASOS_ONBOARDING.length}</span></div>
-      <div className="caja-cuerpo"><ol className="pasos-onboarding">{PASOS_ONBOARDING.map((p, i) => {
-        const hecho = c.onboarding?.[p.id];
-        return <li key={p.id} className={siguiente?.id === p.id ? "paso-siguiente" : undefined}>
-          <input type="checkbox" id={`paso-${p.id}`} checked={!!hecho?.hecho} disabled={!puede || !!ocupado} onChange={e => marcar(p.id, e.target.checked)} />
-          <label htmlFor={`paso-${p.id}`}><strong>{i + 1}. {p.nombre}</strong><br /><span className="ayuda">{p.guia.replace("<slug>", c.slug)}</span></label>
-          <span className="ayuda" style={{ textAlign: "right" }}>{hecho?.hecho ? <>{hecho.por}<br />{fecha(hecho.at, { day: "numeric", month: "short" })}</> : siguiente?.id === p.id ? "Siguiente" : ""}</span>
-        </li>;
-      })}</ol>{error && <p role="alert" style={{ color: "var(--accent)", margin: 0 }}>{error}</p>}</div></div></section>
-    <aside className="secundaria"><div className="aviso"><strong>Cómo se usa.</strong> El brief se marca solo cuando el cliente lo envía desde su enlace. Al terminar el último paso, cambia el estado del cliente a «Activo» en Datos.</div>
-      {!puede && <p className="ayuda">Tu rol puede consultar el avance, pero no marcar pasos.</p>}</aside>
+    <section className="principal"><div className="caja"><div className="caja-cab"><h2 className="rotulo-fuerte">Roadmap de onboarding</h2><span className="rotulo">{PASOS_ONBOARDING.filter(p => c.onboarding?.[p.id]?.hecho).length}/{PASOS_ONBOARDING.length}</span></div>
+      <div className="caja-cuerpo"><Roadmap avance={c.onboarding} modo="equipo" slug={c.slug} puede={puede} ocupado={ocupado} marcar={marcar} />
+        {error && <p role="alert" style={{ color: "var(--accent)", margin: 0 }}>{error}</p>}</div></div></section>
+    <aside className="secundaria"><div className="aviso"><strong>Cómo se usa.</strong> Haz clic en un paso para ver qué es y marcarlo. El brief se marca solo cuando el cliente lo envía desde su enlace. Al terminar el último paso, cambia el estado del cliente a «Activo» en Datos.</div>
+      <p className="ayuda">El cliente ve este mismo camino en su enlace del brief, con textos para él y solo para consultar.</p></aside>
   </div>;
 }
 

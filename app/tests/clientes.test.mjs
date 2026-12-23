@@ -31,6 +31,7 @@ test('Cuentas, clientes, brief y onboarding con permisos reales', async t => {
   await db.exec(`insert into capital_morgan.piezas(id,titulo) values('2026-12-18_pieza-cm','Pieza de Capital Morgan')`);
   await db.exec(await readFile(new URL('0008_clientes_brief_onboarding.sql',folder),'utf8'));
   await db.exec(await readFile(new URL('0009_tipo_freelancer.sql',folder),'utf8'));
+  await db.exec(await readFile(new URL('0010_roadmap_cliente.sql',folder),'utf8'));
   async function como(rol) { await db.exec('reset role'); await db.query(`select set_config('request.jwt.claims',$1,false)`,[JSON.stringify(rol && rol!=='anon'?{sub:ids[rol],role:'authenticated',email:correo(rol)}:{role:'anon'})]); if(rol==='anon') await db.exec('set role anon'); else if(rol) await db.exec('set role authenticated'); }
   const query=(sql,params=[])=>db.query(sql,params);
   const scalar=async(sql,params=[])=>Object.values((await query(sql,params)).rows[0])[0];
@@ -123,6 +124,9 @@ test('Cuentas, clientes, brief y onboarding con permisos reales', async t => {
     await assert.rejects(query(`select capital_morgan.guardar_brief_publico($1,$2,false)`,[token,JSON.stringify({x:'a'.repeat(100001)})]),/no válidas|check/);
     assert.equal(await scalar(`select capital_morgan.guardar_brief_publico($1,'{"negocio_que":"Café y pan"}',true)`,[token]),'enviado');
     await assert.rejects(query(`select capital_morgan.guardar_brief_publico($1,'{}',false)`,[token]),/ya fue enviado/);
+    // 0010: el cliente ve su roadmap (qué pasos están hechos y cuándo), sin el nombre de quien los marcó.
+    const visto=await scalar(`select capital_morgan.brief_publico($1)`,[token]);
+    assert.equal(visto.onboarding.brief.hecho,true);assert.ok(visto.onboarding.brief.at);assert.equal(visto.onboarding.brief.por,undefined);
     await como('sol_admin');
     assert.equal(await scalar(`select onboarding->'brief'->>'por' from capital_morgan.clientes where id=$1`,[clienteSol]),'Cliente');
   });

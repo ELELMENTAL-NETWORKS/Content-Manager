@@ -3,10 +3,12 @@
 // El token va después de «#» para que no viaje al servidor ni quede en registros o en el «referer».
 import { useCallback, useEffect, useRef, useState } from "react";
 import { FormularioBrief } from "@/components/FormularioBrief";
-import { avance, limpiar, TIPOS_CLIENTE, type EstadoBrief, type Respuestas, type TipoCliente } from "@/lib/brief";
+import { Roadmap } from "@/components/Roadmap";
+import { avance, limpiar, TIPOS_CLIENTE, type EstadoBrief, type PasoHecho, type Respuestas, type TipoCliente } from "@/lib/brief";
 import { supabase } from "@/lib/supabase/client";
 
-type Datos = { nombre: string; equipo?: string; tipo: TipoCliente; estado: EstadoBrief; respuestas: Respuestas; enviado_at: string | null; vence_at: string };
+type Datos = { nombre: string; equipo?: string; tipo: TipoCliente; estado: EstadoBrief; respuestas: Respuestas; enviado_at: string | null; vence_at: string;
+  onboarding?: Record<string, Pick<PasoHecho, "hecho" | "at">> };
 const mensajeError = (m: string) => /no es válido|venció|ya fue enviado|límite|no válidas/i.test(m) ? m : "No hubo conexión. Revisa tu internet e inténtalo de nuevo.";
 
 export default function BriefPublico() {
@@ -35,7 +37,7 @@ export default function BriefPublico() {
     const { data, error } = await supabase().rpc("guardar_brief_publico", { p_token: token, p_respuestas: limpiar(valoresRef.current), p_enviar: enviar });
     if (error) { setGuardado("error"); setError(mensajeError(error.message)); return false; }
     setGuardado("guardado"); setSucio(false); setError("");
-    if (data === "enviado") setDatos(d => d && { ...d, estado: "enviado", enviado_at: new Date().toISOString() });
+    if (data === "enviado") setDatos(d => d && { ...d, estado: "enviado", enviado_at: new Date().toISOString(), onboarding: d.onboarding && { ...d.onboarding, brief: { hecho: true, at: new Date().toISOString() } } });
     return true;
   }, [token]);
 
@@ -63,6 +65,7 @@ export default function BriefPublico() {
     {!cargando && !datos && <div className="estado-consulta estado-error" role="alert"><p>{error}</p></div>}
     {datos && <>
       {datos.estado !== "borrador" && <div className="aviso" role="status"><strong>¡Gracias! Recibimos tu brief{datos.enviado_at ? ` el ${new Date(datos.enviado_at).toLocaleDateString("es-MX", { day: "numeric", month: "long" })}` : ""}.</strong> Tu equipo lo revisará y te contactará para los siguientes pasos. Si necesitas cambiar algo, escríbeles directamente.</div>}
+      {datos.onboarding && <section className="caja" aria-labelledby="tu-arranque"><div className="caja-cab"><h2 className="rotulo-fuerte" id="tu-arranque">Tu arranque con nosotros</h2></div><div className="caja-cuerpo"><Roadmap avance={datos.onboarding} modo="cliente" /></div></section>}
       {editable && <p className="aviso" style={{ margin: 0 }}>Nunca escribas contraseñas aquí. Las preguntas con <span style={{ color: "var(--accent)" }}>*</span> son necesarias para enviar.</p>}
       <FormularioBrief valores={valores} cambiar={r => { setValores(r); setSucio(true); setGuardado(""); }} soloLectura={!editable} marcarFaltantes={marcar} />
       {editable && <div className="caja" style={{ position: "sticky", bottom: 0, zIndex: 2 }}><div className="caja-cuerpo" style={{ flexDirection: "row", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", padding: "12px 20px" }}>

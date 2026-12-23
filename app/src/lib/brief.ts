@@ -115,16 +115,26 @@ export const SECCIONES: Seccion[] = [
 export const CAMPOS = SECCIONES.flatMap(s => s.campos);
 
 // Mismos pasos que la función marcar_paso_onboarding (0008).
-export const PASOS_ONBOARDING: { id: string; nombre: string; guia: string }[] = [
-  { id: "contrato", nombre: "Contrato y pago", guia: "Propuesta aceptada, contrato firmado y primer pago recibido." },
-  { id: "kickoff", nombre: "Llamada de arranque", guia: "Presentación del equipo, cómo trabajamos, puertas de aprobación y tiempos." },
-  { id: "brief", nombre: "Brief recibido", guia: "Comparte el enlace del brief. Se marca solo cuando el cliente lo envía." },
-  { id: "accesos", nombre: "Redes vinculadas", guia: "Conexión segura a cada red (nunca contraseñas por chat ni en el brief)." },
-  { id: "recursos", nombre: "Recursos reunidos", guia: "Logo, fotos, b-roll y carpeta compartida en marcas/<slug>/." },
-  { id: "estilo", nombre: "Ficha de estilo", guia: "Exporta el brief y pide al director creativo marcas/<slug>/ESTILO.md." },
-  { id: "muestra", nombre: "Reel de muestra aprobado", guia: "Un video real del cliente editado con la ficha; el cliente lo aprueba." },
-  { id: "calendario", nombre: "Calendario del primer mes", guia: "Ideas y fechas acordadas según la frecuencia del brief." },
-  { id: "primer_video", nombre: "Primer video publicado", guia: "Fin del onboarding: el cliente pasa a Activo." },
+// etapa: dónde cae en el roadmap · quien: quién lo mueve · cliente: cómo se le explica al cliente en su enlace.
+export type EtapaOnboarding = "arranque" | "conocerte" | "estilo" | "producir";
+export type QuienPaso = "equipo" | "cliente" | "juntos";
+export type PasoOnboarding = { id: string; nombre: string; guia: string; etapa: EtapaOnboarding; quien: QuienPaso; cliente: string };
+export const ETAPAS_ONBOARDING: { id: EtapaOnboarding; nombre: string; lema: string }[] = [
+  { id: "arranque", nombre: "Arranque", lema: "Acordamos cómo vamos a trabajar." },
+  { id: "conocerte", nombre: "Conocerte", lema: "Entendemos tu marca, tu audiencia y tus redes." },
+  { id: "estilo", nombre: "Tu estilo", lema: "Definimos cómo se ven y se sienten tus videos." },
+  { id: "producir", nombre: "A producir", lema: "Planeamos el mes y sale tu primer video." },
+];
+export const PASOS_ONBOARDING: PasoOnboarding[] = [
+  { id: "contrato", nombre: "Contrato y pago", etapa: "arranque", quien: "juntos", guia: "Propuesta aceptada, contrato firmado y primer pago recibido.", cliente: "Formalizamos el trabajo y recibimos tu primer pago." },
+  { id: "kickoff", nombre: "Llamada de arranque", etapa: "arranque", quien: "juntos", guia: "Presentación del equipo, cómo trabajamos, puertas de aprobación y tiempos.", cliente: "Te presentamos al equipo, cómo trabajamos, cuándo apruebas y los tiempos de entrega." },
+  { id: "brief", nombre: "Brief recibido", etapa: "conocerte", quien: "cliente", guia: "Comparte el enlace del brief. Se marca solo cuando el cliente lo envía.", cliente: "Nos cuentas de tu marca en este brief. Se marca solo cuando lo envías." },
+  { id: "accesos", nombre: "Redes vinculadas", etapa: "conocerte", quien: "juntos", guia: "Conexión segura a cada red (nunca contraseñas por chat ni en el brief).", cliente: "Conectamos tus redes de forma segura. Nunca te pediremos contraseñas por chat." },
+  { id: "recursos", nombre: "Recursos reunidos", etapa: "estilo", quien: "juntos", guia: "Logo, fotos, b-roll y carpeta compartida en marcas/<slug>/.", cliente: "Reunimos tu logo, tus fotos y el material con el que vamos a editar." },
+  { id: "estilo", nombre: "Ficha de estilo", etapa: "estilo", quien: "equipo", guia: "Exporta el brief y pide al director creativo marcas/<slug>/ESTILO.md.", cliente: "Con tus referencias definimos tu estilo de edición: ritmo, textos, colores y sonido." },
+  { id: "muestra", nombre: "Reel de muestra aprobado", etapa: "estilo", quien: "juntos", guia: "Un video real del cliente editado con la ficha; el cliente lo aprueba.", cliente: "Editamos un video tuyo con ese estilo y tú lo apruebas o nos pides ajustes." },
+  { id: "calendario", nombre: "Calendario del primer mes", etapa: "producir", quien: "juntos", guia: "Ideas y fechas acordadas según la frecuencia del brief.", cliente: "Acordamos las ideas y las fechas de tu primer mes." },
+  { id: "primer_video", nombre: "Primer video publicado", etapa: "producir", quien: "equipo", guia: "Fin del onboarding: el cliente pasa a Activo.", cliente: "¡Sale tu primer video! Desde aquí trabajamos al ritmo de tu calendario." },
 ];
 
 export function vacio(v: string | string[] | undefined) {
