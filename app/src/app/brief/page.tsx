@@ -60,7 +60,7 @@ export default function BriefPublico() {
   const { respondidas, total, faltan } = avance(valores);
   return <main className="marco brief-publico">
     <div><p className="rotulo">{datos?.equipo ? `${datos.equipo} · Brief de marca` : "Content Manager · Brief de marca"}</p><h1 className="titulo" style={{ marginTop: 12 }}>{datos ? datos.nombre : "Brief de marca"}</h1>
-      {datos && <p className="suave">{TIPOS_CLIENTE[datos.tipo]} · Con esto preparamos tus guiones, tu estilo de edición y tu calendario. Toma unos 20 minutos y se guarda solo: puedes cerrar y volver con el mismo enlace hasta el {new Date(datos.vence_at).toLocaleDateString("es-MX", { day: "numeric", month: "long" })}.</p>}</div>
+      {datos && <p className="suave">{TIPOS_CLIENTE[datos.tipo]} · Con esto te proponemos tu mensaje, tu estilo y tu calendario. Son unos 10 minutos y se guarda solo: puedes cerrar y volver con el mismo enlace hasta el {new Date(datos.vence_at).toLocaleDateString("es-MX", { day: "numeric", month: "long" })}.</p>}</div>
     {cargando && <div className="estado-consulta" role="status" aria-busy="true"><p>Cargando tu brief…</p></div>}
     {!cargando && !datos && <div className="estado-consulta estado-error" role="alert"><p>{error}</p></div>}
     {datos && <>
@@ -69,7 +69,7 @@ export default function BriefPublico() {
       {editable && <p className="aviso" style={{ margin: 0 }}>Nunca escribas contraseñas aquí. Las preguntas con <span style={{ color: "var(--accent)" }}>*</span> son necesarias para enviar.</p>}
       <FormularioBrief valores={valores} cambiar={r => { setValores(r); setSucio(true); setGuardado(""); }} soloLectura={!editable} marcarFaltantes={marcar} />
       {editable && <div className="caja" style={{ position: "sticky", bottom: 0, zIndex: 2 }}><div className="caja-cuerpo" style={{ flexDirection: "row", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", padding: "12px 20px" }}>
-        <p className="ayuda" style={{ margin: 0 }} role="status" aria-live="polite">{respondidas}/{total} respondidas{faltan.length ? ` · faltan ${faltan.length} obligatorias` : ""} · {guardado === "guardando" ? "Guardando…" : guardado === "guardado" ? "Avance guardado" : guardado === "error" ? "No se guardó" : sucio ? "Cambios sin guardar" : "Todo guardado"}</p>
+        <p className="ayuda" style={{ margin: 0 }} role="status" aria-live="polite">{respondidas}/{total} esenciales{faltan.length ? ` · faltan ${faltan.length} obligatorias` : ""} · {guardado === "guardando" ? "Guardando…" : guardado === "guardado" ? "Avance guardado" : guardado === "error" ? "No se guardó" : sucio ? "Cambios sin guardar" : "Todo guardado"}</p>
         <div className="fila"><button className="btn btn-chico btn-tenue" disabled={!sucio || guardado === "guardando"} onClick={() => guardar()}>Guardar avance</button><button className="btn btn-chico btn-primario" disabled={enviando} onClick={enviar}>{enviando ? "Enviando…" : "Enviar brief"}</button></div>
       </div></div>}
       {error && <p role="alert" style={{ color: "var(--accent)", margin: 0 }}>{error}</p>}

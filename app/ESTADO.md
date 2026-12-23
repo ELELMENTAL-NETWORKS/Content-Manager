@@ -2,6 +2,14 @@
 
 > Última actualización: 2026-12-17 (corrección de regresión del despliegue y sincronización del UX/UI con GitHub). Léelo al retomar.
 
+
+## Roadmap de 5 etapas + brief esencial (2026-12-23) · PUBLICADO tras respaldo pre-0012 y 0012 en Korsego
+Pedido y aprobado por Eric (2026-12-23): onboarding que asiente el **mensaje** de la marca y un brief corto que no sesgue el contenido.
+- **Roadmap:** nueva etapa «Tu mensaje» y 2 pasos nuevos: `auditoria` («Punto de partida», en Conocerte) y `plataforma` («Plataforma de marca»). Son 11 pasos. Los textos de muestra, calendario y primer video ya hablan de mensaje, stories y piloto de 30 días (reportes los días 7, 15, 21 y 30). El CSS pasa a 5 columnas con consultas de contenedor (3, 2 y 1 columna según el ancho de la caja).
+- **Brief esencial** (`src/lib/brief.ts`): 6 bloques y 10 obligatorias, unos 10 minutos. Las 51 claves se conservan y solo se agrega una, `vertical`, con 8 verticales. Lo demás vive en secciones `opcional` dentro de «Si quieres contarnos más», cerrado salvo que ya tenga respuestas. `avance()` cuenta solo lo esencial y devuelve `extra` aparte. `briefMarkdown` exporta el esencial completo y, de lo opcional, solo lo respondido.
+- **Migración `0012_onboarding_mensaje.sql`:** solo reemplaza `marcar_paso_onboarding` para aceptar `auditoria` y `plataforma`. Sin tablas ni datos.
+- Pruebas 24/24 (con subprueba de 0012), `tsc` y `next build` OK.
+
 ## Roadmap visual de onboarding (2026-12-23) · PUBLICADO (0010 corrida en Korsego tras respaldo 2026-12-23)
 Etapa 1 del plan aprobado [`PLAN_BRIEF_CHAT.md`](PLAN_BRIEF_CHAT.md) (brief con chat, biblioteca, memoria que aprende…).
 - **Componente** `src/components/Roadmap.tsx`: 4 etapas (Arranque, Conocerte, Tu estilo, A producir) y los mismos 9 pasos como camino con nodos (hecho / siguiente con pulso / pendiente). Al hacer clic en un paso se abre la tarjeta de detalle. Pantallas medianas: 2 columnas; celular: camino vertical, y al tocar un paso baja al detalle.

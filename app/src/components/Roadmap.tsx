@@ -1,5 +1,5 @@
 "use client";
-// Roadmap de onboarding: 4 etapas y 9 pasos como un camino.
+// Roadmap de onboarding: etapas y pasos (ETAPAS_ONBOARDING / PASOS_ONBOARDING) como un camino.
 // modo "equipo": guía interna y botón para marcar · modo "cliente": solo lectura con textos para el cliente (página /brief).
 import { useState } from "react";
 import { ETAPAS_ONBOARDING, PASOS_ONBOARDING, type PasoHecho, type QuienPaso } from "@/lib/brief";

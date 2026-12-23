@@ -32,6 +32,7 @@ test('Cuentas, clientes, brief y onboarding con permisos reales', async t => {
   await db.exec(await readFile(new URL('0008_clientes_brief_onboarding.sql',folder),'utf8'));
   await db.exec(await readFile(new URL('0009_tipo_freelancer.sql',folder),'utf8'));
   await db.exec(await readFile(new URL('0010_roadmap_cliente.sql',folder),'utf8'));
+  await db.exec(await readFile(new URL('0012_onboarding_mensaje.sql',folder),'utf8'));
   async function como(rol) { await db.exec('reset role'); await db.query(`select set_config('request.jwt.claims',$1,false)`,[JSON.stringify(rol && rol!=='anon'?{sub:ids[rol],role:'authenticated',email:correo(rol)}:{role:'anon'})]); if(rol==='anon') await db.exec('set role anon'); else if(rol) await db.exec('set role authenticated'); }
   const query=(sql,params=[])=>db.query(sql,params);
   const scalar=async(sql,params=[])=>Object.values((await query(sql,params)).rows[0])[0];
@@ -96,6 +97,12 @@ test('Cuentas, clientes, brief y onboarding con permisos reales', async t => {
     await assert.rejects(query(`select capital_morgan.guardar_brief($1,'{"Mala Clave":"x"}')`,[clienteSol]),/no válidas/);
     await query(`select capital_morgan.marcar_paso_onboarding($1,'kickoff',true)`,[clienteSol]);
     assert.equal(await scalar(`select onboarding->'kickoff'->>'por' from capital_morgan.clientes where id=$1`,[clienteSol]),'sol-op@example.com');
+    // 0012: etapa «Tu mensaje»: punto de partida y plataforma de marca; un paso inventado sigue rechazado.
+    await query(`select capital_morgan.marcar_paso_onboarding($1,'auditoria',true)`,[clienteSol]);await query(`select capital_morgan.marcar_paso_onboarding($1,'plataforma',true)`,[clienteSol]);
+    assert.equal(await scalar(`select (onboarding->'plataforma'->>'hecho')::boolean from capital_morgan.clientes where id=$1`,[clienteSol]),true);
+    await query(`select capital_morgan.marcar_paso_onboarding($1,'plataforma',false)`,[clienteSol]);
+    assert.equal(await scalar(`select onboarding ? 'plataforma' from capital_morgan.clientes where id=$1`,[clienteSol]),false);
+    await assert.rejects(query(`select capital_morgan.marcar_paso_onboarding($1,'inventado',true)`,[clienteSol]),/Paso no válido/);
     await assert.rejects(query(`select capital_morgan.cambiar_estado_brief($1,'aprobado')`,[clienteSol]),/Sin permiso/);
     await assert.rejects(query(`select capital_morgan.crear_enlace_cliente($1)`,[clienteSol]),/Sin permiso/);
     await como('administrador');await assert.rejects(query(`select capital_morgan.cambiar_estado_brief($1,'aprobado')`,[clienteSol]),/Sin permiso/);
